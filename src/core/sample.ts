@@ -1,7 +1,7 @@
 // A fictional operation to show every step working. Every name and number here is made up.
 import { WFM } from "../model/model";
-import type { Project } from "./project";
-import { RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
+import type { Dataset, Project } from "./project";
+import { RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
 
 const w = (id: string) => WFM + id;
 const BASE = "https://example.org/example-contact-centre/";
@@ -11,6 +11,17 @@ export const SAMPLE_DESCRIPTION =
   "Every queue requires a skill, and agents have skills. Our agent states (AUX codes) record talk time, hold time, " +
   "after call work, ready time, breaks, lunch, training, coaching and team meetings. We report occupancy, " +
   "average handle time and service level for each queue, and we watch schedule adherence.";
+
+// Bottom up: the words customers and agents actually use, as Coyle suggests.
+export const SAMPLE_QUESTIONS = [
+  "Why was I on hold so long before anyone answered?",
+  "Can I get help in web chat instead of calling?",
+  "My bill is wrong; who handles billing disputes?",
+  "The agent transferred me to technical support and I waited in the queue again.",
+  "What are your opening hours at the weekend?",
+].join("\n");
+
+const IMPORTED = "2026-12-01T09:00:00Z";
 
 const csv = (rows: string[][]) => rows.map(r => r.map(v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(",")).join("\n");
 
@@ -54,7 +65,13 @@ export function sampleProject(): Project {
       { id: "tenureBand", label: "tenure band", domain: w("WFM-0104"), range: "string", required: false, values: ["New", "Proficient", "Expert"] },
       { id: "fte", label: "FTE", domain: w("WFM-0104"), range: "decimal", required: true },
     ],
-    datasets: [
+    sources: [{ name: "customer-questions.txt", text: SAMPLE_QUESTIONS }],
+    traits: {
+      [w("WFM-0118")]: { functional: true }, // an agent is a member of one team
+      [w("WFM-0124")]: { inverse: "handles" }, // contact is handled by agent ⇔ agent handles contact
+    },
+    rulesOff: [],
+    datasets: ([
       { name: "sites.csv", kind: "entities", cls: w("WFM-0106"), idColumn: "site", columns: { site: "", name: "label" },
         csv: csv([["site", "name"], ["north", "North Hub"], ["south", "South Hub"]]) },
       { name: "teams.csv", kind: "entities", cls: w("WFM-0105"), idColumn: "team", columns: { team: "", name: "label", site: w("WFM-0119") },
@@ -86,8 +103,9 @@ export function sampleProject(): Project {
         columns: { contact: "", queue: w("WFM-0123"), agent: w("WFM-0124") },
         csv: csv([["contact", "queue", "agent"], ["c-1001", "q-billing", "a02"], ["c-1002", "q-tech", "a01"], ["c-1003", "q-chat", "a03"], ["c-1004", "q-billing", "a04"]]) },
       { name: "occupancy.csv", kind: "results", variant: w("WFM-0036"), idColumn: "",
-        columns: { queue: RESULT_ON, week: RESULT_PERIOD, occupancy: RESULT_VALUE },
-        csv: csv([["queue", "week", "occupancy"], ["q-billing", "2026-W48", "82%"], ["q-tech", "2026-W48", "0.79"], ["q-chat", "2026-W48", "0.86"]]) },
-    ],
+        columns: { queue: RESULT_ON, week: RESULT_PERIOD, occupancy: RESULT_VALUE, by: RESULT_BY },
+        csv: csv([["queue", "week", "occupancy", "by"],
+          ["q-billing", "2026-W48", "82%", "WFM analyst"], ["q-tech", "2026-W48", "0.79", "WFM analyst"], ["q-chat", "2026-W48", "0.86", "Reporting agent (AI)"]]) },
+    ] as Dataset[]).map(d => ({ ...d, importedAt: IMPORTED })),
   };
 }

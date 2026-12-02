@@ -66,6 +66,11 @@ export const STANDARD: Term[] = [
   ["http://www.w3.org/2006/time#ProperInterval", "time:ProperInterval", "Time interval", ["period", "week", "month", "day"], "A stretch of time with a start and an end. W3C OWL-Time."],
   ["http://xmlns.com/foaf/0.1/Group", "foaf:Group", "Group", ["pod", "cohort", "crew"], "A group of people. FOAF."],
   ["http://purl.org/dc/terms/Policy", "dct:Policy", "Policy", ["rule", "agreement", "contract", "sla"], "A plan or course of action, such as a service agreement. Dublin Core."],
+  ["http://www.w3.org/ns/prov#Agent", "prov:Agent", "Producer (person or system)", ["producer", "author", "analyst", "owner"], "Something that bears responsibility for a record or a result: a person, a team or software. W3C PROV-O."],
+  ["http://www.w3.org/ns/prov#SoftwareAgent", "prov:SoftwareAgent", "AI or software agent", ["ai agent", "bot", "chatbot", "virtual agent", "virtual assistant", "copilot", "automation"], "Running software that acts, such as an AI agent or a bot. W3C PROV-O."],
+  ["http://www.w3.org/ns/dcat#Dataset", "dcat:Dataset", "Dataset", ["report", "data source", "extract", "data feed"], "A collection of data published or curated as one thing, such as a report or a feed. W3C DCAT."],
+  ["http://www.w3.org/ns/odrl/2/Policy", "odrl:Policy", "Permission policy", ["permission", "prohibition", "entitlement", "consent"], "Who may do what with what: permissions, prohibitions and duties. W3C ODRL."],
+  ["http://qudt.org/schema/qudt/Unit", "qudt:Unit", "Unit of measure", ["unit of measure", "units"], "A unit, such as seconds or percent. QUDT."],
 ].map(([iri, id, label, alt, definition]) => ({ iri: iri as string, id: id as string, kind: "Standard" as Kind, label: label as string, altLabels: alt as string[], definition: definition as string }));
 
 const KINDS: Kind[] = ["TimeComponent", "Count", "Measure", "MeasureVariant", "EntityType", "Relationship", "Channel", "Parameter", "PlanningClass"];

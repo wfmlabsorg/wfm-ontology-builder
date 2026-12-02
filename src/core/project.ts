@@ -22,7 +22,14 @@ export interface Dataset {
   cls?: string; variant?: string;
   idColumn: string;
   columns: Record<string, string>; // column → property IRI, "label", or "" (ignored)
+  importedAt?: string; // ISO time the table was added: provenance for every record it yields
 }
+
+/** A document read for terms, bottom up: customer questions, procedures, a glossary. */
+export interface SourceDoc { name: string; text: string }
+
+/** OWL characteristics of a relationship, as a reasoner uses them. */
+export interface Traits { inverse?: string; transitive?: boolean; functional?: boolean }
 
 export interface Project {
   version: 1;
@@ -37,17 +44,23 @@ export interface Project {
   classes: LocalClass[];
   properties: LocalProperty[];
   datasets: Dataset[];
+  sources: SourceDoc[];
+  traits: Record<string, Traits>; // relationship IRI → its characteristics
+  rulesOff: string[]; // ids of derivation rules switched off
 }
 
 export const emptyProject = (): Project => ({
   version: 1, name: "My operation", base: "https://example.org/my-operation/", description: "",
   labels: [], adopted: [], variants: {}, targets: {}, required: [], classes: [], properties: [], datasets: [],
+  sources: [], traits: {}, rulesOff: [],
 });
 
 /** Columns that hold links: a result's link to the thing it is about. */
 export const RESULT_ON = "on";
 export const RESULT_VALUE = "value";
 export const RESULT_PERIOD = "period";
+/** Who or what produced a result: a person, a team, or an AI agent. */
+export const RESULT_BY = "by";
 
 export function normalise(p: Partial<Project>): Project {
   const e = emptyProject();

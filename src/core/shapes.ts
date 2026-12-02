@@ -9,6 +9,9 @@ import { VOCAB_CLASSES, effective, resultProps, type Effective } from "./schema"
 const lit = (s: string) => JSON.stringify(s);
 const num = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const iri = (s: string) => `<${s}>`;
+// Provenance: a record an agent cannot trace to a source is a claim nobody can check.
+const PROVENANCE = (label: string) => `    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message ${lit(`Every ${label} must say where it came from (prov:wasDerivedFrom).`)} ]`;
 
 export interface ShapeRule { shape: string; about: string; rule: string; severity: "Violation" | "Warning" }
 
@@ -25,10 +28,13 @@ export function generateShapes(p: Project, c: Catalog, e: Effective = effective(
     ps.push(`    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:severity sh:Warning ;
         sh:message ${lit(`Every ${k.label} should have a name.`)} ]`);
     rules.push({ shape: sname, about: k.label, rule: "has a name", severity: "Warning" });
+    ps.push(PROVENANCE(k.label));
+    rules.push({ shape: sname, about: k.label, rule: "says where it came from (prov:wasDerivedFrom)", severity: "Violation" });
     for (const pr of props) {
       const parts: string[] = [`sh:path ${iri(pr.iri)}`];
       const said: string[] = [];
       if (pr.required) { parts.push("sh:minCount 1"); said.push("is required"); }
+      if (p.traits[pr.iri]?.functional) { parts.push("sh:maxCount 1"); said.push("has at most one value"); }
       if (pr.datatype) {
         parts.push(`sh:datatype xsd:${pr.datatype}`); said.push(`is a ${pr.datatype}`);
         if (pr.values) { parts.push(`sh:in ( ${pr.values.map(v => lit(v)).join(" ")} )`); said.push(`is one of ${pr.values.join(", ")}`); }
@@ -68,9 +74,14 @@ ${shapeIri(sname)} a sh:NodeShape ;
     sh:property [ sh:path ${iri(r.variant)} ; sh:minCount 1 ; sh:hasValue ${iri(k.variant!)} ;
         sh:message ${lit(`${k.label} must state the way it was computed, and it must be the one you adopted (${v?.id ?? ""}).`)} ] ;
     sh:property [ sh:path ${iri(r.on)} ; sh:nodeKind sh:IRI ;
-        sh:message ${lit(`${k.label} must point at a record, not free text.`)} ] .`);
+        sh:message ${lit(`${k.label} must point at a record, not free text.`)} ] ;
+${PROVENANCE(k.label)} ;
+    sh:property [ sh:path prov:wasAttributedTo ; sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:severity sh:Warning ;
+        sh:message ${lit(`${k.label} should say who or what produced it: a person, a team or an AI agent.`)} ] .`);
     rules.push({ shape: sname, about: k.label, rule: said, severity: "Violation" });
     rules.push({ shape: sname, about: k.label, rule: `states it was computed as ${v?.id}`, severity: "Violation" });
+    rules.push({ shape: sname, about: k.label, rule: "says where it came from", severity: "Violation" });
+    rules.push({ shape: sname, about: k.label, rule: "says who or what produced it (prov:wasAttributedTo)", severity: "Warning" });
     const tg = p.targets[k.variant!];
     if (tg && (tg.min !== undefined || tg.max !== undefined)) {
       const b = [tg.min !== undefined ? `sh:minInclusive ${num(tg.min)}` : "", tg.max !== undefined ? `sh:maxInclusive ${num(tg.max)}` : ""].filter(Boolean);
@@ -91,6 +102,7 @@ ${shapeIri(sname + "-target")} a sh:NodeShape ;
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix wfm:  <https://wfmlabs.org/ontology/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix ex:   <${p.base}> .
 
 `;

@@ -4,8 +4,9 @@ import type { Catalog } from "../model/catalog";
 import { WFM } from "../model/model";
 import { cellValues, parseCsv } from "./csv";
 import { resolveTerm } from "./match";
-import { slug, type Datatype, type Project, RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
+import { slug, type Datatype, type Project, RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
 import { DCT, OWL, RDF, RDFS, SKOS, XSD, effective, resultProps, type Effective } from "./schema";
+import { derived, inverseIri } from "./rules";
 
 const { namedNode: N, literal: L, quad: Q } = DataFactory;
 const type = N(RDF + "type");
@@ -14,7 +15,12 @@ export const PREFIXES = (base: string): Record<string, string> => ({
   ex: base, wfm: WFM, rdf: RDF, rdfs: RDFS, owl: OWL, skos: SKOS, xsd: XSD, dct: DCT,
   sh: "http://www.w3.org/ns/shacl#", schema: "https://schema.org/", org: "http://www.w3.org/ns/org#",
   time: "http://www.w3.org/2006/time#", foaf: "http://xmlns.com/foaf/0.1/",
+  prov: PROV, dcat: "http://www.w3.org/ns/dcat#", odrl: "http://www.w3.org/ns/odrl/2/", qudt: "http://qudt.org/schema/qudt/",
 });
+
+export const PROV = "http://www.w3.org/ns/prov#";
+/** A producer whose name says it is software: "Reporting agent (AI)", "Forecast bot". */
+export const isSoftware = (name: string) => /\((ai|bot|llm|automated)\)|\b(bot|llm|copilot)\b/i.test(name);
 
 export function toTurtle(quads: Quad[], base: string, header = ""): Promise<string> {
   const w = new Writer({ prefixes: PREFIXES(base) });
@@ -40,6 +46,21 @@ export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p
     ["computes", "computes", "The operation computes the measure this way."],
   ]) { add(e.term(name), RDF + "type", RDF + "Property"); add(e.term(name), RDFS + "label", en(label)); add(e.term(name), RDFS + "comment", en(comment)); }
   for (const t of [...p.adopted].sort()) add(ont, e.term("adopts"), t);
+
+  // Relationship characteristics a reasoner uses, and the properties rules derive.
+  for (const [rel, t] of Object.entries(p.traits)) {
+    if (t.functional) add(rel, RDF + "type", OWL + "FunctionalProperty");
+    if (t.transitive) add(rel, RDF + "type", OWL + "TransitiveProperty");
+    if (t.inverse?.trim()) {
+      const inv = inverseIri(p, rel);
+      add(inv, RDF + "type", OWL + "ObjectProperty"); add(inv, RDFS + "label", en(t.inverse.trim())); add(inv, OWL + "inverseOf", rel);
+    }
+  }
+  const dv = derived(p.base);
+  for (const [pn, label, comment] of [
+    [dv.eligibleFor, "is eligible for", "Derived by a rule: the agent holds every skill the queue requires."],
+    [dv.countsToward, "counts toward", "Derived by a rule: the state is counted as a component that is part of this total."],
+  ]) { add(pn, RDF + "type", OWL + "ObjectProperty"); add(pn, RDFS + "label", en(label)); add(pn, RDFS + "comment", en(comment)); }
   for (const [m, v] of Object.entries(p.variants)) if (p.adopted.includes(m)) add(ont, e.term("computes"), v);
 
   // Taxonomy: your own words, each tied to the term it means.
@@ -133,7 +154,25 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
     return p.base + "id/unknown/" + slug(value);
   };
 
+  // Provenance (PROV-O): each table is a source; loading it is an activity; every record derives from it.
+  const provOf = (d: { name: string; importedAt?: string }) => {
+    const src = N(p.base + "source/" + slug(d.name)), act = N(p.base + "import/" + slug(d.name));
+    quads.push(Q(src, type, N(PROV + "Entity")), Q(src, N(RDFS + "label"), L(d.name)),
+      Q(act, type, N(PROV + "Activity")), Q(act, N(RDFS + "label"), L(`Load ${d.name}`)), Q(act, N(PROV + "used"), src));
+    if (d.importedAt) quads.push(Q(act, N(PROV + "endedAtTime"), L(d.importedAt, N(XSD + "dateTime"))));
+    return (s: ReturnType<typeof N>) => quads.push(Q(s, N(PROV + "wasDerivedFrom"), src), Q(s, N(PROV + "wasGeneratedBy"), act));
+  };
+  // Who or what produced a result: a record if one is named, otherwise a producer of its own.
+  const producer = (name: string) => {
+    const hit = index.get(name.toLowerCase());
+    if (hit?.length) return N(hit[0].iri);
+    const a = N(p.base + "producer/" + slug(name));
+    quads.push(Q(a, type, N(PROV + (isSoftware(name) ? "SoftwareAgent" : "Agent"))), Q(a, N(RDFS + "label"), L(name)));
+    return a;
+  };
+
   for (const { d, t } of tables) {
+    const stamp = provOf(d);
     if (d.kind === "entities") {
       if (!d.cls) { notes.push(`${d.name}: no class chosen; skipped`); continue; }
       const props = e.propsOf(d.cls);
@@ -142,6 +181,7 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
         if (!id) { notes.push(`${d.name} row ${i + 2}: no value in ${d.idColumn}; skipped`); return; }
         const s = N(subject(d.cls!, id));
         quads.push(Q(s, type, N(d.cls!)));
+        stamp(s);
         counts[d.cls!] = (counts[d.cls!] ?? 0) + 1;
         for (const [col, target] of Object.entries(d.columns)) {
           const raw = row[col];
@@ -160,6 +200,7 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
         const id = (d.idColumn && row[d.idColumn]) || String(i + 1);
         const s = N(p.base + "id/" + slug(k.name) + "/" + slug(id));
         quads.push(Q(s, type, N(k.iri)), Q(s, N(r.variant), N(d.variant!)));
+        stamp(s);
         counts[k.iri] = (counts[k.iri] ?? 0) + 1;
         for (const [col, target] of Object.entries(d.columns)) {
           const raw = row[col];
@@ -167,6 +208,7 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
           if (target === RESULT_VALUE) quads.push(Q(s, N(r.value), typed(raw, "decimal")));
           else if (target === RESULT_PERIOD) quads.push(Q(s, N(r.period), L(raw)));
           else if (target === RESULT_ON) quads.push(Q(s, N(r.on), N(link(raw, [], `${d.name} row ${i + 2}, ${col}`))));
+          else if (target === RESULT_BY) quads.push(Q(s, N(PROV + "wasAttributedTo"), producer(raw)));
         }
       });
     }

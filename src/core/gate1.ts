@@ -43,8 +43,8 @@ function field(p: Project, c: Catalog, e: Effective, pr: EProp): Field {
     if (vocab) { const vals = vocabValues(p, c, e, vocab); json = { type: "string", enum: vals }; py = `Literal[${vals.map(v => JSON.stringify(v)).join(", ")}]`; }
     else { json = { type: "string" }; py = "str"; }
   }
-  // Relationships may hold several values; local properties hold one.
-  const many = pr.source === "wfm" && !pr.datatype;
+  // Relationships may hold several values, unless marked functional; local properties hold one.
+  const many = pr.source === "wfm" && !pr.datatype && !p.traits[pr.iri]?.functional;
   if (many) { json = { type: "array", items: json, ...(pr.required ? { minItems: 1 } : {}) }; py = `List[${py}]`; }
   if (!pr.required) py = many ? `${py} = []` : `Optional[${py}] = None`;
   return { name: pr.name, json, py, required: pr.required, description, minLength: many && pr.required };
@@ -77,6 +77,7 @@ ${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = F
         value: { type: "number", ...(prop ? { minimum: 0, maximum: 1 } : {}), description: prop ? "A proportion between 0 and 1." : "The reported value." },
         on: { type: "string", description: "Identifier of the record the result is for." },
         period: { type: "string", description: "The period the result covers." },
+        by: { type: "string", description: "Who or what produced it: a person, a team or an AI agent. Mark software with (AI)." },
       },
       required: ["variant", "value"],
       ...(tg && (tg.min !== undefined || tg.max !== undefined) ? { "x-target-band": tg } : {}),
@@ -88,6 +89,7 @@ ${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = F
     value: float = Field(...${prop ? ", ge=0, le=1" : ""})
     on: Optional[str] = None
     period: Optional[str] = None
+    by: Optional[str] = None  # who or what produced it; mark software with (AI)
 `);
   }
   // Every word in your vocabulary, for checking free-text arguments.
