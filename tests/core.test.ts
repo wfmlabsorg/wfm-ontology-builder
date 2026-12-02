@@ -215,3 +215,37 @@ describe("rules that derive facts", async () => {
     expect(ids).toContain("counts-toward");
   });
 });
+
+describe("hook templates", async () => {
+  const p = sampleProject();
+  const { generateHooks } = await import("../src/core/hooks");
+  const { generateGate1 } = await import("../src/core/gate1");
+  const { generateChecks } = await import("../src/core/queries");
+  const files = generateHooks(p, c, generateChecks(p), { models: generateGate1(p, c).py, shapes: generateShapes(p, c).ttl, ontology: "", data: "", wfm: ttl });
+  const f = (n: string) => files.find(x => x.name === n)!.text;
+  test("settings register both gates on the same matcher", () => {
+    const s = JSON.parse(f("settings.example.json"));
+    expect(s.hooks.PreToolUse[0].hooks[0].command).toContain("pre_tool_use.py");
+    expect(s.hooks.PostToolUse[0].matcher).toBe(s.hooks.PreToolUse[0].matcher);
+  });
+  test("the config maps records the way data.ttl does", () => {
+    const cfg = JSON.parse(f("config.json"));
+    expect(cfg.classes.Agent.slug).toBe("agent");
+    expect(cfg.classes.Agent.fields.isAMemberOf).toEqual({ iri: w("WFM-0118"), kind: "link", ranges: ["team"] });
+    expect(cfg.results.OccupancyResult.variant).toBe(w("WFM-0036"));
+    expect(cfg.vocab["aux 3 training"]).toBe(w("WFM-0018"));
+  });
+  test("hooks use the documented decision forms", () => {
+    expect(f("pre_tool_use.py")).toContain('"permissionDecision": "deny"');
+    expect(f("post_tool_use.py")).toContain('"decision": "block"');
+  });
+  test("the Python compiles", () => {
+    const py = Bun.which("python3");
+    if (!py) return;
+    const dir = require("node:fs").mkdtempSync(require("node:os").tmpdir() + "/hooks-");
+    for (const n of ["guardrails.py", "pre_tool_use.py", "post_tool_use.py", "models.py"]) Bun.write(dir + "/" + n, f(n));
+    const r = Bun.spawnSync([py, "-m", "py_compile", ...["guardrails.py", "pre_tool_use.py", "post_tool_use.py", "models.py"].map(n => dir + "/" + n)]);
+    expect(r.stderr.toString()).toBe("");
+    expect(r.exitCode).toBe(0);
+  });
+});

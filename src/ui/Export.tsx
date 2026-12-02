@@ -3,7 +3,10 @@ import { generateGate1 } from "../core/gate1";
 import { normalise } from "../core/project";
 import { checksFile, generateChecks } from "../core/queries";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
+import { generateHooks, type HookFile } from "../core/hooks";
+import { activeRules, generateRules, rulesFile } from "../core/rules";
 import { generateShapes } from "../core/shapes";
+import ontologyTtl from "../data/wfm-ontology.ttl?raw";
 import { Section, download, useApp } from "./shared";
 
 interface File { name: string; text: string; what: string }
@@ -11,6 +14,7 @@ interface File { name: string; text: string; what: string }
 export default function Export() {
   const { c, p, e, set } = useApp();
   const [files, setFiles] = useState<File[]>([]);
+  const [hooks, setHooks] = useState<HookFile[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -22,11 +26,14 @@ export default function Export() {
         { name: "data.ttl", what: "Your records, from the tables in step 3.", text: await toTurtle(dataQuads(p, c, e).quads, p.base, stamp) },
         { name: "shapes.ttl", what: "Gate 2: SHACL shapes.", text: generateShapes(p, c, e).ttl },
         { name: "checks.rq", what: "Gate 2: SPARQL checks.", text: checksFile(generateChecks(p), p.name) },
+        { name: "rules.rq", what: "Rules that derive facts (SPARQL CONSTRUCT), the ones you switched on.", text: rulesFile(activeRules(p, generateRules(p, c, e)), p.name) },
         { name: "schema.json", what: "Gate 1: JSON Schema for tool calls.", text: gate1.json },
         { name: "models.py", what: "Gate 1: Pydantic models.", text: gate1.py },
         { name: "project.json", what: "This project, to load again later or share.", text: JSON.stringify(p, null, 2) },
       ];
-      if (live) setFiles(out);
+      const by = (n: string) => out.find(f => f.name === n)!.text;
+      const h = generateHooks(p, c, generateChecks(p), { models: gate1.py, shapes: by("shapes.ttl"), ontology: by("my-ontology.ttl"), data: by("data.ttl"), wfm: ontologyTtl }, e);
+      if (live) { setFiles(out); setHooks(h); }
     })();
     return () => { live = false; };
   }, [p, c, e]);
@@ -35,6 +42,7 @@ export default function Export() {
     const { default: JSZip } = await import("jszip");
     const z = new JSZip();
     for (const f of files) z.file(f.name, f.text);
+    for (const f of hooks) z.file("hooks/" + f.name, f.text);
     z.file("README.md", README(p.name));
     download(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-ontology.zip`, await z.generateAsync({ type: "blob" }));
   };
@@ -60,6 +68,22 @@ export default function Export() {
           ))}
         </ul>
       </Section>
+      <Section title="Guardrail hooks for an agent" right={<button className="btn" onClick={async () => {
+          const { default: JSZip } = await import("jszip"); const z = new JSZip();
+          for (const f of hooks) z.file(f.name, f.text);
+          download("guardrail-hooks.zip", await z.generateAsync({ type: "blob" }));
+        }} disabled={!hooks.length}>Download hooks (.zip)</button>}
+        hint="Both gates wired into an agent loop: a PreToolUse hook checks each tool call against your models, a PostToolUse hook checks what came back against your shapes and checks, with provenance. For Claude Code or the Agent SDK. In the full zip under hooks/.">
+        <ul className="divide-y divide-slate-100">
+          {hooks.slice(0, 7).map(f => (
+            <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
+              <span className="mono w-44 font-medium">{f.name}</span>
+              <span className="flex-1 text-slate-600">{f.what}</span>
+              <button className="btn" onClick={() => download(f.name, f.text)}>Download</button>
+            </li>
+          ))}
+        </ul>
+      </Section>
       <Section title="Load a project" hint="Open a project.json you exported earlier.">
         <input type="file" accept=".json,application/json" onChange={ev => load(ev.target.files?.[0])} aria-label="Load project.json" />
       </Section>
@@ -78,6 +102,8 @@ on top of the WFM Ontology (https://github.com/wfmlabsorg/wfm-ontology, CC BY 4.
 | data.ttl | Your records as a knowledge graph. |
 | shapes.ttl | Gate 2: SHACL shapes. \`pyshacl -s shapes.ttl -e my-ontology.ttl data.ttl\` |
 | checks.rq | Gate 2: SPARQL checks. Each returns the records that break a rule. |
+| rules.rq | Rules that derive facts: SPARQL CONSTRUCT, run in order. |
+| hooks/ | Both gates as Claude Code hooks (PreToolUse, PostToolUse) with provenance. See hooks/README.md. |
 | schema.json | Gate 1: JSON Schema for tool-call arguments. |
 | models.py | Gate 1: the same as Pydantic models. |
 | project.json | Load this back into the builder to keep editing. |
