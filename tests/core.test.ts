@@ -306,3 +306,12 @@ describe("review fixes", async () => {
     expect([...srcs].filter(s => s.includes("source/sites-csv")).sort()).toEqual([p.base + "source/sites-csv", p.base + "source/sites-csv-2"]);
   });
 });
+
+describe("guide", () => {
+  test("covers every step, and docs/GUIDE.md is up to date", async () => {
+    const { GUIDE } = await import("../src/ui/guide-content");
+    expect(GUIDE.map(g => g.id)).toEqual(["taxonomy", "ontology", "graph", "guardrails", "export"]);
+    const { guideMarkdown } = await import("../scripts/guide");
+    expect(await Bun.file(new URL("../docs/GUIDE.md", import.meta.url)).text()).toBe(guideMarkdown());
+  });
+});

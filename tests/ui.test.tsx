@@ -39,13 +39,14 @@ test("all five steps render with the example and the guardrails run", async () =
   expect(text()).toContain("Suggested terms");
   expect(text()).toContain("AUX 3 Training");
   expect(text()).toMatch(/Paid time: what you track \(10 of 34\)/);
-  expect(text()).toContain("About this method");
+  expect(text()).toContain("How this step works: A controlled vocabulary");
   expect(text()).toContain("customer-questions.txt");
   expect(text()).toMatch(/appears in customer-questions\.txt/);
   await click("Group by idea", "label");
   expect(text()).toContain("What work arrives");
 
   await click("Ontology", "nav button");
+  expect(text()).toContain("How this step works: The kinds of thing");
   expect(text()).toContain("Measures: which calculation you use");
   expect(text()).toContain("recommended");
   expect(text()).toContain("Line of business");
@@ -70,6 +71,20 @@ test("all five steps render with the example and the guardrails run", async () =
   await click("Export", "nav button");
   await until(() => text().includes("models.py"));
   for (const f of ["my-ontology.ttl", "data.ttl", "shapes.ttl", "checks.rq", "rules.rq", "schema.json", "project.json", "pre_tool_use.py", "settings.example.json"]) expect(text()).toContain(f);
+
+  // The Start page walks the ladder and holds the method and credits.
+  await click("Start here", "nav button");
+  expect(text()).toContain("Begin step 1 with the example");
+  for (const n of [1, 2, 3, 4, 5]) expect(text()).toContain(`Go to step ${n}`);
+  expect(text()).toContain("SHACL");
+  expect(text()).toContain("About this method");
+  await click("Go to step 4");
+  expect(text()).toContain("How this step works: Checks that data");
+
+  // Closing a step's guide is remembered in this browser.
+  const d = root.querySelector("details.card") as unknown as { open: boolean; dispatchEvent(e: unknown): void };
+  await act(async () => { d.open = false; d.dispatchEvent(new win.Event("toggle")); });
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:guide-hidden")!)).toEqual(["guardrails"]);
 
   // The project is kept in this browser.
   expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).name).toBe("Example Contact Centre");

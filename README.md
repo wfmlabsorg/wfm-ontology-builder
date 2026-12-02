@@ -11,6 +11,9 @@ check those facts and anything an agent claims about them. Each step builds on t
 Nothing leaves your browser. The project is saved in local storage, CSV files are read on your
 machine, and there is no AI and no server. Matching is by keyword: it finds words, not meaning.
 
+**New here?** Read [How to use the builder](docs/GUIDE.md). The same guide is on the app's Start page,
+and each step opens with a short panel: what to do, what you get, and what the example shows.
+
 ## The four steps
 
 | Step | You do | You get |
