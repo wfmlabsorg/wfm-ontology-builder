@@ -144,7 +144,8 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
   const terms = [...c.byIri.values()];
   const link = (value: string, ranges: string[], where: string): string => {
     const hits = index.get(value.toLowerCase()) ?? [];
-    const fit = hits.filter(h => !ranges.length || ranges.includes(h.cls));
+    // A narrower kind fits too: a human agent is an agent.
+    const fit = hits.filter(h => !ranges.length || e.lineage(h.cls).some(k => ranges.includes(k)));
     if (fit.length === 1 || (fit.length && !ranges.length)) return fit[0].iri;
     if (fit.length > 1) { notes.push(`${where}: "${value}" names more than one record; the first is used`); return fit[0].iri; }
     // Not a record: it may be a vocabulary term, by WFM id, by one of your labels or by its own label.

@@ -1,7 +1,7 @@
 // Gate 2, part one: SHACL shapes. "Does the data fit the shape?" Generated from your model, written as
 // readable Turtle with a comment on each rule, and run in the browser against your records.
 import type { Catalog } from "../model/catalog";
-import { PROPORTION } from "../model/catalog";
+import { boundsText, valueBounds } from "../model/catalog";
 import type { Project } from "./project";
 import { slug } from "./project";
 import { VOCAB_CLASSES, effective, resultProps, type Effective } from "./schema";
@@ -65,7 +65,10 @@ ${ps.join(" ;\n")} .`);
     const sname = slug(k.name);
     const valueParts = ["sh:path " + iri(r.value), "sh:minCount 1", "sh:maxCount 1", "sh:datatype xsd:decimal"];
     let said = "has exactly one decimal value";
-    if (v?.unit === PROPORTION) { valueParts.push("sh:minInclusive 0.0", "sh:maxInclusive 1.0"); said += " between 0 and 1"; }
+    const b = v ? valueBounds(v) : {};
+    if (b.min !== undefined) valueParts.push(`sh:minInclusive ${b.min.toFixed(1)}`);
+    if (b.max !== undefined) valueParts.push(`sh:maxInclusive ${b.max.toFixed(1)}`);
+    said += boundsText(b);
     blocks.push(`# ${k.label}. Computed as: ${c.label(k.variant!)} (${v?.id ?? ""}).
 ${shapeIri(sname)} a sh:NodeShape ;
     sh:targetClass ${iri(k.iri)} ;

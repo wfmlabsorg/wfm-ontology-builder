@@ -19,7 +19,7 @@ and each step opens with a short panel: what to do, what you get, and what the e
 | Step | You do | You get |
 |---|---|---|
 | 1. Taxonomy | Describe your operation (top down) and add documents in your customers' and agents' own words (bottom up); adopt the WFM and standard terms they match, browsing by idea if you like. Tie your own words and codes ("AUX 3", "Wrap") to the terms they mean. Tick the parts of paid time you track. | A SKOS vocabulary: your words, each with `skos:exactMatch` to a defined term. |
-| 2. Ontology | For each measure, pick the calculation you actually compute (13 measures, 53 published calculations). Adopt kinds of thing and relationships, and give relationships OWL traits (only one, carries through a chain, read the other way). Add your own classes and properties. | An OWL/RDFS model that imports the WFM Ontology. |
+| 2. Ontology | For each measure, pick the calculation you actually compute (26 measures, 76 published calculations). Adopt kinds of thing and relationships, and give relationships OWL traits (only one, carries through a chain, read the other way). Add your own classes and properties. | An OWL/RDFS model that imports the WFM Ontology. |
 | 3. Knowledge graph | Upload CSV tables and map their columns. Links may name a row of another table, a WFM id, or one of your words. Results may name who produced them: a person, a team or an AI agent. Run the rules. | Your records as RDF, each traced to its source with PROV-O, plus the facts the rules derive (stated versus inferred). |
 | 4. Guardrails | Run them. | SHACL shapes, SPARQL checks, a JSON Schema and Pydantic models, all generated from steps 1 to 3 and run in the browser. |
 

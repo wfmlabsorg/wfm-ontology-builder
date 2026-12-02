@@ -14,6 +14,7 @@ export async function runShacl(shapesTtl: string, graphs: Quad[][]): Promise<Sha
   const shapes = new Store(new Parser().parse(shapesTtl));
   const data = new Store();
   for (const g of graphs) data.addQuads(g);
+  addSuperTypes(data);
   const factory = { ...DataFactory, dataset: (qs?: Quad[]) => new Store(qs) };
   const report = await new Validator(shapes, { factory }).validate({ dataset: data });
   // shacl-engine's report objects carry RDF/JS terms.
@@ -24,6 +25,23 @@ export async function runShacl(shapesTtl: string, graphs: Quad[][]): Promise<Sha
     message: (r.message?.[0]?.value as string) ?? "Does not fit the shape.",
     severity: (r.severity?.value ?? SH + "Violation").replace(SH, "") as ShaclResult["severity"],
   }));
+}
+
+const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf";
+/** shacl-engine does not follow rdfs:subClassOf for sh:class, as the SHACL spec says it should (pySHACL does).
+ *  So every record also gets the types of its broader classes first: a human agent is an agent. */
+export function addSuperTypes(st: Store) {
+  const supers = (c: string, seen = new Set<string>()): string[] => {
+    for (const q of st.getQuads(DataFactory.namedNode(c), DataFactory.namedNode(SUBCLASS), null, null))
+      if (q.object.termType === "NamedNode" && !seen.has(q.object.value)) { seen.add(q.object.value); supers(q.object.value, seen); }
+    return [...seen];
+  };
+  const memo = new Map<string, string[]>();
+  for (const q of st.getQuads(null, DataFactory.namedNode(RDF_TYPE), null, null)) {
+    if (q.object.termType !== "NamedNode") continue;
+    const up = memo.get(q.object.value) ?? memo.set(q.object.value, supers(q.object.value)).get(q.object.value)!;
+    for (const s of up) st.addQuad(q.subject, q.predicate, DataFactory.namedNode(s), q.graph);
+  }
 }
 
 type Ox = { Store: new () => { load(data: string, o: { format: string }): void; query(q: string): unknown } };

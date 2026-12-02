@@ -48,6 +48,8 @@ export interface Catalog {
   entityTypes: Term[];
   relationships: Relationship[];
   channels: Term[];
+  /** The broader kind of thing each WFM kind is declared under (rdfs:subClassOf), e.g. Human agent → Agent. */
+  superClass: Map<string, string>;
   label: (iri: string) => string;
 }
 
@@ -129,6 +131,7 @@ export function buildCatalog(...turtle: string[]): Catalog {
     children: m.children,
     entityTypes: terms.filter(t => t.kind === "EntityType"),
     channels: terms.filter(t => t.kind === "Channel"),
+    superClass: new Map(m.ofType("EntityType").flatMap(t => m.refs(t, "http://www.w3.org/2000/01/rdf-schema#subClassOf").slice(0, 1).map(s => [t, s] as [string, string]))),
   };
 }
 
@@ -140,3 +143,16 @@ export const DIRECTION_LABEL: Record<string, string> = {
   [WFM + "NoPreferredDirection"]: "no preferred direction",
 };
 export const PROPORTION = WFM + "Proportion";
+
+/** The range a variant's result can take, as far as its arithmetic proves it.
+ *  A part over its whole (every numerator leaf also in the denominator) lies in [0, 1]. Any other ratio of
+ *  quantities, which are never negative, is at least 0. A variant given only as a text formula may be signed
+ *  (a bias, a variance, a gap), so it gets no bound: a guardrail must never reject a valid result. */
+export function valueBounds(v: Pick<Variant, "unit" | "numerator" | "denominator">): { min?: number; max?: number } {
+  if (v.unit !== PROPORTION || !v.numerator.length || !v.denominator.length) return {};
+  const whole = new Set(v.denominator);
+  return v.numerator.every(n => whole.has(n)) ? { min: 0, max: 1 } : { min: 0 };
+}
+/** How a bound reads in a message. */
+export const boundsText = (b: { min?: number; max?: number }) =>
+  b.max !== undefined ? ` between ${b.min} and ${b.max}` : b.min !== undefined ? ` of at least ${b.min}` : "";

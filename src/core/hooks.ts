@@ -19,7 +19,13 @@ export function hookConfig(p: Project, c: Catalog, e: Effective = effective(p, c
     for (const pr of e.propsOf(k.iri)) {
       if (pr.datatype) fields[pr.name] = { iri: pr.iri, kind: "value", datatype: XSD + pr.datatype };
       else if (pr.range.some(r => VOCAB_CLASSES.has(r))) fields[pr.name] = { iri: pr.iri, kind: "vocab" };
-      else fields[pr.name] = { iri: pr.iri, kind: "link", ranges: pr.range.filter(r => e.cls(r)).map(classSlug) };
+      else {
+        // A narrower kind fits too (a human agent is an agent), so its records count as in range.
+        const declared = pr.range.filter(r => e.cls(r));
+        const narrower = e.classes.filter(k => declared.some(d => k.iri !== d && e.lineage(k.iri).includes(d))).map(k => k.iri);
+        fields[pr.name] = { iri: pr.iri, kind: "link", ranges: [...declared, ...narrower].map(classSlug),
+          ...(declared.length === 1 ? { home: classSlug(declared[0]) } : {}) };
+      }
     }
     classes[k.name] = { iri: k.iri, slug: classSlug(k.iri), fields };
   }
@@ -193,7 +199,7 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
             local.setdefault(s.rsplit("/", 1)[1], []).append(s)
     recorded = [str(s) for s in set(known.subjects())] if known is not None else []
 
-    def find(value: str, ranges: list[str]):
+    def find(value: str, ranges: list[str], home=None):
         key = slug(value)
         in_range = lambda iri: not ranges or iri.split("/")[-2] in ranges  # noqa: E731
         # 1. a record: returned with this one, or already in your graph (any class, ranged ones first)
@@ -208,7 +214,7 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
         if t:
             return U(t)
         # 3. nothing recorded: name it where it would be, so the unknown-link check reports it
-        return U(base + f"id/{ranges[0] if len(ranges) == 1 else 'unknown'}/{key}")
+        return U(base + f"id/{home or (ranges[0] if len(ranges) == 1 else 'unknown')}/{key}")
 
     new = []
     for i, r in enumerate(records):
@@ -229,7 +235,7 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
                     if f["kind"] == "value":
                         g.add((s, U(f["iri"]), Literal(lex(v), datatype=URIRef(f["datatype"]))))
                     else:
-                        g.add((s, U(f["iri"]), find(v, f.get("ranges", []))))
+                        g.add((s, U(f["iri"]), find(v, f.get("ranges", []), f.get("home"))))
         else:
             spec, rp = CONFIG["results"][t], CONFIG["result_props"]
             g.add((s, U(RDF_TYPE), U(spec["iri"])))

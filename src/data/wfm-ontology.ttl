@@ -1,5 +1,5 @@
 # Pinned copy of the WFM Ontology (CC BY 4.0), https://github.com/wfmlabsorg/wfm-ontology
-# Commit d49df09266db381867e83d7a5e91d1d834146f57. Regenerate with: bun run sync-ontology
+# Commit 4b5236c22675b8a0ae4d409ee2f0957030e1d6c5. Regenerate with: bun run sync-ontology
 @prefix wfm: <https://wfmlabs.org/ontology/>.
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix dct: <http://purl.org/dc/terms/>.
@@ -59,6 +59,22 @@ wfm:WFM-0062 a wfm:Parameter;
     skos:prefLabel "Service threshold"@en;
     skos:altLabel "Target answer time"@en, "Acceptable wait time"@en, "Answer time threshold"@en;
     skos:definition "The longest wait before answer that counts as meeting the service level target, in seconds."@en.
+wfm:WFM-0184 a wfm:Parameter;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    skos:prefLabel "Service level target"@en;
+    skos:altLabel "Service level goal"@en, "Target service level"@en;
+    skos:definition "The share of contacts an operation aims to answer within the service threshold, such as 80 percent in an 80/20 target."@en;
+    skos:scopeNote "A target is a setting, not a measure: it says what service level should be, not what it was. Staffing figures worked out at different targets do not compare. For a group of queues, the target is the targets of its queues weighted by their offered contacts."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>, <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>.
+wfm:WFM-0186 a wfm:Parameter;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    skos:prefLabel "Average patience"@en;
+    skos:altLabel "Mean patience"@en, "Mean time to abandon"@en;
+    skos:definition "The mean time a customer will wait for an answer before abandoning, for a queue or channel, in seconds."@en;
+    skos:scopeNote "It cannot be read off directly: a contact answered before the customer would have given up hides how long they would have waited, so it is estimated from both abandoned and answered contacts. Erlang A uses it; Erlang C assumes customers never abandon. It is not the average wait of abandoned contacts, which is shorter."@en;
+    dct:source <https://arxiv.org/abs/2101.10122>, <https://wiki.wfmlabs.org/wiki/Erlang-A>.
 wfm:WFM-0063 a wfm:Parameter;
     skos:inScheme wfm:contacts;
     wfm:status "draft";
@@ -144,6 +160,22 @@ wfm:WFM-0065 a wfm:MeasureVariant;
     wfm:numeratorIncludes wfm:WFM-0056;
     wfm:denominatorIncludes wfm:WFM-0054;
     wfm:rollUp wfm:RatioOfSums;
+    wfm:countingRule wfm:CreditToArrival;
+    dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>.
+wfm:WFM-0173 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0064;
+    skos:prefLabel "Service level: abandons counted as misses, credited to completion"@en;
+    skos:altLabel "Service level on contacts finished in the interval"@en;
+    skos:definition "Contacts answered within the service threshold, divided by answered and abandoned contacts, each counted in the interval in which it was answered or abandoned rather than the one in which it arrived."@en;
+    wfm:numeratorIncludes wfm:WFM-0056;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:rollUp wfm:RatioOfSums;
+    wfm:countingRule wfm:CreditToCompletion;
+    skos:scopeNote "Over a day that starts and ends with an empty queue it gives the same figure as crediting to arrival. Interval by interval it does not: contacts still waiting at the end of an interval are left out of that interval and counted in a later one, so an interval where the queue builds reads better than it was, and the interval where it clears reads worse."@en, "Common in platform interval reports. No published definition read so far states the crediting rule; the parts are those of WFM-0065."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>.
 wfm:WFM-0066 a wfm:MeasureVariant;
     skos:inScheme wfm:contacts;
@@ -319,6 +351,240 @@ wfm:WFM-0144 a wfm:MeasureVariant;
     wfm:rollUp wfm:RatioOfSums;
     skos:scopeNote "Koole presents this as one of the choices an average wait must make about abandons. It is shorter than the answered-only form when abandoned contacts leave, on average, sooner than answered contacts are routed, and longer when they leave later."@en;
     dct:source <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>.
+wfm:WFM-0153 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:timeBasis wfm:AtAMoment;
+    skos:prefLabel "Contacts in queue"@en;
+    skos:altLabel "Calls in queue"@en, "Contacts waiting"@en, "Calls waiting"@en, "Queue size"@en;
+    skos:definition "Contacts that have entered a queue and, at the moment of counting, are neither answered nor abandoned."@en;
+    skos:scopeNote "Taken at a moment, unlike the other contact counts, so it is not part of offered contacts and does not add up over time. Across queues at one moment it is summed, counting a contact waiting for several queues at once only once. A figure for an interval must say which statistic of the snapshots it is, such as the average or the largest."@en;
+    dct:source <https://aws.amazon.com/premiumsupport/knowledge-center/connect-calculate-contact-time-in-queue/>, <https://wiki.wfmlabs.org/wiki/Wallboard_Design_and_Real-Time_Visualization>.
+wfm:WFM-0154 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>, <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>;
+    skos:prefLabel "Longest wait"@en;
+    skos:altLabel "Longest delay in queue"@en, "Oldest contact waiting"@en, "Longest wait time"@en;
+    skos:definition "The wait of the single contact that has waited, or did wait, longest in queue."@en;
+    skos:scopeNote "Judged like average speed of answer: driving it to zero is bought with idle agents. Many tools treat lower as better. Unlike an average it shows the worst case, which is why it drives real-time alerts."@en, "Longest available time, the longest an agent has waited for a contact, is sometimes reported under the same name. It measures agents, not contacts, and is not a variant."@en, "No variant is recommended: the two answer different questions, one live and one after the fact, and an operation usually needs both."@en.
+wfm:WFM-0155 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Duration;
+    wfm:variantOf wfm:WFM-0154;
+    skos:prefLabel "Longest wait: oldest contact now waiting"@en;
+    skos:altLabel "Oldest contact age"@en;
+    skos:definition "At the moment of reading, the time since the oldest contact still in queue entered it. Zero when no contact is waiting."@en;
+    wfm:formula "at snapshot time s, the maximum over contacts c in queue at s of (s - entry time of c); 0 when no contact is in queue";
+    wfm:rollUp wfm:Maximum;
+    skos:scopeNote "A real-time reading over the contacts counted as contacts in queue. Across queues the result is the largest of the queue figures, never their sum or average."@en;
+    dct:source <https://aws.amazon.com/premiumsupport/knowledge-center/connect-calculate-contact-time-in-queue/>, <https://wiki.wfmlabs.org/wiki/Wallboard_Design_and_Real-Time_Visualization>.
+wfm:WFM-0156 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Duration;
+    wfm:variantOf wfm:WFM-0154;
+    skos:prefLabel "Longest wait: longest completed wait in the period"@en;
+    skos:altLabel "Maximum queued time"@en;
+    skos:definition "The longest queue wait of any contact that left the queue in the period, by being answered or by abandoning."@en;
+    wfm:formula "the maximum over contacts c that left the queue in the period of (time c left the queue - time c entered it)";
+    wfm:rollUp wfm:Maximum;
+    skos:scopeNote "A historical figure. Some sources take only answered contacts; that form is shorter whenever the longest wait ended in an abandon, and must be stated where used."@en;
+    dct:source <https://aws.amazon.com/premiumsupport/knowledge-center/connect-calculate-contact-time-in-queue/>.
+wfm:WFM-0161 a wfm:Parameter;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    skos:prefLabel "Repeat-contact window"@en;
+    skos:definition "How long after a contact ends a further contact from the same customer counts as a repeat of it, in hours."@en;
+    skos:scopeNote "Twenty-four hours is common. The window must be stated wherever a figure depends on it."@en.
+wfm:WFM-0162 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    skos:prefLabel "Self-service contacts"@en;
+    skos:altLabel "Contacts entering self-service"@en;
+    skos:definition "Contacts that entered an automated self-service channel, such as an interactive voice response system, a chatbot or an AI agent, in the period."@en;
+    skos:scopeNote "Self-service contacts that are transferred to an agent enter a queue and are then counted in offered contacts as well. Contacts that end in self-service never reach a queue and are in neither part of offered contacts."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>.
+wfm:WFM-0163 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0162;
+    skos:prefLabel "Contacts transferred from self-service"@en;
+    skos:altLabel "Escalated contacts"@en;
+    skos:definition "Self-service contacts passed to an agent, including those where the customer asked for a callback."@en.
+wfm:WFM-0164 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0162;
+    skos:prefLabel "Contacts ended in self-service"@en;
+    skos:definition "Self-service contacts that ended without being passed to an agent, whether or not the customer's need was met."@en.
+wfm:WFM-0165 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0164;
+    wfm:dependsOn wfm:WFM-0161;
+    skos:prefLabel "Contacts resolved in self-service"@en;
+    skos:definition "Contacts ended in self-service that reached a successful outcome and were not followed by a further contact from the same customer, on any channel, within the repeat-contact window."@en.
+wfm:WFM-0166 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0164;
+    wfm:dependsOn wfm:WFM-0161;
+    skos:prefLabel "Contacts ended in self-service unresolved"@en;
+    skos:definition "Contacts ended in self-service where the customer gave up, or contacted again within the repeat-contact window."@en.
+wfm:WFM-0167 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:HigherIsBetter;
+    wfm:directionBasis <https://opsdog.com/products/ivrvru-containment-rate>, <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>;
+    skos:prefLabel "Containment rate"@en;
+    skos:altLabel "Containment"@en, "Self-service containment rate"@en, "IVR containment rate"@en, "Bot containment rate"@en;
+    skos:definition "The share of self-service contacts that did not need an agent."@en;
+    skos:scopeNote "Higher is better only while contained contacts are resolved: a channel that hides the way to an agent raises the figure and harms customers. It is read with the repeat rate and customer satisfaction."@en.
+wfm:WFM-0168 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0167;
+    skos:prefLabel "Containment rate: ended in self-service"@en;
+    skos:definition "Contacts ended in self-service divided by self-service contacts. A customer who gives up counts as contained."@en;
+    wfm:numeratorIncludes wfm:WFM-0164;
+    wfm:denominatorIncludes wfm:WFM-0162;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The form most platforms report, because a hang-up and a solved need look the same in the channel's own log."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>.
+wfm:WFM-0169 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0161;
+    wfm:variantOf wfm:WFM-0167;
+    wfm:recommended true;
+    wfm:recommendedReason "It counts a contact as contained only when the need was met, so a customer who gives up, or comes back on another channel, counts against the result. The ended-in-self-service form treats those failures as successes and rises when the way to an agent is made harder. Sources read agree that resolution is the test; they differ on how to tell, and this variant states the test as no repeat contact within a stated window."@en;
+    wfm:recommendedBasis <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>, <https://opsdog.com/products/ivrvru-containment-rate>;
+    skos:prefLabel "Containment rate: resolved in self-service"@en;
+    skos:altLabel "Resolved containment rate"@en;
+    skos:definition "Contacts resolved in self-service divided by self-service contacts."@en;
+    wfm:numeratorIncludes wfm:WFM-0165;
+    wfm:denominatorIncludes wfm:WFM-0162;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Needs contacts linked across channels to find repeats. The latest periods are provisional until the repeat-contact window has passed."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>.
+wfm:WFM-0189 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>, <https://opsdog.com/products/ivrvru-containment-rate>;
+    skos:prefLabel "Escalation rate"@en;
+    skos:altLabel "Self-service escalation rate"@en, "Bot handoff rate"@en, "Transfer-out rate"@en;
+    skos:definition "The share of self-service contacts passed to an agent."@en;
+    skos:scopeNote "The complement of containment counted as ended in self-service (WFM-0168): the two add to one. A low rate is better only while the contacts kept in self-service are resolved there, so it is read with containment resolved in self-service (WFM-0169)."@en.
+wfm:WFM-0190 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0189;
+    wfm:recommended true;
+    wfm:recommendedReason "The only form recorded. Counting the same contacts as containment ended in self-service keeps the two figures adding to one, so neither can be quoted without the other being known."@en;
+    wfm:recommendedBasis <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>;
+    wfm:numeratorIncludes wfm:WFM-0163;
+    wfm:denominatorIncludes wfm:WFM-0162;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:prefLabel "Escalation rate: transferred from self-service"@en;
+    skos:definition "Contacts transferred from self-service divided by self-service contacts."@en;
+    skos:scopeNote "Some tools take only AI agent conversations as the base, leaving menu-driven phone self-service out; the figure is then this form for that channel of self-service alone."@en;
+    dct:source <https://learn.microsoft.com/en-us/dynamics365/customer-service/use/oc-bot-dashboard>, <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>.
+wfm:WFM-0226 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    skos:prefLabel "Contacts transferred by an agent"@en;
+    skos:altLabel "Transferred contacts"@en, "Agent transfers"@en;
+    skos:definition "Contacts an agent answered and then passed to another agent, team, queue or outside party before the contact ended, in the period. A contact passed on more than once counts once."@en;
+    skos:scopeNote "Contacts passed from self-service to an agent are counted in contacts transferred from self-service (WFM-0163), not here. A consultation in which the first agent stays on the contact is not a transfer."@en;
+    dct:source <https://www.cxtoday.com/contact-center/measuring-kpis-that-matter-what-is-call-transfer-rate/>, <https://wiki.wfmlabs.org/wiki/Contact_Center_Metrics_Glossary>.
+wfm:WFM-0227 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://opsdog.com/products/transfer-rate>, <https://wiki.wfmlabs.org/wiki/Call_Center_Metrics>;
+    skos:prefLabel "Transfer rate"@en;
+    skos:altLabel "Call transfer rate"@en, "Agent transfer rate"@en;
+    skos:definition "The share of contacts handled by agents that an agent passed on to someone else to finish."@en;
+    skos:scopeNote "Some transfers are by design, such as sending fraud contacts to a specialist team, so the rate is read by contact type and with first contact resolution. It is a different measure from escalation rate (WFM-0189), which counts self-service contacts passed to an agent."@en.
+wfm:WFM-0228 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0227;
+    wfm:recommended true;
+    wfm:recommendedReason "The only form recorded, and the one the sources read agree on. Counting each contact once however often it is passed on keeps the rate a share of contacts, so it cannot pass 100 percent; transfers per contact is a separate figure."@en;
+    wfm:recommendedBasis <https://www.cxtoday.com/contact-center/measuring-kpis-that-matter-what-is-call-transfer-rate/>, <https://opsdog.com/products/transfer-rate>, <https://wiki.wfmlabs.org/wiki/Contact_Center_Metrics_Glossary>;
+    wfm:numeratorIncludes wfm:WFM-0226;
+    wfm:denominatorIncludes wfm:WFM-0034;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:prefLabel "Transfer rate: contacts transferred over contacts handled"@en;
+    skos:definition "Contacts transferred by an agent divided by handled contacts."@en;
+    skos:scopeNote "The sources count a transferred contact as handled by the agent who passed it on, so the numerator sits inside the base. Handled contacts (WFM-0034) does not yet say how a transferred contact is counted; this variant assumes the sources' reading."@en;
+    dct:source <https://nice.com/glossary/transfer-rate>, <https://opsdog.com/products/transfer-rate>, <https://wiki.wfmlabs.org/wiki/Contact_Center_Metrics_Glossary>.
+wfm:WFM-0229 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:dependsOn wfm:WFM-0161;
+    skos:prefLabel "Repeat contacts"@en;
+    skos:altLabel "Recontacts"@en, "Repeat calls"@en;
+    skos:definition "Handled contacts from a customer whose earlier contact, on any channel, ended within the repeat-contact window before this one began."@en;
+    skos:scopeNote "Some operations count a repeat only when it is about the same issue as the earlier contact, which needs contact reasons recorded on both; others count any further contact. Which rule is used must be stated."@en;
+    dct:source <https://www.kustomer.com/glossary/repeat-contact-rate/>, <https://wiki.wfmlabs.org/wiki/First_Contact_Resolution>.
+wfm:WFM-0230 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://www.kustomer.com/glossary/repeat-contact-rate/>, <https://wiki.wfmlabs.org/wiki/First_Contact_Resolution>;
+    skos:prefLabel "Repeat contact rate"@en;
+    skos:altLabel "Recontact rate"@en, "Repeat call rate"@en;
+    skos:definition "The share of handled contacts that repeat an earlier contact from the same customer within the repeat-contact window."@en;
+    skos:scopeNote "Close to one less first contact resolution measured by repeat contacts, but not equal: first contact resolution counts the earlier contacts that were followed by a repeat, this counts the repeats themselves, and one unresolved contact can draw several."@en.
+wfm:WFM-0231 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0161;
+    wfm:variantOf wfm:WFM-0230;
+    wfm:recommended true;
+    wfm:recommendedReason "The contact-based form the sources give. Counting at the repeat, by looking back over the window, makes a period's figure final when the period closes, unlike forms that wait for the window to pass after each first contact."@en;
+    wfm:recommendedBasis <https://www.kustomer.com/glossary/repeat-contact-rate/>, <https://wiki.wfmlabs.org/wiki/First_Contact_Resolution>;
+    wfm:numeratorIncludes wfm:WFM-0229;
+    wfm:denominatorIncludes wfm:WFM-0034;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:prefLabel "Repeat contact rate: repeat contacts over contacts handled"@en;
+    skos:definition "Repeat contacts divided by handled contacts."@en;
+    skos:scopeNote "A customer-based form, customers who contacted again over customers who contacted, is also published and gives a different figure; it is not recorded here. Needs contacts linked to customers across channels."@en;
+    dct:source <https://www.kustomer.com/glossary/repeat-contact-rate/>, <https://www.cxtoday.com/contact-center/how-to-measure-first-contact-resolution/>.
+wfm:WFM-0187 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:HigherIsBetter;
+    wfm:directionBasis <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>;
+    skos:prefLabel "Intervals meeting the service level target"@en;
+    skos:altLabel "Interval service level attainment"@en, "Interval compliance"@en;
+    skos:definition "The share of intervals in a period in which service level met its target."@en;
+    skos:scopeNote "A day's service level can meet the target while many of its intervals miss it, because busy and quiet intervals offset. Which service level variant is judged in each interval must be stated."@en, "No variant is recommended: COPC prefers judging the share of days or intervals inside a target band, so that overshooting counts against the figure as well, and the band needs two settings not yet recorded."@en.
+wfm:WFM-0188 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062, wfm:WFM-0184;
+    wfm:variantOf wfm:WFM-0187;
+    skos:prefLabel "Intervals meeting the service level target: at or above target"@en;
+    skos:definition "The number of intervals in which service level was at or above the service level target, divided by the number of intervals."@en;
+    wfm:formula "number of intervals t with SL(t) at or above the target, divided by the number of intervals; intervals with no offered contacts are left out of both parts";
+    dct:source <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>, <https://www.parloa.com/knowledge-hub/call-center-service-level-agreement/>.
 wfm:DEF-0001 a wfm:PublishedDefinition;
     wfm:defines wfm:WFM-0050;
     wfm:publisher "WFM Labs wiki";
@@ -1391,6 +1657,31 @@ wfm:DEF-0121 a wfm:PublishedDefinition;
     wfm:accessed "2026-12-01"^^xsd:date;
     wfm:matchesClosely wfm:WFM-0046;
     skos:note "Defines the shrinkage time against paid time but states no rate; the paid-time base is read from the definition. Author JaNae Forshee, 2015."@en.
+wfm:DEF-0122 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0167;
+    wfm:publisher "WFM Labs";
+    wfm:sourceTerm "AI containment rate";
+    wfm:reading "Contacts fully resolved by the AI channel, with no transfer, callback request or repeat contact within a window of typically 24 hours, over all contacts entering the AI channel"@en;
+    dct:source <https://wiki.wfmlabs.org/w/index.php?title=AI_Containment_Rate_and_Its_Workforce_Implications&oldid=5455>;
+    wfm:accessed "2026-12-02"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0169.
+wfm:DEF-0123 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0167;
+    wfm:publisher "OpsDog";
+    wfm:sourceTerm "IVR/VRU containment rate";
+    wfm:reading "Inbound calls handled and resolved within the IVR, over all calls routed through the IVR in the same period"@en;
+    dct:source <https://opsdog.com/products/ivrvru-containment-rate>;
+    wfm:accessed "2026-12-02"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0169;
+    skos:note "Says resolved but gives no test for resolution, such as a repeat-contact window; a system that counts every call ending in the IVR as resolved computes the ended-in-self-service form instead."@en.
+wfm:DEF-0124 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0157;
+    wfm:publisher "NICE";
+    wfm:sourceTerm "% Staffing Actual Variance";
+    wfm:reading "The difference between the actual open agents, in full-time equivalents, and the forecast staffing requirement for the skill group, relative to the requirement, as a percentage"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>;
+    wfm:accessed "2026-12-02"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0160.
 wfm:measures a skos:ConceptScheme;
     skos:prefLabel "Measures"@en;
     skos:definition "Named measures and the distinct ways each is computed."@en.
@@ -1673,10 +1964,39 @@ wfm:WFM-0052 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0050;
     skos:prefLabel "Average handle time: chat, agent work time"@en;
     skos:definition "Chat in-work time divided by handled chat sessions. This is agent work time, not the elapsed length of the session."@en;
+    skos:scopeNote "The session-length form is recorded as WFM-0172."@en;
     wfm:numeratorIncludes wfm:WFM-0032;
     wfm:denominatorIncludes wfm:WFM-0034;
     wfm:rollUp wfm:RatioOfSums;
     dct:source <https://wiki.wfmlabs.org/wiki/The_Definitions_Register>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0171 a wfm:Parameter;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    skos:prefLabel "Chat concurrency limit"@en;
+    skos:altLabel "Concurrency"@en, "Chats at once"@en, "Concurrent chat limit"@en;
+    skos:definition "The most chat sessions one agent is given at the same time."@en;
+    skos:scopeNote "Set by routing. The concurrency an agent actually works, averaged over the day, is lower than the limit and varies from agent to agent and hour to hour."@en.
+wfm:WFM-0191 a wfm:Parameter;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    skos:prefLabel "Supervision concurrency limit"@en;
+    skos:altLabel "AI supervision ratio"@en, "AI conversations per supervisor"@en;
+    skos:definition "The most AI agent conversations one human agent supervises at the same time."@en;
+    skos:scopeNote "The setting behind the supervises relationship (WFM-0178), as the chat concurrency limit is for chat. Published ratios of supervisors to AI agents running at once vary widely with the work and with how far the AI agent has proved itself."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Human_AI_Supervision_and_Escalation_Frameworks>, <https://www.cxtoday.com/sanas-launches-supervised-ai-to-keep-humans-in-control-of-ai-customer>.
+wfm:WFM-0172 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:channel wfm:WFM-0100;
+    wfm:dependsOn wfm:WFM-0171;
+    wfm:variantOf wfm:WFM-0050;
+    skos:prefLabel "Average handle time: chat, session length"@en;
+    skos:altLabel "Chat session elapsed time"@en, "Contact handle time, chat"@en;
+    skos:definition "The time each handled chat session was open with an agent, from assignment to the agent until it ended, divided by handled chat sessions. Sessions overlap, so this is the customer's clock, not the agent's."@en;
+    wfm:formula "sum over handled chat sessions c of (end of c - assignment of c to an agent), divided by the number of handled chat sessions";
+    skos:scopeNote "Longer than agent work time by roughly the concurrency actually worked: at two chats at once a session open for ten minutes holds about five minutes of the agent's time. Dividing by the limit, or by an average concurrency, only estimates agent work time; staffing from session length without that division overstates the agents needed."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Chat_Concurrency_and_Handle_Time>, <https://wiki.wfmlabs.org/wiki/Average_Handle_Time>.
 wfm:WFM-0053 a wfm:MeasureVariant;
     skos:inScheme wfm:measures;
     wfm:status "draft";
@@ -1936,6 +2256,33 @@ wfm:counts a rdf:Property;
     rdfs:range wfm:EntityType;
     rdfs:label "counts"@en;
     rdfs:comment "The kind of thing a count is a number of. Stated on the whole count; its parts count the same kind of thing."@en.
+wfm:TimeBasis a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Time basis"@en;
+    rdfs:comment "Whether a count adds up what happened over a period or what is true at one moment."@en.
+wfm:OverAPeriod a wfm:TimeBasis;
+    skos:prefLabel "Over a period"@en;
+    skos:definition "The count adds up events in a period, such as contacts offered in an interval. Counts over the periods of a day add up to the count for the day."@en.
+wfm:AtAMoment a wfm:TimeBasis;
+    skos:prefLabel "At a moment"@en;
+    skos:definition "The count is taken at one moment, such as contacts waiting now. Counts taken at different moments do not add up: a figure for a longer period is a stated statistic of the snapshots, such as their average or their largest."@en.
+wfm:timeBasis a rdf:Property;
+    rdfs:domain wfm:Count;
+    rdfs:range wfm:TimeBasis;
+    rdfs:label "time basis"@en;
+    rdfs:comment "Stated where a count is taken at a moment. A count that does not state it is counted over a period."@en.
+wfm:Maximum a wfm:RollUpRule;
+    skos:prefLabel "Maximum"@en;
+    skos:definition "Take the largest value across intervals, queues or sites. Never sum or average the values."@en.
+wfm:Duration a wfm:Unit;
+    skos:prefLabel "Duration"@en;
+    skos:definition "A length of time that belongs to no particular contact or employee, stated in seconds or minutes."@en.
+wfm:Agents a wfm:Unit;
+    skos:prefLabel "Agents"@en;
+    skos:definition "A number of agents in an interval, counted as agent-time divided by the length of the interval, so it can be fractional: an agent present for half the interval counts as one half."@en.
+wfm:Employees a wfm:Unit;
+    skos:prefLabel "Employees"@en;
+    skos:definition "A number of people on the books at a date, counted either as people or as full-time equivalents; which one must be stated."@en.
 wfm:things a skos:ConceptScheme;
     skos:prefLabel "Things and relationships"@en;
     skos:definition "The kinds of thing workforce management keeps records about, and the relationships between them."@en.
@@ -1943,10 +2290,27 @@ wfm:WFM-0104 a wfm:EntityType;
     skos:inScheme wfm:things;
     wfm:status "draft";
     skos:prefLabel "Agent"@en;
-    skos:altLabel "Representative"@en, "Advisor"@en, "Customer service representative"@en, "CSR"@en;
+    skos:definition "A person or an AI system that handles contacts. Every agent is either a human agent or an AI agent."@en;
+    skos:scopeNote "Where a figure or a record says agent without saying which kind, it has meant a human agent until recently, and most still do. The time components, schedules, adherence and shrinkage apply to human agents only; a figure that mixes both kinds must say so."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>, <https://wiki.wfmlabs.org/wiki/Three-Pool_Architecture>.
+wfm:WFM-0176 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    rdfs:subClassOf wfm:WFM-0104;
+    skos:prefLabel "Human agent"@en;
+    skos:altLabel "Representative"@en, "Advisor"@en, "Customer service representative"@en, "CSR"@en, "Live agent"@en;
     skos:definition "A person who handles contacts, whether employed by the operation or by an outsourcing partner."@en;
-    skos:scopeNote "Software that handles contacts without a person is not an agent in this sense and is not yet recorded."@en;
+    skos:scopeNote "Includes a person who watches several AI agents' conversations and steps in when needed: the role is a way of working, recorded with the supervises relationship, not a third kind of agent."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0177 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    rdfs:subClassOf wfm:WFM-0104;
+    skos:prefLabel "AI agent"@en;
+    skos:altLabel "Virtual agent"@en, "AI virtual agent"@en, "Conversational AI agent"@en, "Bot"@en;
+    skos:definition "Software that handles contacts on its own by holding the conversation with the customer, such as a voice bot, a chatbot or an AI virtual agent."@en;
+    skos:scopeNote "A menu-driven phone system that only takes key presses is a self-service channel, not an agent. A tool that helps a human agent while the human holds the conversation is an aid to that agent, not an agent."@en, "A contact an AI agent handles without passing it to a human agent is a self-service contact that ended in self-service; one it passes on is counted in contacts transferred from self-service. The AI agent does not appear in offered contacts until the contact enters a queue for a human agent."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Three-Pool_Architecture>, <https://wiki.wfmlabs.org/wiki/AI_Containment_Rate_and_Its_Workforce_Implications>.
 wfm:WFM-0105 a wfm:EntityType;
     skos:inScheme wfm:things;
     wfm:status "draft";
@@ -2032,6 +2396,7 @@ wfm:WFM-0116 a wfm:EntityType;
     skos:prefLabel "Forecast"@en;
     skos:altLabel "Demand forecast"@en, "Workload forecast"@en;
     skos:definition "A prediction of the contacts a queue will receive and the time each will take, for each interval of a future period."@en;
+    skos:scopeNote "The number of contacts it predicts is the count forecast contacts (WFM-0192)."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Forecasting_Methods>.
 wfm:WFM-0117 a wfm:EntityType;
     skos:inScheme wfm:things;
@@ -2039,21 +2404,30 @@ wfm:WFM-0117 a wfm:EntityType;
     skos:prefLabel "Staffing requirement"@en;
     skos:altLabel "Required staff"@en, "Agent requirement"@en;
     skos:definition "The number of agents needed on a queue in an interval to meet its service target, worked out from the forecast."@en;
+    skos:scopeNote "The number itself is the count required agents (WFM-0180)."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>.
+wfm:WFM-0206 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Bid shift pattern"@en;
+    skos:altLabel "Shift line"@en, "Bid line"@en, "Open shift pattern"@en;
+    skos:definition "A pattern of shifts offered to agents in a shift bid before any agent holds it: a start time, length and break placement for each working day of a week, offered a stated number of times."@en;
+    skos:scopeNote "Patterns are usually cut from a prepared schedule so that, together, they meet the requirement; when an agent is awarded one, its shifts become that agent's."@en;
+    dct:source <https://help.calabrio.com/doc/Content/user-guides/shift-bidding/about-shift-bidding.htm>, <https://help.nicecxone.com/content/workforcemanagement/shiftbidding.htm>.
 wfm:WFM-0118 a wfm:Relationship;
     skos:inScheme wfm:things;
     wfm:status "draft";
     skos:prefLabel "is a member of"@en;
-    skos:definition "The agent belongs to the team."@en;
-    schema:domainIncludes wfm:WFM-0104;
+    skos:definition "The human agent belongs to the team."@en;
+    schema:domainIncludes wfm:WFM-0176;
     schema:rangeIncludes wfm:WFM-0105;
     dct:source <https://wiki.wfmlabs.org/wiki/Team_Size%2C_Span_of_Control%2C_and_Dunbar%27s_Number>.
 wfm:WFM-0119 a wfm:Relationship;
     skos:inScheme wfm:things;
     wfm:status "draft";
     skos:prefLabel "is based at"@en;
-    skos:definition "The agent or team is attached to the site."@en;
-    schema:domainIncludes wfm:WFM-0104, wfm:WFM-0105;
+    skos:definition "The human agent or team is attached to the site."@en;
+    schema:domainIncludes wfm:WFM-0176, wfm:WFM-0105;
     schema:rangeIncludes wfm:WFM-0106;
     dct:source <https://wiki.wfmlabs.org/wiki/Multi_Site_and_Network_Capacity_Planning>.
 wfm:WFM-0120 a wfm:Relationship;
@@ -2092,7 +2466,7 @@ wfm:WFM-0124 a wfm:Relationship;
     skos:inScheme wfm:things;
     wfm:status "draft";
     skos:prefLabel "is handled by"@en;
-    skos:definition "The agent works the contact. A contact can be handled by more than one agent, one after another."@en;
+    skos:definition "The agent, human or AI, works the contact. A contact can be handled by more than one agent, one after another, such as an AI agent and then a human agent."@en;
     schema:domainIncludes wfm:WFM-0109;
     schema:rangeIncludes wfm:WFM-0104;
     dct:source <https://wiki.wfmlabs.org/wiki/Skill-Based_Routing>.
@@ -2100,9 +2474,9 @@ wfm:WFM-0125 a wfm:Relationship;
     skos:inScheme wfm:things;
     wfm:status "draft";
     skos:prefLabel "is assigned to"@en;
-    skos:definition "The shift is to be worked by the agent."@en;
+    skos:definition "The shift is to be worked by the human agent."@en;
     schema:domainIncludes wfm:WFM-0113;
-    schema:rangeIncludes wfm:WFM-0104;
+    schema:rangeIncludes wfm:WFM-0176;
     dct:source <https://wiki.wfmlabs.org/wiki/Rostering>.
 wfm:WFM-0126 a wfm:Relationship;
     skos:inScheme wfm:things;
@@ -2177,6 +2551,50 @@ wfm:WFM-0134 a wfm:Relationship;
     schema:domainIncludes wfm:WFM-0117;
     schema:rangeIncludes wfm:WFM-0116;
     dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>.
+wfm:WFM-0174 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Region"@en;
+    skos:altLabel "Geographic region"@en, "Sub-region"@en;
+    skos:definition "A geographic grouping of queues and sites, used for planning and reporting. A region can sit inside a larger one."@en;
+    skos:scopeNote "Different from a site, which is a place agents are attached to. Regions are drawn by the organization and are redrawn when it reorganizes, so a figure by region names the version of the grouping it used."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Sourcing_Design_Axes:_Node_and_Client_Ownership>.
+wfm:WFM-0175 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is in region"@en;
+    skos:definition "The queue, site or smaller region belongs to the region."@en;
+    schema:domainIncludes wfm:WFM-0108, wfm:WFM-0106, wfm:WFM-0174;
+    schema:rangeIncludes wfm:WFM-0174;
+    dct:source <https://wiki.wfmlabs.org/wiki/Sourcing_Design_Axes:_Node_and_Client_Ownership>.
+wfm:WFM-0207 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is awarded to"@en;
+    skos:definition "The bid shift pattern was given to the human agent in a shift bid."@en;
+    skos:scopeNote "Ties between agents bidding for the same pattern are usually settled by rank, then seniority, then the time of the bid."@en;
+    schema:domainIncludes wfm:WFM-0206;
+    schema:rangeIncludes wfm:WFM-0176;
+    dct:source <https://help.nicecxone.com/content/workforcemanagement/shiftbidding.htm>, <https://help.genesys.com/cic/mergedProjects/wh_io/desktop/bid_outcome_statistics.htm>.
+wfm:WFM-0178 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "supervises"@en;
+    skos:altLabel "oversees"@en;
+    skos:definition "The human agent watches the AI agent's conversations as they happen and can step in or take over."@en;
+    skos:scopeNote "How many AI agent conversations one human agent can supervise at once is a staffing input, the supervision concurrency limit (WFM-0191), as the chat concurrency limit is for chat."@en;
+    schema:domainIncludes wfm:WFM-0176;
+    schema:rangeIncludes wfm:WFM-0177;
+    dct:source <https://wiki.wfmlabs.org/wiki/Human_AI_Supervision_and_Escalation_Frameworks>, <https://wiki.wfmlabs.org/wiki/Three-Pool_Architecture>.
+wfm:WFM-0179 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is escalated to"@en;
+    skos:altLabel "is transferred to"@en;
+    skos:definition "The contact, first handled by an AI agent, is passed to the human agent to finish."@en;
+    schema:domainIncludes wfm:WFM-0109;
+    schema:rangeIncludes wfm:WFM-0176;
+    dct:source <https://wiki.wfmlabs.org/wiki/Human_AI_Supervision_and_Escalation_Frameworks>.
 wfm:time a skos:ConceptScheme;
     skos:prefLabel "Time components"@en;
     skos:definition "The partition of an agent's paid time into nested components, so that every paid minute is counted once."@en;
@@ -2472,13 +2890,13 @@ wfm:WFM-0074 a wfm:Count;
     wfm:status "draft";
     skos:prefLabel "Average headcount, start and end"@en;
     skos:definition "The mean of the number of employees at the start of the period and the number at the end."@en;
-    skos:scopeNote "A level over a period, not a flow: it does not add up across periods."@en.
+    skos:scopeNote "Both numbers are headcount (WFM-0215), taken at the period's first and last dates."@en, "A level over a period, not a flow: it does not add up across periods."@en.
 wfm:WFM-0090 a wfm:Count;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     skos:prefLabel "Average headcount, monthly"@en;
     skos:definition "The mean of the month-end numbers of employees across the period."@en;
-    skos:scopeNote "A level over a period, not a flow: it does not add up across periods. Used where headcount swings through the year."@en.
+    skos:scopeNote "Each month-end number is headcount (WFM-0215) at that date."@en, "A level over a period, not a flow: it does not add up across periods. Used where headcount swings through the year."@en.
 wfm:WFM-0075 a wfm:Measure;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
@@ -2609,6 +3027,7 @@ wfm:WFM-0083 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:UnitOfForecastQuantity;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Mean absolute error"@en;
     skos:altLabel "MAE"@en;
@@ -2619,6 +3038,7 @@ wfm:WFM-0084 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:UnitOfForecastQuantity;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Root mean squared error"@en;
     skos:altLabel "RMSE"@en;
@@ -2629,6 +3049,7 @@ wfm:WFM-0085 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Mean absolute percentage error"@en;
     skos:altLabel "MAPE"@en;
@@ -2640,6 +3061,7 @@ wfm:WFM-0086 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Symmetric mean absolute percentage error"@en;
     skos:altLabel "sMAPE"@en;
@@ -2650,6 +3072,7 @@ wfm:WFM-0087 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Mean absolute scaled error"@en;
     skos:altLabel "MASE"@en;
@@ -2661,6 +3084,7 @@ wfm:WFM-0088 a wfm:MeasureVariant;
     wfm:status "draft";
     wfm:unit wfm:UnitOfForecastQuantity;
     wfm:direction wfm:BestNearZero;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Mean error"@en;
     skos:altLabel "ME"@en, "Forecast bias"@en, "Bias"@en;
@@ -2671,6 +3095,7 @@ wfm:WFM-0089 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     wfm:recommended true;
     wfm:recommendedReason "Low-volume periods distort it less than they distort the mean absolute percentage error, and it follows the cost of intraday error more closely. It says nothing about direction, so it is reported with the mean error. Hyndman prefers the mean absolute scaled error when comparing across series; Call Centre Helper recommends the mean absolute percentage error."@en;
@@ -2680,11 +3105,25 @@ wfm:WFM-0089 a wfm:MeasureVariant;
     skos:definition "Total absolute error as a share of total actual volume, usually shown as a percentage. Periods weigh in proportion to their volume."@en;
     wfm:formula "sum over t of |e(t)|, divided by sum over t of y(t)";
     dct:source <https://wiki.wfmlabs.org/wiki/MAPE_WAPE_and_Forecast_Bias>.
+wfm:WFM-0197 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:direction wfm:BestNearZero;
+    wfm:dependsOn wfm:WFM-0170;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Percentage bias"@en;
+    skos:altLabel "PBIAS"@en, "Forecast bias percentage"@en;
+    skos:definition "Total forecast less total actual, as a share of total actual, with the sign kept. Above zero the forecast ran high."@en;
+    wfm:formula "sum over t of (f(t) - y(t)), divided by sum over t of y(t)";
+    skos:scopeNote "The signed partner of the weighted absolute percentage error. Its sign is the opposite of the mean error's, which subtracts the forecast from the actual."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/MAPE_WAPE_and_Forecast_Bias>.
 wfm:WFM-0138 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
     wfm:direction wfm:BestNearZero;
+    wfm:dependsOn wfm:WFM-0170;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Percentage error by interval"@en;
     skos:altLabel "Percent variance"@en, "Forecast variance"@en;
@@ -2771,3 +3210,391 @@ wfm:WFM-0151 a wfm:MeasureVariant;
     wfm:rollUp wfm:RecomputeOverPeriods;
     skos:scopeNote "The national statistics that use this form count as overtime only hours paid at a premium beyond the normal day or week."@en;
     dct:source <https://www.bls.gov/opub/hom/ces/concepts.htm>.
+wfm:WFM-0157 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:BestNearZero;
+    wfm:directionBasis <https://help.nicecxone.com/content/workforcemanagement/netstaffingandsimulation.htm>;
+    skos:prefLabel "Net staffing"@en;
+    skos:altLabel "Staffing against requirement"@en, "Over and under staffing"@en, "Staffing variance"@en;
+    skos:definition "How far the agents on a queue in an interval are above or below the staffing requirement."@en;
+    skos:scopeNote "In every variant r(t) is required agents (WFM-0180) for interval t. Below zero, contacts wait longer; above it, the surplus is paid for in idle time. Report it interval by interval: over a day, surpluses in some intervals net off shortfalls in others and hide both."@en, "Sources disagree on the sign. Here a surplus is positive and a shortfall negative; a tool that subtracts the other way reports the same figure with the sign reversed."@en, "Across queues, agents who serve several queues are counted once on each, and the requirements were worked out queue by queue, so summing net staffing across queues overstates both sides. A figure for a group of queues needs a requirement worked out for the group."@en, "No variant is recommended: the scheduled form serves planning and the staffed form serves the day, and the share form exists only to compare queues of different sizes."@en.
+wfm:WFM-0158 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Agents;
+    wfm:variantOf wfm:WFM-0157;
+    skos:prefLabel "Net staffing: scheduled less required"@en;
+    skos:altLabel "Planned net staffing"@en;
+    skos:definition "Agents scheduled to be open for the queue's contacts in the interval, less the staffing requirement. Breaks, meals, training and other activities off the queue are taken out of the scheduled figure."@en;
+    wfm:formula "s(t) - r(t), where s(t) is scheduled agents (WFM-0181) for interval t";
+    skos:scopeNote "Read before the day, from the schedule. It does not see absence, lateness or overtime decided on the day."@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>, <https://help.nicecxone.com/content/workforcemanagement/netstaffingandsimulation.htm>.
+wfm:WFM-0159 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Agents;
+    wfm:variantOf wfm:WFM-0157;
+    skos:prefLabel "Net staffing: staffed less required"@en;
+    skos:altLabel "Actual net staffing"@en;
+    skos:definition "Agents actually open for the queue's contacts in the interval, less the staffing requirement. An agent is open while available for or handling the queue's contacts, whether rostered or on unscheduled overtime."@en;
+    wfm:formula "a(t) - r(t), where a(t) is staffed agents (WFM-0182) for interval t";
+    skos:scopeNote "The figure intraday teams act on. It differs from the scheduled form by absence, lateness, early finishes, adherence and overtime decided on the day."@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
+wfm:WFM-0160 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0157;
+    skos:prefLabel "Net staffing: staffed less required, as a share of required"@en;
+    skos:altLabel "Staffing variance percentage"@en;
+    skos:definition "Staffed less required, divided by the staffing requirement, usually shown as a percentage. It lets queues of different sizes be compared."@en;
+    wfm:formula "(a(t) - r(t)) / r(t), with a(t) as in the staffed form";
+    skos:scopeNote "Undefined when the requirement is zero, and unstable when it is small: one agent over a requirement of two reads as fifty percent."@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
+wfm:WFM-0192 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:dependsOn wfm:WFM-0170;
+    skos:prefLabel "Forecast contacts"@en;
+    skos:altLabel "Forecast volume"@en, "Forecast offered contacts"@en;
+    skos:definition "The offered contacts a forecast predicts for a queue and period."@en;
+    skos:scopeNote "A forecast figure is quoted with its horizon: the same period forecast at different horizons gives different figures, and each is scored against the actual at its own horizon."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecasting_Methods>, <https://arxiv.org/abs/2101.10122>.
+wfm:WFM-0193 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Forecast range coverage"@en;
+    skos:altLabel "Prediction interval level"@en, "Forecast range confidence"@en;
+    skos:definition "The probability that the actual falls between the low and high ends of a forecast range, such as 80 or 95 percent."@en;
+    skos:scopeNote "A wider coverage gives a wider range. Ranges at different coverages do not compare."@en;
+    dct:source <https://otexts.com/fpp3/prediction-intervals.html>.
+wfm:WFM-0194 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:dependsOn wfm:WFM-0170, wfm:WFM-0193;
+    skos:prefLabel "Forecast contacts, low"@en;
+    skos:altLabel "Lower forecast bound"@en;
+    skos:definition "The low end of the range a forecast gives for offered contacts in a queue and period, at a stated coverage."@en;
+    skos:scopeNote "Ranges grow with the horizon. The low end for a day is not the sum of the low ends for its intervals: low outcomes rarely happen in every interval together."@en;
+    dct:source <https://otexts.com/fpp3/prediction-intervals.html>.
+wfm:WFM-0195 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:dependsOn wfm:WFM-0170, wfm:WFM-0193;
+    skos:prefLabel "Forecast contacts, high"@en;
+    skos:altLabel "Upper forecast bound"@en;
+    skos:definition "The high end of the range a forecast gives for offered contacts in a queue and period, at a stated coverage."@en;
+    skos:scopeNote "As with the low end, the high end for a day is not the sum of the high ends for its intervals."@en;
+    dct:source <https://otexts.com/fpp3/prediction-intervals.html>.
+wfm:WFM-0196 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Demand profile"@en;
+    skos:altLabel "Volume distribution"@en, "Intraday pattern"@en, "Seasonal index"@en, "Arrival pattern"@en;
+    skos:definition "Index values that spread a level of contacts across a calendar: months of a year, days of a week or intervals of a day."@en;
+    skos:scopeNote "Each set of values says what share of the larger period's contacts falls in each smaller one, or how each compares with the average. Profiles are usually built from history, one per weekday for the intraday shape, and smoothed. Which form the values take must be stated."@en;
+    dct:source <https://help.calabrio.com/doc/Content/user-guides/forecasts/define-intraday-patterns.htm>, <https://arxiv.org/abs/2101.10122>.
+wfm:WFM-0170 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Forecast horizon"@en;
+    skos:altLabel "Lead time"@en, "Forecast lead time"@en;
+    skos:definition "How far ahead of the period a forecast was fixed: the time from the forecast being made to the start of the period it forecasts."@en;
+    skos:scopeNote "Error usually grows with the horizon, so accuracy figures compare only at the same horizon. An operation that reforecasts keeps each version and scores each at its own horizon; an accuracy figure that averages horizons hides how far ahead the plan could be trusted."@en.
+wfm:WFM-0180 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0176;
+    wfm:timeBasis wfm:AtAMoment;
+    wfm:dependsOn wfm:WFM-0062, wfm:WFM-0184, wfm:WFM-0185;
+    skos:prefLabel "Required agents"@en;
+    skos:altLabel "Net staffing requirement"@en, "Required agents per interval"@en;
+    skos:definition "The human agents a queue needs open in an interval to meet its service level target, worked out from the forecast contacts and average handle time for that interval."@en;
+    skos:scopeNote "It counts agents open for the queue's contacts, so it is before shrinkage: the agents to schedule are more. It is usually worked out with Erlang C, or with Erlang A where abandonment matters, and raised where needed so that occupancy stays at or below the maximum occupancy. Erlang A also depends on average patience (WFM-0186)."@en, "A level, not a flow: it is not summed across intervals. For a group of queues it is worked out for the group, not summed across queues: queues served by the same agents need fewer agents together than apart."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>, <https://help.nicecxone.com/content/workforcemanagement/staffingrequirementcalculations.htm>.
+wfm:WFM-0181 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0176;
+    wfm:timeBasis wfm:AtAMoment;
+    skos:prefLabel "Scheduled agents"@en;
+    skos:altLabel "Scheduled staff"@en, "Scheduled open agents"@en;
+    skos:definition "The human agents the schedule has open for a queue's contacts in an interval: scheduled time in activities that handle the queue's contacts during the interval, divided by the interval's length."@en;
+    skos:scopeNote "Breaks, meals, training and other activities off the queue are taken out. An agent scheduled for half the interval counts as one half, and an agent scheduled on several queues counts on each. It is the scheduled side of net staffing (WFM-0158)."@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>, <https://help.nicecxone.com/content/workforcemanagement/netstaffingandsimulation.htm>.
+wfm:WFM-0182 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0176;
+    wfm:timeBasis wfm:AtAMoment;
+    skos:prefLabel "Staffed agents"@en;
+    skos:altLabel "Actual staff"@en, "Open agents"@en;
+    skos:definition "The human agents actually open for a queue's contacts in an interval: time spent available for or handling the queue's contacts during the interval, divided by the interval's length."@en;
+    skos:scopeNote "An agent is open whether rostered or on unscheduled overtime. It is the staffed side of net staffing (WFM-0159), and differs from scheduled agents by absence, lateness, early finishes, adherence and overtime decided on the day."@en;
+    dct:source <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
+wfm:WFM-0183 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0176;
+    wfm:timeBasis wfm:AtAMoment;
+    skos:prefLabel "Agents handling contacts"@en;
+    skos:altLabel "Agents on contacts"@en, "Agents in work"@en;
+    skos:definition "The human agents in an in-work state, handling contacts, at a moment."@en;
+    skos:scopeNote "An agent holding several contacts at once counts once. Across queues each agent is counted once. It is never summed over time: a figure for an interval is a stated statistic of the snapshots, such as their average."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Wallboard_Design_and_Real-Time_Visualization>.
+wfm:WFM-0185 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Maximum occupancy"@en;
+    skos:altLabel "Occupancy cap"@en, "Occupancy ceiling"@en;
+    skos:definition "The highest occupancy staffing is planned at: required agents are never fewer than the workload divided by it."@en;
+    skos:scopeNote "Set to keep agents from working at sustained high occupancy. Where the service level target alone would need fewer agents, the cap decides the requirement; it bites most on large queues."@en;
+    dct:source <https://help.nicecxone.com/content/workforcemanagement/staffingrequirementcalculations.htm>, <https://docs.aws.amazon.com/connect/latest/adminguide/capacity-planning-create-scenarios.html>, <https://www.callcentrehelper.com/forecasting-fundamentals-9-maximum-occupancy-231177.htm>.
+wfm:WFM-0198 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:HigherIsBetter;
+    wfm:directionBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
+    skos:prefLabel "Schedule coverage"@en;
+    skos:altLabel "Coverage"@en, "Requirement coverage"@en;
+    skos:definition "How much of the staffing requirement across a period the schedule covers, with surplus in one interval never making up for shortfall in another."@en;
+    skos:scopeNote "It cannot pass 100 percent, so it says nothing about overstaffing; it is read with overstaffed time or schedule efficiency."@en.
+wfm:WFM-0199 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0198;
+    wfm:recommended true;
+    wfm:recommendedReason "Taking the smaller of scheduled and required in each interval stops a surplus in a quiet interval hiding a shortfall in a busy one, and weighing each interval by its requirement makes a ten-agent shortfall count for more than a one-agent one. The share of intervals covered (WFM-0232) treats those two the same."@en;
+    wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
+    skos:prefLabel "Schedule coverage: requirement met, interval by interval"@en;
+    skos:definition "The sum over intervals of the smaller of scheduled and required agents, divided by the sum of required agents."@en;
+    wfm:formula "sum over t of min(s(t), r(t)), divided by sum over t of r(t); s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    skos:scopeNote "The same as one less understaffed agents over required agents, summed across intervals, the form some tools publish."@en;
+    dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>.
+wfm:WFM-0232 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0198;
+    skos:prefLabel "Schedule coverage: share of intervals covered"@en;
+    skos:altLabel "Interval coverage rate"@en, "Staffing feasibility rate"@en;
+    skos:definition "The number of intervals in which scheduled agents are at or above required agents, divided by the number of intervals that have a requirement."@en;
+    wfm:formula "number of intervals t with s(t) at or above r(t), divided by the number of intervals with r(t) above zero; s(t) is scheduled agents (WFM-0181) and r(t) required agents (WFM-0180)";
+    skos:scopeNote "Easy to read but blind to size: an interval one agent short and one ten agents short count the same. Some tools report the complement, the share of staffed intervals that are understaffed, beside the share overstaffed."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Schedule_Efficiency_and_Coverage_Metrics>, <https://help.nicecxone.com/content/workforcemanagement/netstaffingandsimulation.htm>.
+wfm:WFM-0200 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://wiki.wfmlabs.org/wiki/Schedule_Efficiency_and_Coverage_Metrics>;
+    skos:prefLabel "Understaffed time"@en;
+    skos:altLabel "Understaffed hours"@en, "Schedule shortfall"@en;
+    skos:definition "The agent time by which the schedule falls short of the staffing requirement, summed over the intervals where it falls short."@en;
+    skos:scopeNote "Intervals with a surplus add nothing; overstaffed time is the other side."@en.
+wfm:WFM-0201 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Duration;
+    wfm:variantOf wfm:WFM-0200;
+    wfm:recommended true;
+    wfm:recommendedReason "The only form recorded. Stated in hours it compares across operations with different interval lengths; some tools sum the agents short per interval instead, which equals hours only when intervals are an hour long."@en;
+    wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
+    skos:prefLabel "Understaffed time: in agent hours"@en;
+    skos:definition "The sum over intervals of required less scheduled agents, where scheduled is lower, times the interval's length."@en;
+    wfm:formula "sum over t of max(r(t) - s(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
+wfm:WFM-0202 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://wiki.wfmlabs.org/wiki/Schedule_Efficiency_and_Coverage_Metrics>;
+    skos:prefLabel "Overstaffed time"@en;
+    skos:altLabel "Overstaffed hours"@en, "Schedule surplus"@en;
+    skos:definition "The agent time by which the schedule exceeds the staffing requirement, summed over the intervals where it exceeds it."@en;
+    skos:scopeNote "Surplus time is paid for as idle time unless it is moved to work off the queue."@en.
+wfm:WFM-0203 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Duration;
+    wfm:variantOf wfm:WFM-0202;
+    wfm:recommended true;
+    wfm:recommendedReason "The only form recorded, stated in hours for the same reason as understaffed time."@en;
+    wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
+    skos:prefLabel "Overstaffed time: in agent hours"@en;
+    skos:definition "The sum over intervals of scheduled less required agents, where scheduled is higher, times the interval's length."@en;
+    wfm:formula "sum over t of max(s(t) - r(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
+wfm:WFM-0204 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:HigherIsBetter;
+    wfm:directionBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://www.callcentrehelper.com/how-to-calculate-schedule-efficiency-86216.htm>;
+    skos:prefLabel "Schedule efficiency"@en;
+    skos:altLabel "Schedule fit"@en;
+    skos:definition "How closely the schedule matches the staffing requirement, with both shortfall and surplus counting against it."@en;
+    skos:scopeNote "Some tools publish a composite score that also charges for premium-rate hours; that is a different figure and not recorded here."@en.
+wfm:WFM-0205 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0204;
+    wfm:recommended true;
+    wfm:recommendedReason "The only form recorded, and the one vendor documentation and Call Centre Helper both give."@en;
+    wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://www.callcentrehelper.com/how-to-calculate-schedule-efficiency-86216.htm>;
+    skos:prefLabel "Schedule efficiency: one less mismatch over requirement"@en;
+    skos:definition "One less the sum over intervals of the gap between scheduled and required agents, in either direction, divided by the sum of required agents."@en;
+    wfm:formula "1 - (sum over t of |s(t) - r(t)|) / (sum over t of r(t)); s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    skos:scopeNote "It falls below zero when the total mismatch exceeds the total requirement. Call Centre Helper reports the subtracted share itself, as schedule variation."@en;
+    dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://www.callcentrehelper.com/how-to-calculate-schedule-efficiency-86216.htm>.
+wfm:WFM-0208 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:HigherIsBetter;
+    wfm:directionBasis <https://help.genesys.com/cic/mergedProjects/wh_io/desktop/bid_outcome_statistics.htm>, <https://wiki.wfmlabs.org/wiki/Schedule_Bidding_and_Preference_Based_Scheduling>;
+    skos:prefLabel "Shift bid preference attainment"@en;
+    skos:altLabel "Bid outcome"@en, "Preference attainment"@en;
+    skos:definition "How far a shift bid gave agents the bid shift patterns they ranked highest."@en;
+    skos:scopeNote "It depends on how many patterns were offered and how agents ranked them, so it compares only between bids run the same way."@en, "No variant is recommended: the first-choice form shows how often the top preference was met, and the top-three form how often agents got something they wanted."@en.
+wfm:WFM-0209 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0208;
+    skos:prefLabel "Shift bid preference attainment: first choice"@en;
+    skos:definition "Agents awarded the bid shift pattern they ranked first, divided by agents who bid."@en;
+    wfm:formula "agents awarded their first choice, divided by agents who submitted a bid";
+    dct:source <https://help.genesys.com/cic/mergedProjects/wh_io/desktop/bid_outcome_statistics.htm>.
+wfm:WFM-0210 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0208;
+    skos:prefLabel "Shift bid preference attainment: top three"@en;
+    skos:definition "Agents awarded one of the three bid shift patterns they ranked highest, divided by agents who bid."@en;
+    wfm:formula "agents awarded one of their first three choices, divided by agents who submitted a bid";
+    dct:source <https://help.genesys.com/cic/mergedProjects/wh_io/desktop/bid_outcome_statistics.htm>.
+wfm:WFM-0211 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Minimum rest between shifts"@en;
+    skos:altLabel "Daily rest"@en, "Minimum turnaround"@en;
+    skos:definition "The shortest time allowed between the end of one of an agent's shifts and the start of the next."@en;
+    skos:scopeNote "Often set by law or agreement; in the European Union it is at least 11 consecutive hours in every 24."@en;
+    dct:source <https://employment-social-affairs.ec.europa.eu/policies-and-activities/rights-work/labour-law/working-conditions/working-time-directive_en>, <https://docs.aws.amazon.com/connect/latest/adminguide/scheduling-create-staffing-groups.html>.
+wfm:WFM-0212 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Maximum weekly working hours"@en;
+    skos:altLabel "Weekly hours cap"@en, "Maximum hours per week"@en;
+    skos:definition "The most hours an agent may be scheduled to work in a week, overtime included."@en;
+    skos:scopeNote "Whether it applies to each week or to an average over several weeks must be stated: the European Union limit of 48 hours is an average over a reference period of up to four, six or twelve months."@en;
+    dct:source <https://employment-social-affairs.ec.europa.eu/policies-and-activities/rights-work/labour-law/working-conditions/working-time-directive_en>, <https://docs.aws.amazon.com/connect/latest/adminguide/scheduling-create-staffing-groups.html>.
+wfm:WFM-0213 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Minimum agents per open queue"@en;
+    skos:altLabel "Minimum staffing"@en, "Minimum staff required"@en;
+    skos:definition "The fewest agents kept open for a queue whenever it is open, whatever the forecast says."@en;
+    skos:scopeNote "It overrides required agents in quiet intervals, where the forecast would call for fewer."@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/scheduling-create-staffing-groups.html>.
+wfm:WFM-0215 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:timeBasis wfm:AtAMoment;
+    skos:prefLabel "Headcount"@en;
+    skos:altLabel "Headcount at a date"@en, "Agents on the books"@en;
+    skos:definition "The number of employees in the agent workforce at a stated date, counted as people."@en;
+    skos:scopeNote "Includes people in training and on leave. A figure for a period is a stated statistic of headcount at dates within it, such as the two averages recorded here (WFM-0074, WFM-0090). Stated as full-time equivalents it is a different figure and must be labelled so."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>, <https://www.bls.gov/jlt/jltdef.htm>.
+wfm:WFM-0224 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "New hires"@en;
+    skos:altLabel "Hires"@en, "Starters"@en;
+    skos:definition "The number of employees who joined the agent workforce in the period."@en;
+    skos:scopeNote "The counterpart of employee separations (WFM-0071): headcount at the end of a period is headcount at the start plus new hires less separations, with transfers in and out stated where they occur."@en;
+    dct:source <https://www.bls.gov/jlt/jltdef.htm>, <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>.
+wfm:WFM-0217 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Planned shrinkage"@en;
+    skos:altLabel "Shrinkage assumption"@en;
+    skos:definition "The share of paid time a capacity plan expects agents to spend away from handling contacts."@en;
+    skos:scopeNote "A planning setting, compared afterwards with measured shrinkage. It must be stated on the same base as the hours per full-time equivalent: leave counted in one must not be counted again in the other."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Demand_calculation>.
+wfm:WFM-0218 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Hours per full-time equivalent"@en;
+    skos:altLabel "FTE hours"@en, "Annual work hours"@en;
+    skos:definition "The paid hours one full-time employee gives in a planning period, such as a week, a month or a year."@en;
+    skos:scopeNote "Whether leave and public holidays are already taken out of it must be stated, and planned shrinkage set to match."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Demand_calculation>.
+wfm:WFM-0225 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Planned occupancy"@en;
+    skos:altLabel "Occupancy assumption"@en;
+    skos:definition "The occupancy a capacity plan assumes agents will work at when it turns workload into hours."@en;
+    skos:scopeNote "Usually set at or below the maximum occupancy (WFM-0185); interval staffing works out occupancy from the queue instead of assuming it."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Demand_calculation>.
+wfm:WFM-0216 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:timeBasis wfm:AtAMoment;
+    wfm:dependsOn wfm:WFM-0170, wfm:WFM-0217, wfm:WFM-0218, wfm:WFM-0225;
+    skos:prefLabel "Headcount requirement"@en;
+    skos:altLabel "Required headcount"@en, "Required FTE"@en, "FTE requirement"@en;
+    skos:definition "The employees an agent group needs in a planning period: forecast handling hours, divided by planned occupancy, divided by the hours one employee gives after planned shrinkage."@en;
+    skos:scopeNote "Stated in full-time equivalents when the hours per full-time equivalent are used, and in people when the hours of the actual mix of full- and part-time employees are used; which one must be stated. People in training who do not yet handle contacts are not part of it."@en, "A level for the period, not a flow: it is not summed across periods, and a figure for a year is worked out from the year's hours, not added up from months."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Demand_calculation>, <https://help.nicecxone.com/content/workforcemanagement/staffingrequirementcalculations.htm>, <https://www.callcentrehelper.com/fte-calculations-206896.htm>.
+wfm:WFM-0220 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "New-hire ramp curve"@en;
+    skos:altLabel "Speed to proficiency curve"@en, "Ramp curve"@en, "Proficiency curve"@en;
+    skos:definition "The share of a proficient agent's output a new hire gives, by time since they started handling contacts."@en;
+    skos:scopeNote "It rises from a starting share to one. Real curves are seldom straight: most of the gain often comes early, or comes after a slow start once enough is learned. A plan that treats new hires as proficient from the first day understaffs while they ramp."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Speed_to_proficiency_curve>, <https://www.cxtoday.com/how-to-measure-agent-ramp-up-time>.
+wfm:WFM-0219 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:timeBasis wfm:AtAMoment;
+    wfm:dependsOn wfm:WFM-0220;
+    skos:prefLabel "Effective headcount"@en;
+    skos:altLabel "Productive headcount"@en, "Ramp-adjusted headcount"@en;
+    skos:definition "Headcount at a date with each employee still ramping counted at their share of a proficient agent's output, and people in training who do not yet handle contacts left out."@en;
+    skos:scopeNote "It is what a headcount requirement is compared against, because the requirement assumes proficient agents."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Speed_to_proficiency_curve>, <https://wiki.wfmlabs.org/wiki/Workforce_Cost_Modeling>.
+wfm:WFM-0221 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:BestNearZero;
+    wfm:directionBasis <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>;
+    skos:prefLabel "Headcount gap"@en;
+    skos:altLabel "Staffing gap"@en, "Capacity gap"@en;
+    skos:definition "How far effective headcount is above or below the headcount requirement for a planning period."@en;
+    skos:scopeNote "A surplus is positive and a shortfall negative. Both sides are levels: a gap for a year is worked out from the year's figures, not summed from months. Effective headcount and the requirement must be stated in the same unit, people or full-time equivalents."@en, "No variant is recommended: the figure in employees sizes hiring, and the share compares groups of different sizes."@en.
+wfm:WFM-0222 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Employees;
+    wfm:variantOf wfm:WFM-0221;
+    skos:prefLabel "Headcount gap: in employees"@en;
+    skos:definition "Effective headcount less the headcount requirement."@en;
+    wfm:formula "H - N, where H is effective headcount (WFM-0219) and N the headcount requirement (WFM-0216) for the period";
+    dct:source <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>.
+wfm:WFM-0223 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0221;
+    skos:prefLabel "Headcount gap: as a share of the requirement"@en;
+    skos:definition "Effective headcount less the headcount requirement, divided by the requirement, usually shown as a percentage."@en;
+    wfm:formula "(H - N) / N, with H and N as in the form in employees";
+    dct:source <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>.
