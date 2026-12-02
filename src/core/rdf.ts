@@ -155,8 +155,12 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
   };
 
   // Provenance (PROV-O): each table is a source; loading it is an activity; every record derives from it.
+  // Two tables with the same name are still two sources and two imports.
+  const seen = new Map<string, number>();
   const provOf = (d: { name: string; importedAt?: string }) => {
-    const src = N(p.base + "source/" + slug(d.name)), act = N(p.base + "import/" + slug(d.name));
+    const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n);
+    const key = slug(d.name) + (n > 1 ? `-${n}` : "");
+    const src = N(p.base + "source/" + key), act = N(p.base + "import/" + key);
     quads.push(Q(src, type, N(PROV + "Entity")), Q(src, N(RDFS + "label"), L(d.name)),
       Q(act, type, N(PROV + "Activity")), Q(act, N(RDFS + "label"), L(`Load ${d.name}`)), Q(act, N(PROV + "used"), src));
     if (d.importedAt) quads.push(Q(act, N(PROV + "endedAtTime"), L(d.importedAt, N(XSD + "dateTime"))));

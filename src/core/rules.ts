@@ -72,10 +72,10 @@ ${typing.map(pr => `    (<${pr.iri}> ${pr.domain.length === 1 ? `<${pr.domain[0]
   // OWL, in WFM terms: parts of paid time roll up. Agent states count toward every total above their component.
   if (has(R.countedAs)) out.push({
     id: "counts-toward", kind: "OWL", title: "An agent state counts toward every total above it",
-    text: "If a state is counted as Break, and Break is part of Non-productive state time, which is part of Logged-in time, then the state counts toward all three.",
+    text: "If a state is counted as Break, and Break is part of Non-productive state time, which is part of Logged-in time, then the state counts toward Break and toward every total above it.",
     why: "Part-of is transitive. Any report at any level of the time tree can be traced to the states that make it up.",
     query: `${pre}CONSTRUCT { ?state ex:countsToward ?total . } WHERE {
-  ?state ${W(R.countedAs)} ?c . ?c wfm:partOf+ ?total .
+  ?state ${W(R.countedAs)} ?c . ?c wfm:partOf* ?total .
 }`,
   });
 

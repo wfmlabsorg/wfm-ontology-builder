@@ -8,8 +8,10 @@ const STOP = new Set(("a an the of to in on at for and or by with from per is ar
   "time rate total number average work").split(" "));
 
 export const words = (s: string) => s.toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9]+/).filter(Boolean);
-// A light stemmer: queue = queues, handle = handles = handled = handling, process = processes.
-const stem = (w: string) => w.length <= 4 ? w : w.replace(/ies$/, "y").replace(/(ing|ed)$/, "").replace(/(ss|x|z|ch|sh)es$/, "$1").replace(/([^s])s$/, "$1").replace(/([^e])e$/, "$1");
+// A light stemmer, the same for singular and plural: site = sites, case = cases, queue = queues,
+// handle = handles = handled = handling, process = processes. Each step keeps at least three letters.
+const STEPS: [RegExp, string][] = [[/ies$/, "y"], [/(ing|ed)$/, ""], [/(ss|x|z|ch|sh)es$/, "$1"], [/([^s])s$/, "$1"], [/([^e])e$/, "$1"]];
+export const stem = (w: string) => STEPS.reduce((s, [re, to]) => { const t = s.replace(re, to); return t.length >= 3 ? t : s; }, w);
 
 /** Every label a term can be matched by. */
 const labelsOf = (t: Term) => [t.label, ...t.altLabels].filter(l => l && !/^.{0,2}$/.test(l));
