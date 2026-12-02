@@ -1,0 +1,69 @@
+// The builder's whole state: one JSON document, saved in the browser and exported as project.json.
+
+export type Datatype = "string" | "integer" | "decimal" | "boolean" | "date";
+export const DATATYPES: Datatype[] = ["string", "integer", "decimal", "boolean", "date"];
+
+/** A word or code used in your operation, tied to a WFM term or a standard term. */
+export interface LocalLabel { text: string; term: string }
+
+/** A class of your own, for something the WFM Ontology does not cover. */
+export interface LocalClass { id: string; label: string; parent?: string; definition?: string }
+
+/** A property of your own. range is a class IRI (a link) or a datatype (a value). */
+export interface LocalProperty {
+  id: string; label: string; domain: string; range: string;
+  required: boolean; values?: string[]; // allowed values, for a datatype range
+}
+
+/** One uploaded table. kind "entities": each row is a thing of class `cls`. kind "results": each row
+ *  is a reported value of measure variant `variant`. */
+export interface Dataset {
+  name: string; csv: string; kind: "entities" | "results";
+  cls?: string; variant?: string;
+  idColumn: string;
+  columns: Record<string, string>; // column → property IRI, "label", or "" (ignored)
+}
+
+export interface Project {
+  version: 1;
+  name: string;
+  base: string; // namespace for your own terms and records
+  description: string;
+  labels: LocalLabel[];
+  adopted: string[]; // WFM and standard term IRIs in use
+  variants: Record<string, string>; // measure IRI → the variant you compute
+  targets: Record<string, { min?: number; max?: number }>; // variant IRI → target band
+  required: { cls: string; prop: string }[]; // links a thing of this class must have
+  classes: LocalClass[];
+  properties: LocalProperty[];
+  datasets: Dataset[];
+}
+
+export const emptyProject = (): Project => ({
+  version: 1, name: "My operation", base: "https://example.org/my-operation/", description: "",
+  labels: [], adopted: [], variants: {}, targets: {}, required: [], classes: [], properties: [], datasets: [],
+});
+
+/** Columns that hold links: a result's link to the thing it is about. */
+export const RESULT_ON = "on";
+export const RESULT_VALUE = "value";
+export const RESULT_PERIOD = "period";
+
+export function normalise(p: Partial<Project>): Project {
+  const e = emptyProject();
+  const out = { ...e, ...p, version: 1 as const };
+  if (!/[/#]$/.test(out.base)) out.base += "/";
+  return out;
+}
+
+/** Turns a label into an identifier safe for an IRI: "After call work" → "AfterCallWork". */
+export const pascal = (s: string) =>
+  s.replace(/[^A-Za-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("") || "Thing";
+export const camel = (s: string) => { const p = pascal(s); return p[0].toLowerCase() + p.slice(1); };
+export const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
+
+const KEY = "wfm-ontology-builder:project";
+export function saveLocal(p: Project) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ } }
+export function loadLocal(): Project | null {
+  try { const t = localStorage.getItem(KEY); return t ? normalise(JSON.parse(t)) : null; } catch { return null; }
+}

@@ -1,0 +1,175 @@
+// Turns the project into RDF: your vocabulary and model (my-ontology.ttl) and your records (data.ttl).
+import { DataFactory, Writer, type Quad } from "n3";
+import type { Catalog } from "../model/catalog";
+import { WFM } from "../model/model";
+import { cellValues, parseCsv } from "./csv";
+import { resolveTerm } from "./match";
+import { slug, type Datatype, type Project, RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
+import { DCT, OWL, RDF, RDFS, SKOS, XSD, effective, resultProps, type Effective } from "./schema";
+
+const { namedNode: N, literal: L, quad: Q } = DataFactory;
+const type = N(RDF + "type");
+
+export const PREFIXES = (base: string): Record<string, string> => ({
+  ex: base, wfm: WFM, rdf: RDF, rdfs: RDFS, owl: OWL, skos: SKOS, xsd: XSD, dct: DCT,
+  sh: "http://www.w3.org/ns/shacl#", schema: "https://schema.org/", org: "http://www.w3.org/ns/org#",
+  time: "http://www.w3.org/2006/time#", foaf: "http://xmlns.com/foaf/0.1/",
+});
+
+export function toTurtle(quads: Quad[], base: string, header = ""): Promise<string> {
+  const w = new Writer({ prefixes: PREFIXES(base) });
+  w.addQuads(quads);
+  return new Promise((ok, no) => w.end((e, r) => (e ? no(e) : ok(header + (r ?? "")))));
+}
+
+/** Your vocabulary and model, importing the WFM Ontology. */
+export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p, c)): Quad[] {
+  const out: Quad[] = [];
+  const add = (s: string, pr: string, o: string | ReturnType<typeof L>) => out.push(Q(N(s), N(pr), typeof o === "string" ? N(o) : o));
+  const en = (s: string) => L(s, "en");
+  const r = resultProps(p.base);
+  const ont = p.base;
+  add(ont, RDF + "type", OWL + "Ontology");
+  add(ont, RDFS + "label", en(p.name));
+  if (p.description.trim()) add(ont, DCT + "description", en(p.description.trim()));
+  add(ont, OWL + "imports", WFM);
+
+  // Builder terms: what this file says about the WFM terms, stated with properties of your own.
+  for (const [name, label, comment] of [
+    ["adopts", "adopts", "The operation uses this WFM or standard term."],
+    ["computes", "computes", "The operation computes the measure this way."],
+  ]) { add(e.term(name), RDF + "type", RDF + "Property"); add(e.term(name), RDFS + "label", en(label)); add(e.term(name), RDFS + "comment", en(comment)); }
+  for (const t of [...p.adopted].sort()) add(ont, e.term("adopts"), t);
+  for (const [m, v] of Object.entries(p.variants)) if (p.adopted.includes(m)) add(ont, e.term("computes"), v);
+
+  // Taxonomy: your own words, each tied to the term it means.
+  const scheme = e.term("vocabulary");
+  add(scheme, RDF + "type", SKOS + "ConceptScheme");
+  add(scheme, SKOS + "prefLabel", en(`${p.name}: vocabulary`));
+  for (const l of p.labels) {
+    const s = e.term("label/" + slug(l.text));
+    add(s, RDF + "type", SKOS + "Concept");
+    add(s, SKOS + "inScheme", scheme);
+    add(s, SKOS + "prefLabel", en(l.text));
+    add(s, SKOS + "exactMatch", l.term);
+  }
+
+  // Model: classes and properties of your own, and a result class per measure you compute.
+  for (const k of e.classes.filter(k => k.source === "local")) {
+    add(k.iri, RDF + "type", OWL + "Class");
+    add(k.iri, RDFS + "label", en(k.label));
+    if (k.parent) add(k.iri, RDFS + "subClassOf", k.parent);
+    if (k.definition) add(k.iri, SKOS + "definition", en(k.definition));
+  }
+  for (const pr of e.props.filter(x => x.source === "local")) {
+    add(pr.iri, RDF + "type", pr.datatype ? OWL + "DatatypeProperty" : OWL + "ObjectProperty");
+    add(pr.iri, RDFS + "label", en(pr.label));
+    for (const d of pr.domain) add(pr.iri, RDFS + "domain", d);
+    if (pr.datatype) add(pr.iri, RDFS + "range", XSD + pr.datatype); else for (const rg of pr.range) add(pr.iri, RDFS + "range", rg);
+  }
+  if (e.results.length) {
+    add(r.MeasureResult, RDF + "type", OWL + "Class");
+    add(r.MeasureResult, RDFS + "label", en("Measure result"));
+    for (const [pn, label, range] of [[r.value, "value", XSD + "decimal"], [r.period, "period", XSD + "string"]] as const) {
+      add(pn, RDF + "type", OWL + "DatatypeProperty"); add(pn, RDFS + "label", en(label)); add(pn, RDFS + "domain", r.MeasureResult); add(pn, RDFS + "range", range);
+    }
+    add(r.on, RDF + "type", OWL + "ObjectProperty"); add(r.on, RDFS + "label", en("is a result for")); add(r.on, RDFS + "domain", r.MeasureResult);
+    add(r.variant, RDF + "type", OWL + "ObjectProperty"); add(r.variant, RDFS + "label", en("computed as")); add(r.variant, RDFS + "domain", r.MeasureResult); add(r.variant, RDFS + "range", WFM + "MeasureVariant");
+  }
+  for (const k of e.results) {
+    add(k.iri, RDF + "type", OWL + "Class");
+    add(k.iri, RDFS + "label", en(k.label));
+    add(k.iri, RDFS + "subClassOf", r.MeasureResult);
+    if (k.definition) add(k.iri, SKOS + "definition", en(k.definition));
+    const tg = p.targets[k.variant!];
+    if (tg && (tg.min !== undefined || tg.max !== undefined)) {
+      const t = e.term("target/" + slug(c.byIri.get(k.variant!)?.id ?? k.name));
+      add(t, RDF + "type", e.term("Target"));
+      add(t, RDFS + "label", en(`Target band for ${c.label(k.variant!)}`));
+      add(t, e.term("forVariant"), k.variant!);
+      if (tg.min !== undefined) add(t, e.term("minimum"), L(String(tg.min), N(XSD + "decimal")));
+      if (tg.max !== undefined) add(t, e.term("maximum"), L(String(tg.max), N(XSD + "decimal")));
+    }
+  }
+  return out;
+}
+
+export interface Built { quads: Quad[]; notes: string[]; counts: Record<string, number> }
+
+const LEX: Record<Datatype, RegExp> = {
+  string: /[\s\S]*/, integer: /^[+-]?\d+$/, decimal: /^[+-]?(\d+(\.\d*)?|\.\d+)$/, boolean: /^(true|false|1|0)$/, date: /^\d{4}-\d{2}-\d{2}$/,
+};
+/** A cell as a typed literal. A value that is not valid for the type stays plain text, so the shapes report it. */
+function typed(v: string, dt: Datatype) {
+  let s = v.trim();
+  if (dt === "decimal" && /%$/.test(s) && LEX.decimal.test(s.slice(0, -1))) s = String(Number(s.slice(0, -1)) / 100);
+  if (dt === "boolean") s = s.toLowerCase();
+  return LEX[dt].test(s) && dt !== "string" ? L(s, N(XSD + dt)) : L(v);
+}
+
+/** Your records: every uploaded table turned into things and links. */
+export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)): Built {
+  const quads: Quad[] = [], notes: string[] = [], counts: Record<string, number> = {};
+  const r = resultProps(p.base);
+  const tables = p.datasets.map(d => ({ d, t: parseCsv(d.csv) }));
+  const subject = (cls: string, id: string) => p.base + "id/" + slug(e.cls(cls)?.label ?? c.label(cls)) + "/" + slug(id);
+
+  // Index every record id first, so a link may point at a row of any table.
+  const index = new Map<string, { iri: string; cls: string }[]>();
+  for (const { d, t } of tables) if (d.kind === "entities" && d.cls)
+    for (const row of t.rows) { const id = row[d.idColumn]; if (!id) continue;
+      const k = id.toLowerCase(); index.set(k, [...(index.get(k) ?? []), { iri: subject(d.cls, id), cls: d.cls }]); }
+
+  const terms = [...c.byIri.values()];
+  const link = (value: string, ranges: string[], where: string): string => {
+    const hits = index.get(value.toLowerCase()) ?? [];
+    const fit = hits.filter(h => !ranges.length || ranges.includes(h.cls));
+    if (fit.length === 1 || (fit.length && !ranges.length)) return fit[0].iri;
+    if (fit.length > 1) { notes.push(`${where}: "${value}" names more than one record; the first is used`); return fit[0].iri; }
+    // Not a record: it may be a vocabulary term, by WFM id, by one of your labels or by its own label.
+    const t = resolveTerm(value, terms, p.labels);
+    if (t) return t;
+    notes.push(`${where}: "${value}" matches no record and no term; kept as an unknown link`);
+    return p.base + "id/unknown/" + slug(value);
+  };
+
+  for (const { d, t } of tables) {
+    if (d.kind === "entities") {
+      if (!d.cls) { notes.push(`${d.name}: no class chosen; skipped`); continue; }
+      const props = e.propsOf(d.cls);
+      t.rows.forEach((row, i) => {
+        const id = row[d.idColumn];
+        if (!id) { notes.push(`${d.name} row ${i + 2}: no value in ${d.idColumn}; skipped`); return; }
+        const s = N(subject(d.cls!, id));
+        quads.push(Q(s, type, N(d.cls!)));
+        counts[d.cls!] = (counts[d.cls!] ?? 0) + 1;
+        for (const [col, target] of Object.entries(d.columns)) {
+          const raw = row[col];
+          if (!target || raw === undefined || raw === "") continue;
+          if (target === "label") { quads.push(Q(s, N(RDFS + "label"), L(raw))); continue; }
+          const pr = props.find(x => x.iri === target) ?? e.props.find(x => x.iri === target);
+          if (!pr) continue;
+          for (const v of cellValues(raw))
+            quads.push(Q(s, N(pr.iri), pr.datatype ? typed(v, pr.datatype) : N(link(v, pr.range, `${d.name} row ${i + 2}, ${col}`))));
+        }
+      });
+    } else {
+      const k = e.results.find(x => x.variant === d.variant);
+      if (!k) { notes.push(`${d.name}: the measure variant is not one you compute; skipped`); continue; }
+      t.rows.forEach((row, i) => {
+        const id = (d.idColumn && row[d.idColumn]) || String(i + 1);
+        const s = N(p.base + "id/" + slug(k.name) + "/" + slug(id));
+        quads.push(Q(s, type, N(k.iri)), Q(s, N(r.variant), N(d.variant!)));
+        counts[k.iri] = (counts[k.iri] ?? 0) + 1;
+        for (const [col, target] of Object.entries(d.columns)) {
+          const raw = row[col];
+          if (!raw) continue;
+          if (target === RESULT_VALUE) quads.push(Q(s, N(r.value), typed(raw, "decimal")));
+          else if (target === RESULT_PERIOD) quads.push(Q(s, N(r.period), L(raw)));
+          else if (target === RESULT_ON) quads.push(Q(s, N(r.on), N(link(raw, [], `${d.name} row ${i + 2}, ${col}`))));
+        }
+      });
+    }
+  }
+  return { quads, notes, counts };
+}

@@ -1,0 +1,153 @@
+import { describe, expect, test } from "bun:test";
+import { Parser } from "n3";
+import { buildCatalog } from "../src/model/catalog";
+import { WFM } from "../src/model/model";
+import { checkModel, uncovered } from "../src/core/checks";
+import { parseCsv } from "../src/core/csv";
+import { generateGate1 } from "../src/core/gate1";
+import { match, resolveTerm } from "../src/core/match";
+import { generateChecks } from "../src/core/queries";
+import { dataQuads, ontologyQuads, toTurtle } from "../src/core/rdf";
+import { sampleProject, SAMPLE_DESCRIPTION } from "../src/core/sample";
+import { effective } from "../src/core/schema";
+import { generateShapes } from "../src/core/shapes";
+import { runChecks, runShacl } from "../src/core/validate";
+
+const ttl = await Bun.file(new URL("../src/data/wfm-ontology.ttl", import.meta.url)).text();
+const c = buildCatalog(ttl);
+const ontoQuads = new Parser().parse(ttl);
+const w = (id: string) => WFM + id;
+
+describe("catalog: parity with the upstream checker", () => {
+  test("loads without problems", () => expect(c.model.problems).toEqual([]));
+  test("counts", () => {
+    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(152);
+    expect(c.variants.size).toBe(53);
+    expect(c.model.components.length).toBe(34);
+    expect(c.measures.length).toBe(13);
+    expect(c.entityTypes.length).toBe(14);
+    expect(c.relationships.length).toBe(17);
+  });
+  test("variant sides resolve to leaves", () => {
+    const occ = c.variants.get(w("WFM-0036"))!;
+    expect(occ.recommended).toBe(true);
+    expect(occ.numerator.map(x => c.byIri.get(x)!.id)).toEqual(["WFM-0029", "WFM-0030", "WFM-0031", "WFM-0032", "WFM-0033"]);
+    expect(occ.denominator).toContain(w("WFM-0026"));
+    const aht = c.variants.get(w("WFM-0051"))!;
+    expect(aht.numerator.map(x => c.byIri.get(x)!.id)).toEqual(["WFM-0029", "WFM-0030", "WFM-0031"]);
+    const occ2 = c.variants.get(w("WFM-0037"))!;
+    expect(occ2.numerator).not.toContain(w("WFM-0030"));
+  });
+});
+
+describe("taxonomy: keyword matching", () => {
+  const found = match(SAMPLE_DESCRIPTION, [...c.byIri.values()]);
+  const ids = found.map(m => m.term.id);
+  test("finds the obvious terms", () => {
+    for (const id of ["WFM-0035", "WFM-0050", "WFM-0064", "WFM-0077", "WFM-0031", "WFM-0030", "WFM-0104", "WFM-0108", "WFM-0099", "WFM-0100"]) expect(ids).toContain(id);
+  });
+  test("every match carries a reason", () => expect(found.every(m => m.reason.length > 0)).toBe(true));
+  test("resolves by id, by your label, by a term's label", () => {
+    const terms = [...c.byIri.values()];
+    expect(resolveTerm("WFM-0029", terms, [])).toBe(w("WFM-0029"));
+    expect(resolveTerm("wrap", terms, [{ text: "Wrap", term: w("WFM-0031") }])).toBe(w("WFM-0031"));
+    expect(resolveTerm("Lunch", terms, [])).toBe(w("WFM-0017"));
+    expect(resolveTerm("no such thing", terms, [])).toBeUndefined();
+  });
+});
+
+describe("csv", () => {
+  test("quotes, doubled quotes, embedded commas and newlines", () => {
+    const t = parseCsv('a,b\n"x, y","say ""hi""\nthere"\r\n1,\n');
+    expect(t.header).toEqual(["a", "b"]);
+    expect(t.rows).toEqual([{ a: "x, y", b: 'say "hi"\nthere' }, { a: "1", b: "" }]);
+  });
+});
+
+describe("model checks", () => {
+  test("a leaf is covered by itself or by a tracked total used whole", () => {
+    const voice = [w("WFM-0029"), w("WFM-0030"), w("WFM-0031")];
+    expect(uncovered(c, new Set([w("WFM-0028")]), voice)).toEqual([]);
+    expect(uncovered(c, new Set([w("WFM-0028")]), [w("WFM-0029"), w("WFM-0031")])).toEqual([w("WFM-0029"), w("WFM-0031")]);
+  });
+  test("the sample flags the one gap it has", () => {
+    const f = checkModel(sampleProject(), c);
+    expect(f.filter(x => x.severity === "Error")).toEqual([]);
+    expect(f.some(x => x.where === "Occupancy" && /Asynchronous in-work time/.test(x.message))).toBe(true);
+  });
+  test("a word with two meanings is an error; a word that names another term is a warning", () => {
+    const p = sampleProject();
+    p.labels.push({ text: "Talk", term: w("WFM-0027") }, { text: "Utilization", term: w("WFM-0035") });
+    const f = checkModel(p, c);
+    expect(f.some(x => x.severity === "Error" && x.where === '"talk"')).toBe(true);
+    expect(f.some(x => x.severity === "Warning" && x.where === '"Utilization"')).toBe(true);
+  });
+  test("an adopted measure with no calculation is an error", () => {
+    const p = sampleProject();
+    delete p.variants[w("WFM-0050")];
+    expect(checkModel(p, c).some(x => x.severity === "Error" && x.where === "Average handle time")).toBe(true);
+  });
+});
+
+describe("guardrails on the sample", async () => {
+  const p = sampleProject();
+  const e = effective(p, c);
+  const model = ontologyQuads(p, c, e);
+  const data = dataQuads(p, c, e);
+  const shapes = generateShapes(p, c, e);
+
+  test("records are built and every link resolves", () => {
+    expect(data.notes).toEqual([]);
+    expect(data.counts[w("WFM-0104")]).toBe(4);
+    expect(data.counts[p.base + "OccupancyResult"]).toBe(3);
+  });
+  test("exports parse back", async () => {
+    for (const t of [await toTurtle(model, p.base), await toTurtle(data.quads, p.base), shapes.ttl]) expect(() => new Parser().parse(t)).not.toThrow();
+  });
+  test("SHACL: the sample conforms", async () => {
+    const r = await runShacl(shapes.ttl, [ontoQuads, model, data.quads]);
+    expect(r.filter(x => x.severity === "Violation")).toEqual([]);
+  });
+  test("SHACL: one bad occupancy is exactly one violation, and also outside the band", async () => {
+    const q = structuredClone(p);
+    const occ = q.datasets.find(d => d.name === "occupancy.csv")!;
+    occ.csv += "\nq-tech,2026-W49,1.4";
+    const d2 = dataQuads(q, c);
+    const r = await runShacl(shapes.ttl, [ontoQuads, model, d2.quads]);
+    const v = r.filter(x => x.severity === "Violation");
+    expect(v.length).toBe(1);
+    expect(v[0].message).toMatch(/between 0 and 1/);
+    expect(r.some(x => x.severity === "Warning" && /target band/.test(x.message))).toBe(true);
+  });
+  test("SHACL: an agent state counted as an untracked component is caught", async () => {
+    const q = structuredClone(p);
+    const st = q.datasets.find(d => d.name === "agent-states.csv")!;
+    st.csv += "\n9,Outage,Unscheduled system outage";
+    const r = await runShacl(shapes.ttl, [ontoQuads, model, dataQuads(q, c).quads]);
+    expect(r.filter(x => x.severity === "Violation").length).toBe(1);
+  });
+  test("SPARQL: the sample passes; a contact handled without the skill is caught", async () => {
+    const checks = generateChecks(p);
+    expect(checks.map(k => k.id)).toContain("skill-gap");
+    const t = [ttl, await toTurtle(model, p.base), await toTurtle(data.quads, p.base)];
+    const ok = await runChecks(checks, t);
+    expect(ok.filter(r => r.error)).toEqual([]);
+    expect(ok.filter(r => r.check.severity === "Violation" && r.rows.length)).toEqual([]);
+    const q = structuredClone(p);
+    q.datasets.find(d => d.name === "contacts.csv")!.csv += "\nc-1005,q-tech,a03";
+    const bad = await runChecks(checks, [ttl, await toTurtle(model, p.base), await toTurtle(dataQuads(q, c).quads, p.base)]);
+    const gap = bad.find(r => r.check.id === "skill-gap")!;
+    expect(gap.rows.length).toBe(1);
+    expect(gap.rows[0].focus).toContain("c-1005");
+  });
+  test("Gate 1: JSON Schema and Pydantic carry the taxonomy and the ranges", () => {
+    const g = generateGate1(p, c, e);
+    const s = JSON.parse(g.json);
+    expect(s.$defs.AgentState.properties.isCountedAs.items.enum).toContain("Wrap");
+    expect(s.$defs.OccupancyResult.properties.value.maximum).toBe(1);
+    expect(s.$defs.OccupancyResult.properties.variant.const).toBe("WFM-0036");
+    expect(s.$defs.Agent.properties.tenureBand.enum).toEqual(["New", "Proficient", "Expert"]);
+    expect(g.py).toContain("class OccupancyResult(BaseModel):");
+    expect(g.py).toContain("value: float = Field(..., ge=0, le=1)");
+  });
+});
