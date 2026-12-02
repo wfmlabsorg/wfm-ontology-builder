@@ -74,7 +74,7 @@ test("all five steps render with the example and the guardrails run", async () =
 
   // The Start page walks the ladder and holds the method and credits.
   await click("Start here", "nav button");
-  expect(text()).toContain("Begin step 1 with the example");
+  expect(text()).toContain("Begin step 1");
   for (const n of [1, 2, 3, 4, 5]) expect(text()).toContain(`Go to step ${n}`);
   expect(text()).toContain("SHACL");
   expect(text()).toContain("About this method");

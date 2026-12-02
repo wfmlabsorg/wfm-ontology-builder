@@ -83,7 +83,7 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 2. Press “Run”. SHACL shapes test the shape of every record, and SPARQL checks test claims across records.
 3. Each finding names the record and the rule it broke. Fix the data or the model, then run again.
 
-**What you get.** Generated SHACL shapes, SPARQL checks, a JSON Schema and Pydantic models, all run here in your browser.
+**What you get.** SHACL shapes and SPARQL checks, run here in your browser, plus a JSON Schema and Pydantic models generated for Gate 1 and exported in step 5.
 
 **In the example.** The example passes every SHACL shape and SPARQL check, with four warnings (contacts have no name). Its one model check says the occupancy calculation needs a time component you have not ticked in step 1.
 

@@ -50,7 +50,7 @@ export function Start({ go, loadExample, startBlank }: { go: (id: StepGuide["id"
           export it at any time.
         </p>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={() => go("taxonomy")}>Begin step 1 with the example →</button>
+          <button className="btn-primary" onClick={() => go("taxonomy")}>Begin step 1 →</button>
           <button className="btn" onClick={loadExample}>Reload the example</button>
           <button className="btn" onClick={startBlank}>Start blank</button>
         </div>

@@ -32,7 +32,10 @@ export default function App() {
   useEffect(() => saveLocal(p), [p]);
   useEffect(() => { history.replaceState(null, "", "#" + step); window.scrollTo(0, 0); }, [step]);
 
-  const reset = (next: Project) => { if (confirm("Replace the current project? It is only saved in this browser.")) setP(normalise(next)); };
+  const reset = (next: Project) => {
+    if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
+    setP(normalise(next)); return true;
+  };
 
   return (
     <AppCtx.Provider value={{ c, p, e, set: f => setP(prev => f(prev)) }}>
@@ -59,8 +62,8 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { reset(emptyProject()); setStep("taxonomy"); }} />}
-        {step !== "start" && <StepIntro id={step} />}
+        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }} />}
+        {step !== "start" && <StepIntro key={step} id={step} />}
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}
         {step === "graph" && <Graph />}

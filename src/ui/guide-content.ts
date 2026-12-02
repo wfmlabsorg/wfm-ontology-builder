@@ -67,7 +67,7 @@ export const GUIDE: StepGuide[] = [
       "Press “Run”. SHACL shapes test the shape of every record, and SPARQL checks test claims across records.",
       "Each finding names the record and the rule it broke. Fix the data or the model, then run again.",
     ],
-    get: "Generated SHACL shapes, SPARQL checks, a JSON Schema and Pydantic models, all run here in your browser.",
+    get: "SHACL shapes and SPARQL checks, run here in your browser, plus a JSON Schema and Pydantic models generated for Gate 1 and exported in step 5.",
     example: "The example passes every SHACL shape and SPARQL check, with four warnings (contacts have no name). Its one model check says the occupancy calculation needs a time component you have not ticked in step 1.",
   },
   {
