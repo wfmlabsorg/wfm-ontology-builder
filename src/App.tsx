@@ -9,9 +9,10 @@ import ModelStep from "./ui/ModelStep";
 import Graph from "./ui/Graph";
 import Guardrails from "./ui/Guardrails";
 import Export from "./ui/Export";
-import About from "./ui/About";
+import { Start, StepIntro } from "./ui/Guide";
 
 const STEPS = [
+  { id: "start", n: 0, title: "Start here", sub: "how it works" },
   { id: "taxonomy", n: 1, title: "Taxonomy", sub: "your words" },
   { id: "ontology", n: 2, title: "Ontology", sub: "your model" },
   { id: "graph", n: 3, title: "Knowledge graph", sub: "your facts" },
@@ -23,12 +24,18 @@ type StepId = (typeof STEPS)[number]["id"];
 export default function App() {
   const c = useMemo(() => buildCatalog(ontologyTtl), []);
   const [p, setP] = useState<Project>(() => loadLocal() ?? sampleProject());
-  const [step, setStep] = useState<StepId>(() => (location.hash.slice(1) as StepId) || "taxonomy");
+  const [step, setStep] = useState<StepId>(() => {
+    const h = location.hash.slice(1);
+    return STEPS.some(s => s.id === h) ? (h as StepId) : "start";
+  });
   const e = useEffective(p, c);
   useEffect(() => saveLocal(p), [p]);
   useEffect(() => { history.replaceState(null, "", "#" + step); window.scrollTo(0, 0); }, [step]);
 
-  const reset = (next: Project) => { if (confirm("Replace the current project? It is only saved in this browser.")) setP(normalise(next)); };
+  const reset = (next: Project) => {
+    if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
+    setP(normalise(next)); return true;
+  };
 
   return (
     <AppCtx.Provider value={{ c, p, e, set: f => setP(prev => f(prev)) }}>
@@ -49,13 +56,14 @@ export default function App() {
           {STEPS.map(s => (
             <button key={s.id} onClick={() => setStep(s.id)} aria-current={step === s.id ? "step" : undefined}
               className={`whitespace-nowrap rounded-t-md px-3 py-2 text-sm ${step === s.id ? "bg-mist text-navy" : "text-slate-200 hover:bg-white/10"}`}>
-              <span className="mr-1 font-semibold">{s.n}.</span>{s.title} <span className="text-xs opacity-60">{s.sub}</span>
+              {s.n > 0 && <span className="mr-1 font-semibold">{s.n}.</span>}{s.title} <span className="text-xs opacity-60">{s.sub}</span>
             </button>
           ))}
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        <About />
+        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }} />}
+        {step !== "start" && <StepIntro key={step} id={step} />}
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}
         {step === "graph" && <Graph />}
