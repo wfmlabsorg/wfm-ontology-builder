@@ -85,7 +85,7 @@ ${typing.map(pr => `    (<${pr.iri}> ${pr.domain.length === 1 ? `<${pr.domain[0]
     text: "If a queue requires skills S1…Sn and an agent has all of them, then the agent is eligible for the queue.",
     why: "A hard constraint is never a weight: routing and planning can use eligibility as a filter before anything is optimised.",
     query: `${pre}CONSTRUCT { ?agent ex:eligibleFor ?queue . } WHERE {
-  ?agent a ${W(AGENT)} . ?queue a ${W(QUEUE)} .
+  ?agent a/rdfs:subClassOf* ${W(AGENT)} . ?queue a ${W(QUEUE)} .
   FILTER EXISTS { ?queue ${W(R.requiresSkill)} ?any }
   FILTER NOT EXISTS { ?queue ${W(R.requiresSkill)} ?skill . FILTER NOT EXISTS { ?agent ${W(R.hasSkill)} ?skill } }
 }`,

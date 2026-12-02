@@ -30,6 +30,8 @@ export interface Effective {
   term: (name: string) => string; // your namespace
   cls: (iri: string) => EClass | undefined;
   propsOf: (cls: string) => EProp[];
+  /** The class and every broader class above it that the model knows. */
+  lineage: (cls: string) => string[];
   adoptedOfKind: (kind: string) => string[];
 }
 
@@ -38,7 +40,7 @@ export function effective(p: Project, c: Catalog): Effective {
   const term = (name: string) => base + name;
   const adopted = new Set(p.adopted);
   const classes: EClass[] = [];
-  for (const t of c.entityTypes) if (adopted.has(t.iri)) classes.push({ iri: t.iri, name: pascal(t.label), label: t.label, source: "wfm", definition: t.definition });
+  for (const t of c.entityTypes) if (adopted.has(t.iri)) classes.push({ iri: t.iri, name: pascal(t.label), label: t.label, source: "wfm", parent: c.superClass.get(t.iri), definition: t.definition });
   for (const t of c.byIri.values()) if (t.kind === "Standard" && adopted.has(t.iri)) classes.push({ iri: t.iri, name: pascal(t.label), label: t.label, source: "standard", definition: t.definition });
   for (const l of p.classes) classes.push({ iri: term(l.id), name: l.id, label: l.label, source: "local", parent: l.parent, definition: l.definition });
   // Any class a dataset is typed with also counts, adopted or not: the data says it is in use.
@@ -73,6 +75,7 @@ export function effective(p: Project, c: Catalog): Effective {
   return {
     base, classes, props, results, term,
     cls: iri => byIri.get(iri),
+    lineage,
     // A relationship is required per class: "is on channel" may be required of a queue but not of a contact.
     propsOf: cls => { const l = lineage(cls); return props.filter(pr => pr.domain.some(d => l.includes(d)))
       .map(pr => pr.source === "wfm" ? { ...pr, required: p.required.some(r => r.prop === pr.iri && l.includes(r.cls)) } : pr); },

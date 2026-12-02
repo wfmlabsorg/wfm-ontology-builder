@@ -21,12 +21,12 @@ const w = (id: string) => WFM + id;
 describe("catalog: parity with the upstream checker", () => {
   test("loads without problems", () => expect(c.model.problems).toEqual([]));
   test("counts", () => {
-    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(152);
-    expect(c.variants.size).toBe(53);
+    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(231);
+    expect(c.variants.size).toBe(76);
     expect(c.model.components.length).toBe(34);
-    expect(c.measures.length).toBe(13);
-    expect(c.entityTypes.length).toBe(14);
-    expect(c.relationships.length).toBe(17);
+    expect(c.measures.length).toBe(26);
+    expect(c.entityTypes.length).toBe(18);
+    expect(c.relationships.length).toBe(21);
   });
   test("variant sides resolve to leaves", () => {
     const occ = c.variants.get(w("WFM-0036"))!;
@@ -98,7 +98,7 @@ describe("guardrails on the sample", async () => {
 
   test("records are built and every link resolves", () => {
     expect(data.notes).toEqual([]);
-    expect(data.counts[w("WFM-0104")]).toBe(4);
+    expect(data.counts[w("WFM-0176")]).toBe(4);
     expect(data.counts[p.base + "OccupancyResult"]).toBe(3);
   });
   test("exports parse back", async () => {
@@ -146,13 +146,13 @@ describe("guardrails on the sample", async () => {
     expect(s.$defs.AgentState.properties.isCountedAs.items.enum).toContain("Wrap");
     expect(s.$defs.OccupancyResult.properties.value.maximum).toBe(1);
     expect(s.$defs.OccupancyResult.properties.variant.const).toBe("WFM-0036");
-    expect(s.$defs.Agent.properties.tenureBand.enum).toEqual(["New", "Proficient", "Expert"]);
+    expect(s.$defs.HumanAgent.properties.tenureBand.enum).toEqual(["New", "Proficient", "Expert"]);
     expect(g.py).toContain("class OccupancyResult(BaseModel):");
     expect(g.py).toContain("value: float = Field(..., ge=0, le=1)");
     // "is a member of" is functional in the example: one team, not a list.
     expect(g.py).toContain('isAMemberOf: str = Field(..., description="is a member of: identifier of a Team")');
     expect(g.py).toContain("hasSkill: List[str] = []");
-    expect(s.$defs.Agent.required).toEqual(["id", "isAMemberOf", "fte"]);
+    expect(s.$defs.HumanAgent.required).toEqual(["id", "isAMemberOf", "fte"]);
   });
 });
 
@@ -161,7 +161,7 @@ describe("provenance (PROV-O)", () => {
   const built = dataQuads(p, c);
   const PROV = "http://www.w3.org/ns/prov#";
   test("every record says where it came from; results say who produced them", () => {
-    const agents = built.quads.filter(q => q.predicate.value.endsWith("rdf-syntax-ns#type") && q.object.value === w("WFM-0104")).map(q => q.subject.value);
+    const agents = built.quads.filter(q => q.predicate.value.endsWith("rdf-syntax-ns#type") && q.object.value === w("WFM-0176")).map(q => q.subject.value);
     for (const a of agents) expect(built.quads.some(q => q.subject.value === a && q.predicate.value === PROV + "wasDerivedFrom")).toBe(true);
     const ai = built.quads.find(q => q.predicate.value.endsWith("#type") && q.object.value === PROV + "SoftwareAgent");
     expect(ai?.subject.value).toContain("producer/reporting-agent-ai");
@@ -169,9 +169,12 @@ describe("provenance (PROV-O)", () => {
   });
   test("a record with no source is a violation; an agent in two teams breaks the functional link", async () => {
     const shapes = generateShapes(p, c).ttl;
-    const strip = built.quads.filter(q => !(q.subject.value.endsWith("/agent/a01") && q.predicate.value === PROV + "wasDerivedFrom"));
+    const strip = built.quads.filter(q => !(q.subject.value.endsWith("/human-agent/a01") && q.predicate.value === PROV + "wasDerivedFrom"));
     const r1 = await runShacl(shapes, [ontoQuads, ontologyQuads(p, c), strip]);
-    expect(r1.filter(x => x.severity === "Violation").map(x => x.message)).toEqual(["Every Agent must say where it came from (prov:wasDerivedFrom)."]);
+    expect(r1.filter(x => x.severity === "Violation").map(x => x.message)).toEqual([
+      "Every Agent must say where it came from (prov:wasDerivedFrom).",
+      "Every Human agent must say where it came from (prov:wasDerivedFrom).",
+    ]);
     const q = structuredClone(p);
     q.datasets.find(d => d.name === "agents.csv")!.csv += "\na05,Emery,t-voice-1;t-chat-1,north,billing,New,1.0";
     const r2 = await runShacl(shapes, [ontoQuads, ontologyQuads(q, c), dataQuads(q, c).quads]);
@@ -230,8 +233,10 @@ describe("hook templates", async () => {
   });
   test("the config maps records the way data.ttl does", () => {
     const cfg = JSON.parse(f("config.json"));
-    expect(cfg.classes.Agent.slug).toBe("agent");
-    expect(cfg.classes.Agent.fields.isAMemberOf).toEqual({ iri: w("WFM-0118"), kind: "link", ranges: ["team"] });
+    expect(cfg.classes.HumanAgent.slug).toBe("human-agent");
+    expect(cfg.classes.HumanAgent.fields.isAMemberOf).toEqual({ iri: w("WFM-0118"), kind: "link", ranges: ["team"], home: "team" });
+    // A link to an Agent accepts a human agent's record: a narrower kind is in range.
+    expect(cfg.classes.Contact.fields.isHandledBy).toEqual({ iri: w("WFM-0124"), kind: "link", ranges: ["agent", "human-agent"], home: "agent" });
     expect(cfg.results.OccupancyResult.variant).toBe(w("WFM-0036"));
     expect(cfg.vocab["aux 3 training"]).toBe(w("WFM-0018"));
   });

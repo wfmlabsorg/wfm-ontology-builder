@@ -45,7 +45,7 @@ export function sampleProject(): Project {
     ],
     adopted: [
       // Kinds of thing and the links between them.
-      "WFM-0104", "WFM-0105", "WFM-0106", "WFM-0107", "WFM-0108", "WFM-0109", "WFM-0112",
+      "WFM-0104", "WFM-0176", "WFM-0105", "WFM-0106", "WFM-0107", "WFM-0108", "WFM-0109", "WFM-0112",
       "WFM-0118", "WFM-0119", "WFM-0120", "WFM-0121", "WFM-0122", "WFM-0123", "WFM-0124", "WFM-0130",
       // Channels.
       "WFM-0099", "WFM-0100",
@@ -86,7 +86,7 @@ export function sampleProject(): Project {
           ["q-billing", "Billing voice", "Voice", "billing", "consumer"],
           ["q-tech", "Tech voice", "Voice", "tech", "business"],
           ["q-chat", "Web chat", "Chat", "chat", "consumer"]]) },
-      { name: "agents.csv", kind: "entities", cls: w("WFM-0104"), idColumn: "agent",
+      { name: "agents.csv", kind: "entities", cls: w("WFM-0176"), idColumn: "agent",
         columns: { agent: "", name: "label", team: w("WFM-0118"), site: w("WFM-0119"), skills: w("WFM-0120"), tenure: BASE + "tenureBand", fte: BASE + "fte" },
         csv: csv([["agent", "name", "team", "site", "skills", "tenure", "fte"],
           ["a01", "Avery", "t-voice-1", "north", "billing;tech", "Expert", "1.0"],

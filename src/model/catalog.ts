@@ -48,6 +48,8 @@ export interface Catalog {
   entityTypes: Term[];
   relationships: Relationship[];
   channels: Term[];
+  /** The broader kind of thing each WFM kind is declared under (rdfs:subClassOf), e.g. Human agent → Agent. */
+  superClass: Map<string, string>;
   label: (iri: string) => string;
 }
 
@@ -129,6 +131,7 @@ export function buildCatalog(...turtle: string[]): Catalog {
     children: m.children,
     entityTypes: terms.filter(t => t.kind === "EntityType"),
     channels: terms.filter(t => t.kind === "Channel"),
+    superClass: new Map(m.ofType("EntityType").flatMap(t => m.refs(t, "http://www.w3.org/2000/01/rdf-schema#subClassOf").slice(0, 1).map(s => [t, s] as [string, string]))),
   };
 }
 
