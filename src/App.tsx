@@ -9,6 +9,7 @@ import ModelStep from "./ui/ModelStep";
 import Graph from "./ui/Graph";
 import Guardrails from "./ui/Guardrails";
 import Export from "./ui/Export";
+import About from "./ui/About";
 
 const STEPS = [
   { id: "taxonomy", n: 1, title: "Taxonomy", sub: "your words" },
@@ -54,6 +55,7 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        <About />
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}
         {step === "graph" && <Graph />}
