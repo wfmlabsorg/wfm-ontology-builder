@@ -1,7 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { parseCsv } from "../core/csv";
-import { dataQuads } from "../core/rdf";
-import { RESULT_ON, RESULT_PERIOD, RESULT_VALUE, type Dataset } from "../core/project";
+import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
+import { RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE, type Dataset } from "../core/project";
+import { activeRules, generateRules } from "../core/rules";
+import type { RuleResult } from "../core/validate";
+import ontologyTtl from "../data/wfm-ontology.ttl?raw";
 import { Section, useApp } from "./shared";
 
 export default function Graph() {
@@ -15,7 +18,7 @@ export default function Graph() {
     if (!t.header.length) return alert("That table has no header row.");
     const guess = e.classes.find(k => fileName.toLowerCase().includes(k.label.toLowerCase().split(" ")[0]));
     set(q => ({ ...q, datasets: [...q.datasets, {
-      name: fileName, csv: text, kind: "entities", cls: guess?.iri, idColumn: t.header[0],
+      name: fileName, csv: text, kind: "entities", cls: guess?.iri, idColumn: t.header[0], importedAt: new Date().toISOString(),
       columns: Object.fromEntries(t.header.map(h => [h, /^name$|^label$/i.test(h) ? "label" : ""])),
     }] }));
   };
@@ -50,8 +53,9 @@ export default function Graph() {
             {built.notes.length > 30 && <p>…and {built.notes.length - 30} more.</p>}
           </div>
         )}
-        <p className="muted">{built.quads.length} statements from {p.datasets.length} tables.</p>
+        <p className="muted">{built.quads.length} statements from {p.datasets.length} tables, each record traced to its table with PROV-O.</p>
       </Section>
+      <Derived />
     </>
   );
 }
@@ -109,6 +113,7 @@ function DatasetCard({ d, i }: { d: Dataset; i: number }) {
                         <option value={RESULT_VALUE}>value</option>
                         <option value={RESULT_ON}>is a result for (a record)</option>
                         <option value={RESULT_PERIOD}>period</option>
+                        <option value={RESULT_BY}>produced by (a person, team or AI agent)</option>
                       </>
                     )}
                   </select>
@@ -176,5 +181,54 @@ function SchemaGraph({ counts }: { counts: Record<string, number> }) {
         </g>);
       })}
     </svg>
+  );
+}
+
+/** Stated versus inferred: the facts the rules add that nobody typed in. */
+function Derived() {
+  const { c, p, e, set } = useApp();
+  const rules = useMemo(() => generateRules(p, c, e), [p, c, e]);
+  const [res, setRes] = useState<RuleResult[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setRes(null), [p]);
+  const run = async () => {
+    setBusy(true);
+    try {
+      const { runRules } = await import("../core/validate");
+      setRes(await runRules(activeRules(p, rules), [ontologyTtl, await toTurtle(ontologyQuads(p, c, e), p.base), await toTurtle(dataQuads(p, c, e).quads, p.base)]));
+    } finally { setBusy(false); }
+  };
+  const short = (iri: string) => c.byIri.get(iri)?.label ?? e.cls(iri)?.label ?? iri.replace(p.base, "").replace(/^id\//, "");
+  const total = res?.reduce((n, r) => n + r.facts.length, 0) ?? 0;
+  return (
+    <Section title="Rules that derive facts"
+      right={<button className="btn-primary" onClick={run} disabled={busy || !p.datasets.length}>{busy ? "Running…" : "Run rules"}</button>}
+      hint="A reasoner adds facts nobody typed in, from the traits and rules of your model. Switch rules on or off; the ones on are exported as rules.rq. Stated facts come from your tables; inferred facts are shown here.">
+      <ul className="space-y-2 text-sm">
+        {rules.map(r => {
+          const out = res?.find(x => x.rule.id === r.id);
+          const on = !p.rulesOff.includes(r.id);
+          return (
+            <li key={r.id} className="rounded-md border border-slate-100 p-2">
+              <label className="flex items-baseline gap-2">
+                <input type="checkbox" checked={on} onChange={ev => set(q => ({ ...q, rulesOff: ev.target.checked ? q.rulesOff.filter(x => x !== r.id) : [...q.rulesOff, r.id] }))} />
+                <span className="font-medium">{r.title}</span><span className="chip">{r.kind}</span>
+                {out && <span className={out.error ? "text-danger" : "text-ok"}>{out.error ? "error" : `+${out.facts.length} inferred`}</span>}
+              </label>
+              <p className="pl-6 text-slate-600">{r.text}</p>
+              <p className="pl-6 text-xs text-slate-400">{r.why}</p>
+              {out?.error && <p className="pl-6 text-xs text-danger">{out.error}</p>}
+              {out && out.facts.length > 0 && (
+                <ul className="mono pl-6 text-xs text-slate-500">
+                  {out.facts.slice(0, 8).map((f, j) => <li key={j}>{short(f.s)} <b>{short(f.p)}</b> {short(f.o)}</li>)}
+                  {out.facts.length > 8 && <li>…and {out.facts.length - 8} more</li>}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {res && <p className="muted">{total} facts inferred from your records and model.</p>}
+    </Section>
   );
 }

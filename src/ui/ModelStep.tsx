@@ -77,9 +77,10 @@ function Things() {
   const { c, p, set } = useApp();
   const adopted = new Set(p.adopted);
   const isReq = (cls: string, prop: string) => p.required.some(r => r.cls === cls && r.prop === prop);
+  const trait = (rel: string, t: Partial<import("../core/project").Traits>) => set(q => ({ ...q, traits: { ...q.traits, [rel]: { ...q.traits[rel], ...t } } }));
   return (
     <Section title="Kinds of thing and how they link"
-      hint="The things you keep records about, and the relationships between them. Mark a link as required for a kind of thing to make its absence a violation.">
+      hint="The things you keep records about, and the relationships between them. Mark a link as required for a kind of thing to make its absence a violation. Traits (only one, carries through a chain, read the other way) are OWL characteristics: a reasoner uses them to derive facts in step 3.">
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <h3 className="mb-1 text-sm font-semibold">From the WFM Ontology</h3>
@@ -116,6 +117,17 @@ function Things() {
                       }))} />{c.label(d)}
                     </label>
                   ))}
+                  <span className="text-slate-300">|</span>
+                  <label className="flex items-center gap-1" title="OWL functional: at most one value. Becomes sh:maxCount 1 and a single value in Gate 1.">
+                    <input type="checkbox" checked={!!p.traits[r.iri]?.functional} onChange={e => trait(r.iri, { functional: e.target.checked })} />only one
+                  </label>
+                  <label className="flex items-center gap-1" title="OWL transitive: if A links to B and B to C, then A links to C.">
+                    <input type="checkbox" checked={!!p.traits[r.iri]?.transitive} onChange={e => trait(r.iri, { transitive: e.target.checked })} />carries through a chain
+                  </label>
+                  <label className="flex items-center gap-1" title="OWL inverse: the same link read from the other end.">
+                    read the other way:
+                    <input className="input w-32 py-0 text-xs" placeholder="e.g. handles" value={p.traits[r.iri]?.inverse ?? ""} onChange={e => trait(r.iri, { inverse: e.target.value })} />
+                  </label>
                 </div>
               )}
             </div>
