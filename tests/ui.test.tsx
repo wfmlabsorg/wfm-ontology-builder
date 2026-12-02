@@ -39,16 +39,26 @@ test("all five steps render with the example and the guardrails run", async () =
   expect(text()).toContain("Suggested terms");
   expect(text()).toContain("AUX 3 Training");
   expect(text()).toMatch(/Paid time: what you track \(10 of 34\)/);
+  expect(text()).toContain("About this method");
+  expect(text()).toContain("customer-questions.txt");
+  expect(text()).toMatch(/appears in customer-questions\.txt/);
+  await click("Group by idea", "label");
+  expect(text()).toContain("What work arrives");
 
   await click("Ontology", "nav button");
   expect(text()).toContain("Measures: which calculation you use");
   expect(text()).toContain("recommended");
   expect(text()).toContain("Line of business");
+  expect(text()).toContain("carries through a chain");
 
   await click("Knowledge graph", "nav button");
   expect(text()).toContain("occupancy.csv");
   expect(text()).toMatch(/\d+ statements from 9 tables/);
   expect(text()).not.toContain("Notes while building");
+  await click("Run rules");
+  await until(() => text().includes("facts inferred"));
+  expect(text()).toContain("+6 inferred");
+  expect(text()).not.toMatch(/\berror\b/);
 
   await click("Guardrails", "nav button");
   expect(text()).toContain("Model checks (1)");
@@ -59,7 +69,7 @@ test("all five steps render with the example and the guardrails run", async () =
 
   await click("Export", "nav button");
   await until(() => text().includes("models.py"));
-  for (const f of ["my-ontology.ttl", "data.ttl", "shapes.ttl", "checks.rq", "schema.json", "project.json"]) expect(text()).toContain(f);
+  for (const f of ["my-ontology.ttl", "data.ttl", "shapes.ttl", "checks.rq", "rules.rq", "schema.json", "project.json", "pre_tool_use.py", "settings.example.json"]) expect(text()).toContain(f);
 
   // The project is kept in this browser.
   expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).name).toBe("Example Contact Centre");

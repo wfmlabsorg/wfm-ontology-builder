@@ -249,3 +249,20 @@ describe("hook templates", async () => {
     expect(r.exitCode).toBe(0);
   });
 });
+
+describe("bottom up", async () => {
+  const { matchAll, ideaOf } = await import("../src/core/match");
+  const terms = [...c.byIri.values()].filter(t => t.kind !== "MeasureVariant");
+  test("documents are matched like the description, and each reason names its source", () => {
+    const m = matchAll("We run voice queues.", [{ name: "faq.txt", text: "Can I get help in web chat? Who handles the queue?" }], terms);
+    const queue = m.find(x => x.term.iri === w("WFM-0108"))!;
+    expect(queue.found).toEqual(["your description", "faq.txt"]);
+    expect(m.find(x => x.reason.includes("faq.txt"))).toBeDefined();
+    expect(m[0].found.length).toBe(2); // found in more places ranks first
+  });
+  test("terms group by idea", () => {
+    expect(ideaOf(c.byIri.get(w("WFM-0104"))!)).toBe("Who");
+    expect(ideaOf(c.byIri.get(w("WFM-0112"))!)).toBe("When");
+    expect(ideaOf(c.byIri.get("http://www.w3.org/ns/prov#SoftwareAgent")!)).toBe("Who");
+  });
+});
