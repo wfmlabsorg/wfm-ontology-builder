@@ -13,5 +13,5 @@ export default defineConfig({
   define: { __COMMIT__: JSON.stringify(commit()) },
   // Oxigraph ships WebAssembly loaded relative to its own module; pre-bundling would break that path.
   optimizeDeps: { exclude: ["oxigraph"] },
-  build: { target: "es2022" },
+  build: { target: "es2022", chunkSizeWarningLimit: 800 },
 });

@@ -1,0 +1,64 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import type { Catalog, Kind, Term } from "../model/catalog";
+import type { Project } from "../core/project";
+import { effective, type Effective } from "../core/schema";
+
+export interface Ctx { c: Catalog; p: Project; e: Effective; set: (f: (p: Project) => Project) => void }
+export const AppCtx = createContext<Ctx | null>(null);
+export function useApp(): Ctx { const v = useContext(AppCtx); if (!v) throw new Error("no app context"); return v; }
+export function useEffective(p: Project, c: Catalog) { return useMemo(() => effective(p, c), [p, c]); }
+
+export const KIND_LABEL: Record<Kind, string> = {
+  TimeComponent: "Time component", Count: "Count", Measure: "Measure", MeasureVariant: "Calculation",
+  EntityType: "Kind of thing", Relationship: "Relationship", Channel: "Channel", Parameter: "Parameter",
+  PlanningClass: "Planning class", Standard: "Standard vocabulary",
+};
+
+export function toggle(list: string[], v: string, on: boolean) {
+  return on ? (list.includes(v) ? list : [...list, v]) : list.filter(x => x !== v);
+}
+
+export function Section({ title, hint, children, right }: { title: string; hint?: ReactNode; children: ReactNode; right?: ReactNode }) {
+  return (
+    <section className="card space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div><h2 className="h2">{title}</h2>{hint && <p className="muted mt-0.5">{hint}</p>}</div>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function TermBadge({ t }: { t: Term }) {
+  return <span className="mono text-slate-400" title={t.iri}>{t.id}</span>;
+}
+
+/** A select of terms grouped by kind, with a filter box for long lists. */
+export function TermPicker({ terms, value, onChange, placeholder = "Choose a term…" }: { terms: Term[]; value: string; onChange: (iri: string) => void; placeholder?: string }) {
+  const [q, setQ] = useState("");
+  const shown = q ? terms.filter(t => (t.label + " " + t.altLabels.join(" ") + " " + t.id).toLowerCase().includes(q.toLowerCase())) : terms;
+  const groups = new Map<Kind, Term[]>();
+  for (const t of shown) groups.set(t.kind, [...(groups.get(t.kind) ?? []), t]);
+  return (
+    <div className="flex gap-1">
+      <input className="input w-28" placeholder="filter" value={q} onChange={e => setQ(e.target.value)} aria-label="Filter terms" />
+      <select className="input" value={value} onChange={e => onChange(e.target.value)} aria-label="Term">
+        <option value="">{placeholder}</option>
+        {[...groups].map(([k, ts]) => (
+          <optgroup key={k} label={KIND_LABEL[k]}>
+            {ts.map(t => <option key={t.iri} value={t.iri}>{t.label} ({t.id})</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function download(name: string, text: string | Blob, type = "text/plain") {
+  const blob = typeof text === "string" ? new Blob([text], { type }) : text;
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
