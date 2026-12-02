@@ -94,8 +94,15 @@ def check_input(tool_name: str, tool_input: dict) -> list[str]:
 
 # ---------------------------------------------------------------- Gate 2
 
-def records_from(tool_name: str, tool_response) -> list[dict]:
-    """Records in what a tool returned: a JSON list, an object with "records", or one object."""
+# Content blocks an MCP tool may return; their "type" names the block, not a record.
+MCP_BLOCKS = {"text", "image", "audio", "resource", "resource_link"}
+
+
+def records_from(tool_name: str, tool_response) -> tuple[list[dict], list[str]]:
+    """Records in what a tool returned (a JSON list, an object with "records", or one object),
+    and problems with any that cannot be read. A tool listed in TOOLS must return readable, typed records."""
+    guarded = tool_name in TOOLS
+    default = (TOOLS.get(tool_name) or {}).get("output")
     data = tool_response
     # MCP tools: Claude Code passes the content blocks, [{"type": "text", "text": "..."}], either bare
     # or wrapped as {"content": [...]}; structured output, when a server sends it, is used as is.
@@ -103,26 +110,35 @@ def records_from(tool_name: str, tool_response) -> list[dict]:
         data = data["structuredContent"]
     elif isinstance(data, dict) and isinstance(data.get("content"), list):
         data = data["content"]
-    if isinstance(data, list) and data and all(isinstance(c, dict) and c.get("type") == "text" and "text" in c for c in data):
-        data = "\n".join(c["text"] for c in data)
+    if isinstance(data, list) and data and all(isinstance(c, dict) and isinstance(c.get("type"), str) and c["type"] in MCP_BLOCKS for c in data):
+        data = "\n".join(c.get("text", "") for c in data if c.get("type") == "text")
     if isinstance(data, str):
         try:
             data = json.loads(data)
         except ValueError:
-            return []
+            return [], (["the result is not JSON records, so it cannot be checked"] if guarded else [])
     if isinstance(data, dict):
         data = data.get("records", [data])
     if not isinstance(data, list):
-        return []
-    default = (TOOLS.get(tool_name) or {}).get("output")
-    out = []
-    for r in data:
-        if isinstance(r, dict):
-            r = dict(r)
-            r.setdefault("type", default)
-            if r["type"]:
-                out.append(r)
-    return out
+        return [], (["the result is not a list of records, so it cannot be checked"] if guarded else [])
+    out, problems = [], []
+    for i, r in enumerate(data):
+        if not isinstance(r, dict):
+            if guarded:
+                problems.append(f"record {i + 1} is not an object")
+            continue
+        r = dict(r)
+        t = r.get("type") or default
+        if t is None:
+            if guarded:
+                problems.append(f"record {i + 1} does not say what type it is")
+            continue
+        if not isinstance(t, str):
+            problems.append(f"record {i + 1} has an invalid type {t!r}")
+            continue
+        r["type"] = t
+        out.append(r)
+    return out, problems
 
 
 def lex(v) -> str:
@@ -138,6 +154,16 @@ def _term(value: str):
     if m:
         return CONFIG["wfm"] + m.group(1).upper()
     return CONFIG["vocab"].get(v.lower())
+
+
+def _subject(r: dict, i: int, run_id: str):
+    """The IRI a record gets, the same way data.ttl names it; None for a type we do not model."""
+    base, t = CONFIG["base"], r.get("type")
+    if t in CONFIG["classes"]:
+        return base + f"id/{CONFIG['classes'][t]['slug']}/{slug(r.get('id', i + 1))}"
+    if t in CONFIG["results"]:
+        return base + f"id/{CONFIG['results'][t]['slug']}/{slug(r.get('id', f'{run_id}-{i + 1}'))}"
+    return None
 
 
 def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
@@ -159,26 +185,39 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
     g.add((agent, U(RDF_TYPE), U(PROV + "SoftwareAgent")))
     g.add((agent, U(RDFS_LABEL), Literal("AI agent")))
 
+    # Records in this response first, so one record may link to another returned with it.
+    subjects = [_subject(r, i, run_id) for i, r in enumerate(records)]
+    local: dict[str, list[str]] = {}
+    for s in subjects:
+        if s:
+            local.setdefault(s.rsplit("/", 1)[1], []).append(s)
+    recorded = [str(s) for s in set(known.subjects())] if known is not None else []
+
     def find(value: str, ranges: list[str]):
+        key = slug(value)
+        in_range = lambda iri: not ranges or iri.split("/")[-2] in ranges  # noqa: E731
+        # 1. a record: returned with this one, or already in your graph (any class, ranged ones first)
+        hits = local.get(key, []) + [s for s in recorded if s.startswith(base + "id/") and s.endswith("/" + key)]
+        for h in hits:
+            if in_range(h):
+                return U(h)
+        if hits:
+            return U(hits[0])
+        # 2. a vocabulary term: a WFM id, one of your words, or a term's own label
         t = _term(value)
         if t:
             return U(t)
-        for r in ranges or []:
-            cand = U(base + f"id/{r}/{slug(value)}")
-            if known is None or (cand, None, None) in known or len(ranges) == 1:
-                return cand
-        if known is not None:  # any record whose identifier ends this way
-            for s in set(known.subjects()):
-                if str(s).startswith(base + "id/") and str(s).endswith("/" + slug(value)):
-                    return s
-        return U(base + "id/unknown/" + slug(value))
+        # 3. nothing recorded: name it where it would be, so the unknown-link check reports it
+        return U(base + f"id/{ranges[0] if len(ranges) == 1 else 'unknown'}/{key}")
 
     new = []
     for i, r in enumerate(records):
-        t = r.get("type")
+        t, s = r.get("type"), subjects[i]
+        if not s:
+            continue
+        s = U(s)
         if t in CONFIG["classes"]:
             spec = CONFIG["classes"][t]
-            s = U(base + f"id/{spec['slug']}/{slug(r.get('id', i + 1))}")
             g.add((s, U(RDF_TYPE), U(spec["iri"])))
             if r.get("label"):
                 g.add((s, U(RDFS_LABEL), Literal(r["label"])))
@@ -191,9 +230,8 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
                         g.add((s, U(f["iri"]), Literal(lex(v), datatype=URIRef(f["datatype"]))))
                     else:
                         g.add((s, U(f["iri"]), find(v, f.get("ranges", []))))
-        elif t in CONFIG["results"]:
+        else:
             spec, rp = CONFIG["results"][t], CONFIG["result_props"]
-            s = U(base + f"id/{spec['slug']}/{slug(r.get('id', f'{run_id}-{i + 1}'))}")
             g.add((s, U(RDF_TYPE), U(spec["iri"])))
             variant = r.get("variant")
             g.add((s, U(rp["variant"]), U(CONFIG["wfm"] + variant) if variant else U(spec["variant"])))
@@ -203,8 +241,6 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
                 g.add((s, U(rp["on"]), find(r["on"], [])))
             if r.get("period"):
                 g.add((s, U(rp["period"]), Literal(r["period"])))
-        else:
-            continue
         # Provenance: the tool call is the source, the run is the activity, the agent is responsible.
         g.add((s, U(PROV + "wasDerivedFrom"), source))
         g.add((s, U(PROV + "wasGeneratedBy"), activity))
@@ -213,18 +249,64 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
     return g, new
 
 
+def _violations(graph) -> set[str]:
+    """Every Violation the shapes and the checks find in a graph, as readable lines."""
+    from rdflib import Graph, URIRef
+    from pyshacl import validate
+    SH = "http://www.w3.org/ns/shacl#"
+    base = CONFIG["base"]
+    out = set()
+    _, report, _ = validate(graph, shacl_graph=Graph().parse(HERE / "shapes.ttl", format="turtle"), inference="none", allow_warnings=True)
+    for res in report.subjects(URIRef(RDF_TYPE), URIRef(SH + "ValidationResult")):
+        if str(report.value(res, URIRef(SH + "resultSeverity"))).endswith("Violation"):
+            node = str(report.value(res, URIRef(SH + "focusNode"))).replace(base, "")
+            out.add(f"{node}: {report.value(res, URIRef(SH + 'resultMessage'))}")
+    for chk in json.loads((HERE / "checks.json").read_text()):
+        if chk["severity"] == "Violation":
+            for row in graph.query(chk["query"]):
+                out.add(f"{chk['title']}: {str(row.detail).replace(base, '')}")
+    return out
+
+
+def _known():
+    from rdflib import Graph
+    known = Graph()
+    for f in ("wfm-ontology.ttl", "my-ontology.ttl", "data.ttl"):
+        if (HERE / f).exists():
+            known.parse(HERE / f, format="turtle")
+    return known
+
+
+def _baseline(known) -> set[str]:
+    """Violations already in your graph, cached until any of its files change."""
+    files = [HERE / f for f in ("wfm-ontology.ttl", "my-ontology.ttl", "data.ttl", "shapes.ttl", "checks.json") if (HERE / f).exists()]
+    stamp = [[f.name, f.stat().st_mtime_ns, f.stat().st_size] for f in files]
+    cache = HERE / ".baseline.json"
+    try:
+        c = json.loads(cache.read_text())
+        if c["stamp"] == stamp:
+            return set(c["violations"])
+    except (OSError, ValueError, KeyError):
+        pass
+    v = _violations(known)
+    try:
+        cache.write_text(json.dumps({"stamp": stamp, "violations": sorted(v)}))
+    except OSError:
+        pass
+    return v
+
+
 def check_output(tool_name: str, tool_response, run_id: str = "run") -> list[str]:
     """Problems with what a tool returned. Empty means the agent may use it."""
-    records = records_from(tool_name, tool_response)
+    records, problems = records_from(tool_name, tool_response)
     if not records:
-        return []
-    problems: list[str] = []
+        return problems
     # Gate 1 again on the way out: the shape of each record.
     from pydantic import ValidationError
     m = _models()
     for r in records:
         model = getattr(m, r["type"], None)
-        if model is None:
+        if model is None or r["type"] not in CONFIG["classes"] and r["type"] not in CONFIG["results"]:
             problems.append(f"unknown record type {r['type']!r}")
             continue
         body = {k: v for k, v in r.items() if k != "type"}
@@ -232,30 +314,12 @@ def check_output(tool_name: str, tool_response, run_id: str = "run") -> list[str
             model.model_validate(body)
         except ValidationError as e:
             problems += [f"{r['type']} {r.get('id', '')}: {'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors()]
-    # Gate 2: shapes and checks over your graph plus the new records.
-    from rdflib import Graph
-    from pyshacl import validate
-    known = Graph()
-    for f in ("wfm-ontology.ttl", "my-ontology.ttl", "data.ttl"):
-        if (HERE / f).exists():
-            known.parse(HERE / f, format="turtle")
-    g, new = to_graph(records, tool_name, run_id, known)
-    full = known + g
-    focus = {str(n) for n in new}
-    _, report, _ = validate(full, shacl_graph=Graph().parse(HERE / "shapes.ttl", format="turtle"), inference="none", allow_warnings=True)
-    SH = "http://www.w3.org/ns/shacl#"
-    from rdflib import URIRef
-    for res in report.subjects(URIRef(RDF_TYPE), URIRef(SH + "ValidationResult")):
-        node = str(report.value(res, URIRef(SH + "focusNode")))
-        sev = str(report.value(res, URIRef(SH + "resultSeverity")))
-        if node in focus and sev.endswith("Violation"):
-            problems.append(f"{node.replace(CONFIG['base'], '')}: {report.value(res, URIRef(SH + 'resultMessage'))}")
-    for chk in json.loads((HERE / "checks.json").read_text()):
-        if chk["severity"] != "Violation":
-            continue
-        for row in full.query(chk["query"]):
-            if str(row.focus) in focus:
-                problems.append(f"{chk['title']}: {str(row.detail).replace(CONFIG['base'], '')}")
+    # Gate 2: shapes and checks over your graph with the new records. Anything not already wrong before
+    # is reported, including a record you already had that the new one now breaks.
+    known = _known()
+    g, _ = to_graph([r for r in records if r["type"] in CONFIG["classes"] or r["type"] in CONFIG["results"]], tool_name, run_id, known)
+    before = _baseline(known)
+    problems += sorted(_violations(known + g) - before)
     return list(dict.fromkeys(problems))  # each problem once
 `;
 
@@ -268,8 +332,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guardrails import check_input  # noqa: E402
 
-event = json.load(sys.stdin)
-problems = check_input(event.get("tool_name", ""), event.get("tool_input") or {})
+try:
+    event = json.load(sys.stdin)
+    problems = check_input(event.get("tool_name", ""), event.get("tool_input") or {})
+except Exception as e:  # a guardrail that cannot check must not let the call through
+    problems = [f"the guardrail could not check this call ({type(e).__name__}: {e}), so it is denied to be safe"]
 if problems:
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
@@ -288,8 +355,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guardrails import check_output  # noqa: E402
 
-event = json.load(sys.stdin)
-problems = check_output(event.get("tool_name", ""), event.get("tool_response"), event.get("tool_use_id") or "run")
+try:
+    event = json.load(sys.stdin)
+    problems = check_output(event.get("tool_name", ""), event.get("tool_response"), event.get("tool_use_id") or "run")
+except Exception as e:  # a guardrail that cannot check must not pass the result as good
+    problems = [f"the guardrail could not check this result ({type(e).__name__}: {e})"]
 if problems:
     print(json.dumps({
         "decision": "block",
@@ -313,7 +383,12 @@ Coyle's two gates in an agent loop, generated by the WFM Ontology Builder:
 - **Gate 2, PostToolUse:** does the data fit the shape, and is the claim true?
   1. What the tool returned becomes RDF, with provenance: the tool is the source, the run is the activity, the AI agent is responsible.
   2. It is checked against \`shapes.ttl\` and the Violation-level checks in \`checks.json\`, together with your existing graph.
+     Every violation that was not already there is reported, including one on a record you already had that the new one breaks.
+     The violations already in your graph are cached in \`.baseline.json\` until any of its files change.
   3. A bad result is flagged to the agent with the reasons.
+
+For a tool listed in \`TOOLS\`, a result that cannot be read (not JSON, a record without a type, a type you have not modelled) is flagged rather than passed.
+Both hooks fail closed: if a check itself errors, the call is denied or the result is flagged.
 
 ## Install (Claude Code)
 
