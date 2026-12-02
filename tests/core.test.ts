@@ -239,6 +239,21 @@ describe("hook templates", async () => {
     expect(f("pre_tool_use.py")).toContain('"permissionDecision": "deny"');
     expect(f("post_tool_use.py")).toContain('"decision": "block"');
   });
+  test("Gate 2 reads MCP results as Claude Code passes them (captured from a live session)", () => {
+    const py = Bun.which("python3");
+    if (!py) return;
+    const fs = require("node:fs");
+    const dir = fs.mkdtempSync(require("node:os").tmpdir() + "/hooks-");
+    fs.writeFileSync(dir + "/guardrails.py", f("guardrails.py").replace("TOOLS: dict[str, dict] = {", 'TOOLS: dict[str, dict] = {"mcp__wfm__get_occupancy": {"output": "OccupancyResult"},'));
+    fs.writeFileSync(dir + "/config.json", f("config.json"));
+    const block = JSON.stringify([{ type: "text", text: JSON.stringify([{ on: "q-tech", period: "2026-W49", value: 0.81 }]) }]);
+    const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(dir)}); from guardrails import records_from as r
+for resp in (json.loads(sys.argv[1]), {"content": json.loads(sys.argv[1])}, {"structuredContent": [{"on": "q-tech", "value": 0.81}]}):
+    print(json.dumps([[x["type"], x["on"]] for x in r("mcp__wfm__get_occupancy", resp)]))`;
+    const out = Bun.spawnSync([py, "-c", code, block]);
+    expect(out.stderr.toString()).toBe("");
+    expect(out.stdout.toString().trim().split("\n")).toEqual(Array(3).fill('[["OccupancyResult", "q-tech"]]'));
+  });
   test("the Python compiles", () => {
     const py = Bun.which("python3");
     if (!py) return;

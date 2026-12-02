@@ -97,9 +97,14 @@ def check_input(tool_name: str, tool_input: dict) -> list[str]:
 def records_from(tool_name: str, tool_response) -> list[dict]:
     """Records in what a tool returned: a JSON list, an object with "records", or one object."""
     data = tool_response
-    if isinstance(data, dict) and isinstance(data.get("content"), list):  # MCP-style text content
-        texts = [c.get("text", "") for c in data["content"] if isinstance(c, dict)]
-        data = "\n".join(texts)
+    # MCP tools: Claude Code passes the content blocks, [{"type": "text", "text": "..."}], either bare
+    # or wrapped as {"content": [...]}; structured output, when a server sends it, is used as is.
+    if isinstance(data, dict) and data.get("structuredContent") is not None:
+        data = data["structuredContent"]
+    elif isinstance(data, dict) and isinstance(data.get("content"), list):
+        data = data["content"]
+    if isinstance(data, list) and data and all(isinstance(c, dict) and c.get("type") == "text" and "text" in c for c in data):
+        data = "\n".join(c["text"] for c in data)
     if isinstance(data, str):
         try:
             data = json.loads(data)
