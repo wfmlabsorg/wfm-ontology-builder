@@ -1,0 +1,35 @@
+{
+  "name": "wfm-ontology-builder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "bun test",
+    "sync-ontology": "bun scripts/sync-ontology.ts"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "n3": "^2.13.12",
+    "oxigraph": "^0.5.13",
+    "react": "19",
+    "react-dom": "19",
+    "shacl-engine": "^1.1.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/n3": "^1.26.6",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "@vitejs/plugin-react": "4",
+    "autoprefixer": "^10.7.1",
+    "happy-dom": "^21.0.4",
+    "postcss": "^8.5.34",
+    "tailwindcss": "3",
+    "typescript": "^7.0.2",
+    "vite": "5"
+  }
+}

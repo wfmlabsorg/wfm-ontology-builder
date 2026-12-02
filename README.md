@@ -1,6 +1,95 @@
 # WFM Ontology Builder
 
-A free, browser-only tool for building your workforce-management ontology on top of the public
-[WFM Ontology](https://github.com/wfmlabsorg/wfm-ontology): taxonomy → ontology → knowledge graph → guardrails.
+Build your workforce-management ontology in the browser, on top of the public
+[WFM Ontology](https://github.com/wfmlabsorg/wfm-ontology), and get the guardrails your AI agents
+need out of it.
 
-Work in progress. See the open pull request.
+**Taxonomy → ontology → knowledge graph → guardrails.** A taxonomy gives you a controlled vocabulary.
+An ontology adds classes, properties and relationships. A knowledge graph holds the facts. Guardrails
+check those facts and anything an agent claims about them. Each step builds on the one before.
+
+Nothing leaves your browser. The project is saved in local storage, CSV files are read on your
+machine, and there is no AI and no server. Matching is by keyword: it finds words, not meaning.
+
+## The four steps
+
+| Step | You do | You get |
+|---|---|---|
+| 1. Taxonomy | Describe your operation (top down) and add documents in your customers' and agents' own words (bottom up); adopt the WFM and standard terms they match, browsing by idea if you like. Tie your own words and codes ("AUX 3", "Wrap") to the terms they mean. Tick the parts of paid time you track. | A SKOS vocabulary: your words, each with `skos:exactMatch` to a defined term. |
+| 2. Ontology | For each measure, pick the calculation you actually compute (13 measures, 53 published calculations). Adopt kinds of thing and relationships, and give relationships OWL traits (only one, carries through a chain, read the other way). Add your own classes and properties. | An OWL/RDFS model that imports the WFM Ontology. |
+| 3. Knowledge graph | Upload CSV tables and map their columns. Links may name a row of another table, a WFM id, or one of your words. Results may name who produced them: a person, a team or an AI agent. Run the rules. | Your records as RDF, each traced to its source with PROV-O, plus the facts the rules derive (stated versus inferred). |
+| 4. Guardrails | Run them. | SHACL shapes, SPARQL checks, a JSON Schema and Pydantic models, all generated from steps 1 to 3 and run in the browser. |
+
+Where the guardrails go in an agent loop:
+
+- **Gate 1, before a tool runs: is the call well-formed?** `models.py` / `schema.json`. Allowed values come
+  from your taxonomy, ranges from the measures you adopted.
+- **Gate 2, after a tool runs: does the data fit the shape, and is the claim true?** `shapes.ttl` (SHACL)
+  and `checks.rq` (SPARQL), run over what the tool returned before the agent may use it.
+- **The hooks** in `hooks/` wire both gates into Claude Code (PreToolUse and PostToolUse) or the Agent SDK.
+  What a tool returns becomes RDF with provenance (the tool is the source, the AI agent is responsible)
+  before it is checked. Gate 2 checks JSON records. For a tool you list in `TOOLS`, a result it cannot
+  read (not JSON, untyped, or of a type you have not modelled) is flagged, not passed. Other tools are
+  checked only when they return typed records. Both hooks fail closed: if a check itself errors, the
+  call is denied or the result is flagged.
+
+Rules that derive facts (`rules.rq`, SPARQL CONSTRUCT):
+
+- An agent is eligible for a queue when they hold every skill it requires.
+- An agent state counts toward every total above its time component (part-of is transitive).
+- A link tells you the kind of thing at each end (RDFS domain and range); a narrower kind is also the broader kind.
+- Inverse and transitive relationships, from the traits you set.
+- An agent with no site of their own is based where their team is.
+
+Examples of generated rules:
+
+- An occupancy result must lie between 0 and 1.
+- A result must state which calculation produced it, and that must be the one you adopted.
+- An agent state must be counted as a time component you track.
+- No contact may be handled by an agent without the skill its queue requires.
+- A word may not mean two things.
+- Every record must say where it came from; every result should say who or what produced it (PROV-O).
+- A relationship marked "only one" may hold one value.
+
+## Export
+
+`my-ontology.ttl`, `data.ttl`, `shapes.ttl`, `checks.rq`, `rules.rq`, `schema.json`, `models.py`,
+`project.json` and the `hooks/` folder, singly or as one zip. These are standard formats. For example:
+
+```sh
+pyshacl -s shapes.ttl -e my-ontology.ttl data.ttl
+```
+
+## Develop
+
+```sh
+bun install
+bun run dev          # local dev server
+bun test             # core generators, the example project end to end, and a UI smoke test
+bun run typecheck
+bun run build        # static site in dist/, deployed by Netlify
+bun run sync-ontology ../wfm-ontology origin/main   # refresh the pinned ontology copy
+```
+
+The ontology is pinned in `src/data/wfm-ontology.ttl`; `src/data/SOURCE.md` names the commit.
+`src/model/model.ts` is a browser-safe port of `wfm-ontology/tools/model.ts`, so keep it in step
+with upstream.
+
+Libraries:
+
+- [n3](https://github.com/rdfjs/N3.js) for Turtle
+- [shacl-engine](https://github.com/rdf-ext/shacl-engine) for SHACL
+- [Oxigraph](https://github.com/oxigraph/oxigraph) for SPARQL, loaded only when you run the checks
+
+## Credits
+
+The method follows Frank Coyle's talk on ontologies as guardrails for agents (AI Engineer Code Summit,
+November 2026): the taxonomy → ontology → knowledge graph → guardrails ladder, the two gates in the agent
+loop, hooks as the place they plug in, and working top down and bottom up. His
+[Onto-Explorer](https://onto-explorer.codesupreme.ai/) helps you pick terms from standard vocabularies
+before you build; see [codesupreme.ai](https://codesupreme.ai/). This builder starts from the WFM Ontology
+instead, and generates and runs the guardrails.
+
+## Licence
+
+The code is MIT. The WFM Ontology it ships is CC BY 4.0. The example project is fictional.

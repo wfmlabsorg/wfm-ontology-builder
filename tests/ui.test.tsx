@@ -1,0 +1,76 @@
+// Renders the whole app in a simulated DOM and walks all five steps with the example project.
+import { afterAll, expect, mock, test } from "bun:test";
+import { Window } from "happy-dom";
+
+const win = new Window({ url: "http://localhost/#taxonomy" });
+Object.assign(globalThis, {
+  window: win, document: win.document, navigator: win.navigator, location: win.location, history: win.history,
+  localStorage: win.localStorage, HTMLElement: win.HTMLElement, Node: win.Node, Event: win.Event, MouseEvent: win.MouseEvent,
+  getComputedStyle: win.getComputedStyle.bind(win), confirm: () => true, alert: () => {}, scrollTo: () => {},
+  IS_REACT_ACT_ENVIRONMENT: true, __COMMIT__: "test",
+});
+(win as unknown as { scrollTo: () => void }).scrollTo = () => {};
+
+const ttl = await Bun.file(new URL("../src/data/wfm-ontology.ttl", import.meta.url)).text();
+mock.module("../src/data/wfm-ontology.ttl?raw", () => ({ default: ttl }));
+
+const { act } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { default: App } = await import("../src/App");
+
+const root = document.createElement("div");
+document.body.appendChild(root);
+const r = createRoot(root as unknown as Element);
+afterAll(() => act(() => r.unmount()));
+
+const text = () => root.textContent ?? "";
+const click = async (label: string, sel = "button") => {
+  const b = [...root.querySelectorAll(sel)].find(x => x.textContent?.includes(label));
+  if (!b) throw new Error(`no ${sel} with "${label}"`);
+  await act(async () => { (b as unknown as { click(): void }).click(); });
+};
+const until = async (f: () => boolean, ms = 20000) => {
+  const t0 = Date.now();
+  while (!f()) { if (Date.now() - t0 > ms) throw new Error("timed out"); await act(async () => { await new Promise(res => setTimeout(res, 50)); }); }
+};
+
+test("all five steps render with the example and the guardrails run", async () => {
+  await act(async () => { r.render(<App />); });
+  expect(text()).toContain("Suggested terms");
+  expect(text()).toContain("AUX 3 Training");
+  expect(text()).toMatch(/Paid time: what you track \(10 of 34\)/);
+  expect(text()).toContain("About this method");
+  expect(text()).toContain("customer-questions.txt");
+  expect(text()).toMatch(/appears in customer-questions\.txt/);
+  await click("Group by idea", "label");
+  expect(text()).toContain("What work arrives");
+
+  await click("Ontology", "nav button");
+  expect(text()).toContain("Measures: which calculation you use");
+  expect(text()).toContain("recommended");
+  expect(text()).toContain("Line of business");
+  expect(text()).toContain("carries through a chain");
+
+  await click("Knowledge graph", "nav button");
+  expect(text()).toContain("occupancy.csv");
+  expect(text()).toMatch(/\d+ statements from 9 tables/);
+  expect(text()).not.toContain("Notes while building");
+  await click("Run rules");
+  await until(() => text().includes("facts inferred"));
+  expect(text()).toContain("+6 inferred");
+  expect(text()).not.toMatch(/\berror\b/);
+
+  await click("Guardrails", "nav button");
+  expect(text()).toContain("Model checks (1)");
+  await click("Run");
+  await until(() => text().includes("SHACL violations"));
+  expect(text()).toContain("0 SHACL violations");
+  expect(text()).toContain("Contacts handled by an agent without the skill the queue requires");
+
+  await click("Export", "nav button");
+  await until(() => text().includes("models.py"));
+  for (const f of ["my-ontology.ttl", "data.ttl", "shapes.ttl", "checks.rq", "rules.rq", "schema.json", "project.json", "pre_tool_use.py", "settings.example.json"]) expect(text()).toContain(f);
+
+  // The project is kept in this browser.
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).name).toBe("Example Contact Centre");
+}, 60000);

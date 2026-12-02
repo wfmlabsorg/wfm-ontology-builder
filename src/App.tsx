@@ -1,0 +1,76 @@
+import { useEffect, useMemo, useState } from "react";
+import ontologyTtl from "./data/wfm-ontology.ttl?raw";
+import { buildCatalog } from "./model/catalog";
+import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
+import { sampleProject } from "./core/sample";
+import { AppCtx, useEffective } from "./ui/shared";
+import Taxonomy from "./ui/Taxonomy";
+import ModelStep from "./ui/ModelStep";
+import Graph from "./ui/Graph";
+import Guardrails from "./ui/Guardrails";
+import Export from "./ui/Export";
+import About from "./ui/About";
+
+const STEPS = [
+  { id: "taxonomy", n: 1, title: "Taxonomy", sub: "your words" },
+  { id: "ontology", n: 2, title: "Ontology", sub: "your model" },
+  { id: "graph", n: 3, title: "Knowledge graph", sub: "your facts" },
+  { id: "guardrails", n: 4, title: "Guardrails", sub: "your rules" },
+  { id: "export", n: 5, title: "Export", sub: "your files" },
+] as const;
+type StepId = (typeof STEPS)[number]["id"];
+
+export default function App() {
+  const c = useMemo(() => buildCatalog(ontologyTtl), []);
+  const [p, setP] = useState<Project>(() => loadLocal() ?? sampleProject());
+  const [step, setStep] = useState<StepId>(() => (location.hash.slice(1) as StepId) || "taxonomy");
+  const e = useEffective(p, c);
+  useEffect(() => saveLocal(p), [p]);
+  useEffect(() => { history.replaceState(null, "", "#" + step); window.scrollTo(0, 0); }, [step]);
+
+  const reset = (next: Project) => { if (confirm("Replace the current project? It is only saved in this browser.")) setP(normalise(next)); };
+
+  return (
+    <AppCtx.Provider value={{ c, p, e, set: f => setP(prev => f(prev)) }}>
+      <header className="bg-navy text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <h1 className="text-xl font-semibold">WFM Ontology Builder</h1>
+            <p className="text-xs text-slate-300">Taxonomy → ontology → knowledge graph → guardrails, on the public WFM Ontology. Nothing leaves your browser.</p>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <input className="rounded bg-white/10 px-2 py-1 text-white placeholder:text-slate-300" value={p.name} aria-label="Project name"
+              onChange={ev => setP({ ...p, name: ev.target.value })} />
+            <button className="rounded border border-white/30 px-2 py-1 hover:bg-white/10" onClick={() => reset(sampleProject())}>Load example</button>
+            <button className="rounded border border-white/30 px-2 py-1 hover:bg-white/10" onClick={() => reset(emptyProject())}>Start blank</button>
+          </div>
+        </div>
+        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4" aria-label="Steps">
+          {STEPS.map(s => (
+            <button key={s.id} onClick={() => setStep(s.id)} aria-current={step === s.id ? "step" : undefined}
+              className={`whitespace-nowrap rounded-t-md px-3 py-2 text-sm ${step === s.id ? "bg-mist text-navy" : "text-slate-200 hover:bg-white/10"}`}>
+              <span className="mr-1 font-semibold">{s.n}.</span>{s.title} <span className="text-xs opacity-60">{s.sub}</span>
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        <About />
+        {step === "taxonomy" && <Taxonomy />}
+        {step === "ontology" && <ModelStep />}
+        {step === "graph" && <Graph />}
+        {step === "guardrails" && <Guardrails />}
+        {step === "export" && <Export />}
+        <div className="flex justify-between pt-2">
+          {STEPS.findIndex(s => s.id === step) > 0 ? <button className="btn" onClick={() => setStep(STEPS[STEPS.findIndex(s => s.id === step) - 1].id)}>← Back</button> : <span />}
+          {STEPS.findIndex(s => s.id === step) < STEPS.length - 1 && <button className="btn-primary" onClick={() => setStep(STEPS[STEPS.findIndex(s => s.id === step) + 1].id)}>Next →</button>}
+        </div>
+      </main>
+      <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">
+        Built on the <a className="underline" href="https://github.com/wfmlabsorg/wfm-ontology">WFM Ontology</a> (CC BY 4.0) ·
+        {" "}<a className="underline" href="https://github.com/wfmlabsorg/wfm-ontology-builder">source</a> (MIT) · build {__COMMIT__.slice(0, 7)} ·
+        {" "}Your project is saved in this browser only. A free tool from <a className="underline" href="https://wfmlabs.com">WFM Labs</a>.
+      </footer>
+    </AppCtx.Provider>
+  );
+}
