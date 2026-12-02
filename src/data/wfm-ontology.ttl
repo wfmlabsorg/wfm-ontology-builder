@@ -1,0 +1,2773 @@
+# Pinned copy of the WFM Ontology (CC BY 4.0), https://github.com/wfmlabsorg/wfm-ontology
+# Commit d49df09266db381867e83d7a5e91d1d834146f57. Regenerate with: bun run sync-ontology
+@prefix wfm: <https://wfmlabs.org/ontology/>.
+@prefix skos: <http://www.w3.org/2004/02/skos/core#>.
+@prefix dct: <http://purl.org/dc/terms/>.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+@prefix schema: <https://schema.org/>.
+@prefix org: <http://www.w3.org/ns/org#>.
+@prefix time: <http://www.w3.org/2006/time#>.
+
+wfm:channels a skos:ConceptScheme;
+    skos:prefLabel "Channels"@en;
+    skos:definition "The media on which contacts arrive and are worked."@en.
+wfm:WFM-0099 a wfm:Channel;
+    skos:inScheme wfm:channels;
+    wfm:status "draft";
+    skos:prefLabel "Voice"@en;
+    skos:altLabel "Phone"@en, "Telephone"@en;
+    skos:definition "Live spoken conversation between a customer and an agent. An agent works one voice contact at a time."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Multi-Channel_and_Blended_Operations>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0100 a wfm:Channel;
+    skos:inScheme wfm:channels;
+    wfm:status "draft";
+    skos:prefLabel "Chat"@en;
+    skos:altLabel "Live chat"@en, "Web chat"@en;
+    skos:definition "Live written conversation in which the customer waits for each reply. An agent may work more than one chat session at a time."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Multi-Channel_and_Blended_Operations>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0101 a wfm:Channel;
+    skos:inScheme wfm:channels;
+    wfm:status "draft";
+    skos:prefLabel "Asynchronous work"@en;
+    skos:altLabel "Deferred work"@en, "Non-real-time work"@en;
+    skos:definition "Work on items that are not live conversations. The customer does not wait on the line for the reply, and an item can sit untouched between the times an agent works it."@en;
+    skos:scopeNote "Messaging in which replies may come hours apart behaves as asynchronous work; messaging answered while the customer waits behaves as chat. It is not yet recorded as a channel of its own."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0102 a wfm:Channel;
+    skos:inScheme wfm:channels;
+    wfm:status "draft";
+    skos:broader wfm:WFM-0101;
+    skos:prefLabel "Email"@en;
+    skos:definition "Asynchronous work on customer email."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Email_Handle_Time_Measurement>, <https://wiki.wfmlabs.org/wiki/Multi-Channel_and_Blended_Operations>.
+wfm:WFM-0103 a wfm:Channel;
+    skos:inScheme wfm:channels;
+    wfm:status "draft";
+    skos:broader wfm:WFM-0101;
+    skos:prefLabel "Case work"@en;
+    skos:altLabel "Back-office work"@en;
+    skos:definition "Asynchronous work on cases, tickets or other items that are not a message from a customer."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:contacts a skos:ConceptScheme;
+    skos:prefLabel "Contact counts"@en;
+    skos:definition "The split of the contacts offered to a queue, so that every offered contact is counted once."@en.
+wfm:WFM-0062 a wfm:Parameter;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    skos:prefLabel "Service threshold"@en;
+    skos:altLabel "Target answer time"@en, "Acceptable wait time"@en, "Answer time threshold"@en;
+    skos:definition "The longest wait before answer that counts as meeting the service level target, in seconds."@en.
+wfm:WFM-0063 a wfm:Parameter;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    skos:prefLabel "Short-abandon threshold"@en;
+    skos:definition "The wait at or below which an abandoned contact is treated as a misdial or accidental disconnect, in seconds."@en;
+    skos:scopeNote "Assumed to be no longer than the service threshold."@en.
+wfm:WFM-0054 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    skos:prefLabel "Offered contacts"@en;
+    skos:altLabel "Contacts offered"@en, "Calls offered"@en, "Offered volume"@en;
+    skos:definition "Every contact that entered a queue in the period: answered contacts plus abandoned contacts."@en;
+    skos:scopeNote "Contacts still waiting when the period ends, contacts that overflow or are transferred to another queue before being answered, and contacts deflected before reaching an agent are in neither part. How each is counted must be stated where it is material."@en.
+wfm:WFM-0055 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0054;
+    skos:prefLabel "Answered contacts"@en;
+    skos:altLabel "Contacts answered"@en, "Calls answered"@en;
+    skos:definition "Offered contacts that were connected to an agent."@en.
+wfm:WFM-0056 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0055;
+    wfm:dependsOn wfm:WFM-0062;
+    skos:prefLabel "Contacts answered within the service threshold"@en;
+    skos:definition "Answered contacts whose wait was no longer than the service threshold."@en.
+wfm:WFM-0057 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0055;
+    wfm:dependsOn wfm:WFM-0062;
+    skos:prefLabel "Contacts answered after the service threshold"@en;
+    skos:definition "Answered contacts whose wait was longer than the service threshold."@en.
+wfm:WFM-0058 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0054;
+    skos:prefLabel "Abandoned contacts"@en;
+    skos:altLabel "Abandons"@en, "Abandoned calls"@en;
+    skos:definition "Offered contacts where the customer left the queue before being answered."@en.
+wfm:WFM-0059 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0058;
+    wfm:dependsOn wfm:WFM-0063;
+    skos:prefLabel "Short abandons"@en;
+    skos:definition "Abandoned contacts whose wait was no longer than the short-abandon threshold."@en.
+wfm:WFM-0060 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0058;
+    wfm:dependsOn wfm:WFM-0062, wfm:WFM-0063;
+    skos:prefLabel "Contacts abandoned after the short-abandon threshold and within the service threshold"@en;
+    skos:altLabel "Contacts abandoned within the service threshold"@en;
+    skos:definition "Abandoned contacts whose wait was longer than the short-abandon threshold and no longer than the service threshold."@en.
+wfm:WFM-0061 a wfm:Count;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0058;
+    wfm:dependsOn wfm:WFM-0062;
+    skos:prefLabel "Contacts abandoned after the service threshold"@en;
+    skos:definition "Abandoned contacts whose wait was longer than the service threshold."@en.
+wfm:WFM-0064 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>, <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>;
+    skos:scopeNote "Service above what is needed is paid for in idle agent time and does not buy more customer loyalty; service below it harms customers. The two sides are not equally bad: a shortfall is usually judged the worse, and contracts often penalise only the shortfall."@en;
+    skos:prefLabel "Service level"@en;
+    skos:altLabel "SL"@en, "Telephone service factor"@en, "TSF"@en;
+    skos:definition "The share of contacts answered within the service threshold."@en;
+    skos:scopeNote "Grade of service is sometimes used for this and sometimes for the probability of blocking or delay; it is not recorded as a label. A service level agreement is a contract and is a different thing."@en.
+wfm:WFM-0065 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0064;
+    skos:prefLabel "Service level: abandons counted as misses"@en;
+    skos:definition "Contacts answered within the service threshold, divided by offered contacts. Every abandoned contact counts against the result."@en;
+    wfm:numeratorIncludes wfm:WFM-0056;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>.
+wfm:WFM-0066 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0064;
+    skos:prefLabel "Service level: abandons removed"@en;
+    skos:definition "Contacts answered within the service threshold, divided by answered contacts. Abandoned contacts are in neither part."@en;
+    wfm:numeratorIncludes wfm:WFM-0056;
+    wfm:denominatorIncludes wfm:WFM-0055;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>.
+wfm:WFM-0067 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0064;
+    wfm:recommended true;
+    wfm:recommendedReason "ICMI prefers the method that credits contacts abandoned within the threshold and divides by every offered contact, because it shows the whole picture. This variant is a reading of that method, not a copy: ICMI prints the numerator as all answered contacts, which would count late answers as met, and it is read here as contacts answered within the threshold, in line with ICMI's own definition of service level. The printed form is recorded as DEF-0094. The dissent is substantial: Call Centre Helper prefers counting every abandon as a miss and regards crediting early abandons as flattering the result."@en;
+    wfm:recommendedBasis <https://www.icmi.com/files/StudentResourcePage/CCMetrics/Service_Level_Calculations_Handout.pdf>, <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
+    skos:prefLabel "Service level: abandons within the threshold counted as met"@en;
+    skos:definition "Contacts answered within the service threshold plus contacts that abandoned within it, divided by offered contacts."@en;
+    wfm:numeratorIncludes wfm:WFM-0056, wfm:WFM-0059, wfm:WFM-0060;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Service_Level>.
+wfm:WFM-0095 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062, wfm:WFM-0063;
+    wfm:variantOf wfm:WFM-0064;
+    skos:prefLabel "Service level: short abandons removed, other abandons counted as misses"@en;
+    skos:definition "Contacts answered within the service threshold, divided by offered contacts less short abandons."@en;
+    wfm:numeratorIncludes wfm:WFM-0056;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:denominatorExcludes wfm:WFM-0059;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/real-time-reporting/real-time-queues-view>, <https://data-dictionary.talkdesk.com/docs/contacts-service-level>.
+wfm:WFM-0135 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0064;
+    skos:prefLabel "Service level: abandons within the threshold removed"@en;
+    skos:definition "Contacts answered within the service threshold, divided by answered contacts plus contacts that abandoned after the threshold. Contacts that abandoned within the threshold are in neither part."@en;
+    wfm:numeratorIncludes wfm:WFM-0056;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:denominatorExcludes wfm:WFM-0059, wfm:WFM-0060;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source ranks this as acceptable, below the variant that counts those abandons as met."@en;
+    dct:source <https://www.icmi.com/files/StudentResourcePage/CCMetrics/Service_Level_Calculations_Handout.pdf>.
+wfm:WFM-0068 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://www.icmi.com/resources/2018/putting-abandonment-in-perspective>, <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>;
+    skos:scopeNote "A low figure is not proof of good service: callers' patience changes, so the rate can fall while waits grow. It is read with service level."@en;
+    skos:prefLabel "Abandonment rate"@en;
+    skos:altLabel "Abandon rate"@en, "Abandonment"@en, "ABA"@en;
+    skos:definition "The share of offered contacts that abandoned the queue."@en.
+wfm:WFM-0069 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0068;
+    skos:prefLabel "Abandonment rate: all abandons"@en;
+    skos:definition "Abandoned contacts divided by offered contacts."@en;
+    wfm:numeratorIncludes wfm:WFM-0058;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Abandonment>.
+wfm:WFM-0070 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0063;
+    wfm:variantOf wfm:WFM-0068;
+    skos:prefLabel "Abandonment rate: short abandons left out of the numerator"@en;
+    skos:altLabel "Net abandonment"@en;
+    skos:definition "Abandoned contacts less short abandons, divided by offered contacts. Short abandons stay in the denominator."@en;
+    wfm:numeratorIncludes wfm:WFM-0058;
+    wfm:numeratorExcludes wfm:WFM-0059;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Abandonment>.
+wfm:WFM-0096 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0063;
+    wfm:variantOf wfm:WFM-0068;
+    wfm:recommended true;
+    wfm:recommendedReason "Sources describe leaving out very short abandons as normal practice, since those callers left before the centre could have answered. ICMI lists the unadjusted rate first and advises against using abandonment as a target on its own."@en;
+    wfm:recommendedBasis <https://www.callcentrehelper.com/measure-call-abandon-rate-75869.htm>, <https://www.nice.com/glossary/abandonment-rate>, <https://www.geckoboard.com/resources/kpi-examples/call-abandonment-rate/>;
+    skos:prefLabel "Abandonment rate: short abandons left out of both parts"@en;
+    skos:definition "Abandoned contacts less short abandons, divided by offered contacts less short abandons."@en;
+    wfm:numeratorIncludes wfm:WFM-0058;
+    wfm:numeratorExcludes wfm:WFM-0059;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:denominatorExcludes wfm:WFM-0059;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>.
+wfm:WFM-0139 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:dependsOn wfm:WFM-0062;
+    wfm:variantOf wfm:WFM-0068;
+    skos:prefLabel "Abandonment rate: abandons within the service threshold left out of both parts"@en;
+    skos:definition "Contacts abandoned after the service threshold, divided by those contacts plus answered contacts. The cut-off is the service threshold, not a separate short-abandon threshold."@en;
+    wfm:numeratorIncludes wfm:WFM-0061;
+    wfm:denominatorIncludes wfm:WFM-0054;
+    wfm:denominatorExcludes wfm:WFM-0059, wfm:WFM-0060;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>.
+wfm:WFM-0140 a wfm:Measure;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://help.nicecxone.com/content/workforcemanagement/staffingrequirementcalculations.htm>, <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>, <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>;
+    skos:prefLabel "Average speed of answer"@en;
+    skos:altLabel "ASA"@en, "Speed of answer"@en;
+    skos:definition "How long contacts wait in queue, on average, before an agent takes them."@en;
+    skos:scopeNote "A shorter wait is bought with more staff and lower occupancy, and returns diminish as the wait approaches zero, so the figure is judged against a band rather than minimized. An average also hides the spread: most contacts may be answered at once while a few wait minutes. Sources pair it with service level, which ICMI treats as the primary measure; with a service-level target set, the average wait largely follows from it."@en, "Average wait time is used by some sources for this measure and by others for the wait of all contacts including those that abandon; it is not recorded as a label. The average delay of delayed contacts, which averages only the contacts that waited at all, answers a different question and is not a variant. Treating abandons as censored waits and estimating the wait they would have had is a further method, used in analysis rather than reporting, and is not recorded."@en.
+wfm:WFM-0141 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:variantOf wfm:WFM-0140;
+    wfm:recommended true;
+    wfm:recommendedReason "ICMI defines it this way in both its metrics tutorial and its guide to contact-centre metrics: the queue wait of every answered contact, including those answered at once, over answered contacts, with the clock starting when the contact enters the queue. Most other sources read agree. The ICMI tutorial's summary box divides by all calls, which its own text contradicts; some vendors add ring time or measure from the start of the contact."@en;
+    wfm:recommendedBasis <https://www.icmi.com/files/StudentResourcePage/CCF/CCMetricsKPIs.pdf>, <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
+    skos:prefLabel "Average speed of answer: queue wait of answered contacts over answered contacts"@en;
+    skos:definition "The total queue wait of answered contacts, counting a contact answered at once as zero, divided by answered contacts. The wait runs from entering the queue to being routed to an agent; menus and announcements before the queue, and any time the contact rings at the agent, are outside it."@en;
+    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c entering the queue to c being routed to an agent";
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Sources say connected to an agent; it is read here as routed, because the sources that count ringing at the agent add it as an extra part. Abandoned contacts are in neither part. Where a contact overflows from one queue to another, the wait runs from the first queue it entered. ICMI advises reading it by interval: a figure for a whole day averages away the intervals that matter."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Average_Speed_of_Answer_(ASA)>, <https://www.icmi.com/files/StudentResourcePage/CCF/CCMetricsKPIs.pdf>.
+wfm:WFM-0142 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:variantOf wfm:WFM-0140;
+    skos:prefLabel "Average speed of answer: ring time included"@en;
+    skos:definition "The queue wait of answered contacts plus the time each rang at the agent before being picked up, divided by answered contacts. It differs from the queue-wait form only where contacts ring at the agent; with automatic answer the two are equal."@en;
+    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c entering the queue to the agent picking up, including the time it rings at the agent";
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://www.talkdesk.com/blog/an-overview-of-average-speed-of-answer-in-the-call-center/>, <https://www.dialpad.com/blog/call-asa-average-speed-of-answer/>.
+wfm:WFM-0143 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:variantOf wfm:WFM-0140;
+    skos:prefLabel "Average speed of answer: measured from the start of the contact"@en;
+    skos:definition "The time from the contact arriving, including any menu or announcement before the queue, to its being routed to an agent, over answered contacts."@en;
+    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c arriving to c being routed to an agent, including time in menus before the queue";
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Usually reported where the customer's whole wait matters more than the queue alone. It is longer than the queue-wait form by the time spent in the menu, which the staffing plan does not control."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Average_Speed_of_Answer_(ASA)>.
+wfm:WFM-0144 a wfm:MeasureVariant;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:variantOf wfm:WFM-0140;
+    skos:prefLabel "Average speed of answer: all offered contacts, time to abandon included"@en;
+    skos:altLabel "Average wait including abandons"@en;
+    skos:definition "The queue wait of answered contacts plus the time abandoned contacts waited before leaving, divided by offered contacts."@en;
+    wfm:formula "(sum over answered contacts c of w(c) plus sum over abandoned contacts d of v(d)), divided by the number of offered contacts; w(c) is the time from c entering the queue to being routed to an agent, v(d) the time from d entering the queue to leaving it";
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Koole presents this as one of the choices an average wait must make about abandons. It is shorter than the answered-only form when abandoned contacts leave, on average, sooner than answered contacts are routed, and longer when they leave later."@en;
+    dct:source <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>.
+wfm:DEF-0001 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "AHT (Average Handle Time)";
+    wfm:reading "The mean duration of an interaction: talk time plus hold time plus after-call work"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "The parts match. The source says per interaction and does not say whether that means handled, answered or offered."@en.
+wfm:DEF-0002 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Handle time over available time, as a percentage"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "Available time is not defined in the entry. It is read here as handling plus waiting, as the wiki's Occupancy page defines it."@en.
+wfm:DEF-0003 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "The share of paid time in which agents are not available for contact handling, with breaks, training and absence given as examples"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0046.
+wfm:DEF-0004 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Service Level";
+    wfm:reading "The share of contacts answered within a target time threshold"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0065, wfm:WFM-0066, wfm:WFM-0095;
+    skos:note "The entry does not say whether the percentage is of offered contacts, of answered contacts, or of offered contacts less short abandons."@en.
+wfm:DEF-0005 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Abandonment Rate";
+    wfm:reading "The share of contacts where the customer disconnects before being answered"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Contacts is read as offered contacts. Short abandons are not mentioned."@en.
+wfm:DEF-0006 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Adherence";
+    wfm:reading "Whether the agent is in the scheduled activity at the scheduled time, as a percentage of time in the correct state"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0078;
+    skos:note "The entry says percentage of time and does not name the base that time is a percentage of."@en.
+wfm:DEF-0007 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Conformance";
+    wfm:reading "Whether the agent worked the total number of scheduled hours, regardless of timing"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0081, wfm:WFM-0098;
+    skos:note "Total hours against total scheduled hours. The entry does not say whether the result is capped at 100 percent."@en.
+wfm:DEF-0008 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0075;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Attrition";
+    wfm:reading "The rate at which employees leave, voluntarily or not"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0076, wfm:WFM-0091;
+    skos:note "No denominator is given."@en.
+wfm:DEF-0009 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Amazon Connect (AWS)";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Total contact time (time agents were active on contacts), over: contact time plus idle time"@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "Contact time over contact time plus idle time. The quote does not say what contact time is made of."@en.
+wfm:DEF-0010 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Total time in Interacting routing status, over: total actual on-queue time = Interacting + Communicating + Idle routing status time, per interval"@en;
+    dct:source <https://help.genesys.cloud/articles/workforce-management-metric-definitions/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "The denominator is on-queue time: interacting, communicating and idle. Communicating time is in the denominator and not the numerator, so the figure runs lower than this variant."@en.
+wfm:DEF-0011 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Occupancy (OCC)";
+    wfm:reading "Handle time, over: handle time + available time"@en;
+    dct:source <https://help.nicecxone.com/content/reporting/datadictionary/datadictionary.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0036.
+wfm:DEF-0012 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "% Handle Time";
+    wfm:reading "Time handling contacts, over: agent session duration (logged-in session)"@en;
+    dct:source <https://help.nicecxone.com/Content/metrics/suitemetrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0092;
+    skos:note "The source calls this percentage handle time, not occupancy. Treating it as an occupancy definition is this project's reading."@en.
+wfm:DEF-0013 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Occupancy %";
+    wfm:reading "Occupancy time (total time agents spent handling work), over: scheduled adherence time (seconds the agent was scheduled)"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0093;
+    skos:note "Occupancy time over scheduled adherence time. What occupancy time is made of is given only as time handling work."@en.
+wfm:DEF-0014 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Logon-Time Occupancy";
+    wfm:reading "Talk + Work time, over: logon time"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0092;
+    skos:note "Talk plus work time over logon time. Hold time is not mentioned."@en.
+wfm:DEF-0015 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Time handling customer interactions (or work), over: total time logged in and available to work"@en;
+    dct:source <https://help.nicecxone.com/content/workforcemanagement/glossarywfm.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0036, wfm:WFM-0092;
+    skos:note "Logged in and available to work can be read as handling plus waiting, or as all logged-in time."@en.
+wfm:DEF-0016 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "NICE (nice.com glossary)";
+    wfm:sourceTerm "Agent Occupancy";
+    wfm:reading "Time actively engaged in interaction handling (talk, hold, usually after-call work), over: total time logged in"@en;
+    dct:source <https://www.nice.com/glossary/what-is-agent-occupancy>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0092;
+    skos:note "The parts of interaction handling are not listed. The publisher's own product documentation uses handle time over handle plus available time."@en.
+wfm:DEF-0017 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "NICE (nice.com glossary)";
+    wfm:sourceTerm "Call center agent utilization";
+    wfm:reading "Time spent handling inbound or outbound calls, over: time handling customer interactions plus time waiting for contacts"@en;
+    dct:source <https://www.nice.com/glossary/call-center-agent-utilization>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    wfm:arithmeticOf wfm:WFM-0036;
+    skos:note "Named utilization. The formula is handling time over handling plus waiting time, which is occupancy over productive time, and the page says utilization is not occupancy."@en.
+wfm:DEF-0018 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Occupancy rate";
+    wfm:reading "Ticket time + productive general task time, over: ticket time + productive general task time + untracked time + unproductive general task time"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443331680538-WFM-system-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Ticket time plus productive general tasks, over those plus untracked and unproductive task time. Configurable productive tasks such as meetings can count as occupied, and unproductive time is in the denominator."@en.
+wfm:DEF-0019 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Occupancy rate (with unified agent status synchronization)";
+    wfm:reading "Ticket time + productive status time, over: ticket time + idle time − unpaid status time"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443331680538-WFM-system-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Ticket time plus productive status time, over ticket time plus idle time less unpaid status time. A second formula on the same page as the first, with a different denominator."@en.
+wfm:DEF-0020 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Utilization rate";
+    wfm:reading "Ticket time + productive general task time + untracked time, over: total time − unpaid general task time (= paid time)"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443376913818-Custom-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0041;
+    skos:note "Ticket time, productive general tasks and untracked time over paid time. Which tasks are productive is configurable."@en.
+wfm:DEF-0021 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Utilization (with unified agent status synchronization)";
+    wfm:reading "Ticket time + idle time − unpaid status time (logged paid time), over: total time − unpaid status time (paid time)"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443376913818-Custom-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0094.
+wfm:DEF-0022 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Time handling customer interactions and performing work-related tasks, over: total working time"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443345024538-Workforce-management-glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Handling plus work-related tasks over total working time. Neither work-related tasks nor total working time is defined."@en.
+wfm:DEF-0023 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Google Cloud Contact Center as a Service (CCAI Platform) docs";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Total time in agent status In-Call or In-Chat, over: total time in status In-Call, In-Chat or Available"@en;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "In-call or in-chat time over that plus available time. Wrap-up is a separate status and appears in neither part."@en.
+wfm:DEF-0024 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Google Cloud Contact Center as a Service (CCAI Platform) docs";
+    wfm:sourceTerm "Utilization";
+    wfm:reading "Total logged-in time (time ready to take interactions), over: total shift time"@en;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0044.
+wfm:DEF-0025 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Calabrio ONE help";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Talk time + after-call work time; or ready time − idle time, over: ready time"@en;
+    dct:source <https://help.calabrio.com/doc/Content/glossaries/wfm-concepts/occupancy.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "Two calculations with ready time as the denominator: talk plus after-call work, and ready time less idle time. They agree only if hold time is nil."@en.
+wfm:DEF-0026 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Occupancy rate";
+    wfm:reading "Time actively working on a customer contact, including follow-up work. No denominator is given"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/occupancy-rate>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0036, wfm:WFM-0092, wfm:WFM-0093;
+    skos:note "No denominator is given."@en.
+wfm:DEF-0027 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Utilization rate";
+    wfm:reading "Time productive (occupied) or available, over: total paid hours"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/utilization-rate>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0040.
+wfm:DEF-0028 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Five9 (FAQ)";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Time handling calls and completing related tasks, over: total available time (not defined)"@en;
+    dct:source <https://www.five9.com/faq/what-is-occupancy-in-call-centers>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0036, wfm:WFM-0092;
+    skos:note "Total available time is not defined."@en.
+wfm:DEF-0029 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Talk, after-call work, scheduled off-phone activity, meetings, paid breaks, training, reviews; excludes idle time, over: working hours (not payroll hours: vacation and sick time removed)"@en;
+    dct:source <https://www.icmi.com/Resources/2012/Constructive-Use-of-Occupancy>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Meetings, paid breaks, training and reviews count as occupied, and only idle waiting does not, over working hours with vacation and sick time removed. No recorded variant counts enabling time as occupied."@en.
+wfm:DEF-0030 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Utilization";
+    wfm:reading "Talk + after-call work + idle (waiting) time. No denominator is given"@en;
+    dct:source <https://www.icmi.com/Resources/2012/Constructive-Use-of-Occupancy>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0040;
+    skos:note "Talk, after-call work and waiting time, which is productive time. No denominator is given, and hold is not mentioned."@en.
+wfm:DEF-0031 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Total contact handling time (talk + hold + wrap), over: total logged time"@en;
+    dct:source <https://www.callcentrehelper.com/difference-occupancy-utilisation-132518.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0092;
+    skos:note "The formula says total logged time. The prose on the page narrows the base to time logged in and expected to be taking calls, which would be occupancy over productive time."@en.
+wfm:DEF-0032 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Utilisation";
+    wfm:reading "Total logged-in time (handling or available), over: total shift time, excluding external shrinkage"@en;
+    dct:source <https://www.callcentrehelper.com/difference-occupancy-utilisation-132518.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0044;
+    skos:note "Logged-in time over shift time. The source leaves paid breaks, absence and lateness out of shift time, so its base is narrower than scheduled time."@en.
+wfm:DEF-0033 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Agent Utilisation";
+    wfm:reading "Total logged-in time, over: total shift time, which the prose on the page calls total paid time"@en;
+    dct:source <https://www.callcentrehelper.com/calculate-utilisation-140027.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0044;
+    skos:note "Logged-in time over shift time. The prose on the page calls the denominator total paid time, which is a different base."@en.
+wfm:DEF-0034 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Agent Occupancy Rate";
+    wfm:reading "Total handling time (call-related activity: talk, hold, ACW), over: total logged (signed-in) time"@en;
+    dct:source <https://www.callcentrehelper.com/agent-occupancy-89603.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0092.
+wfm:DEF-0035 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0038;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Agent Utilisation Rate";
+    wfm:reading "Total handle time, over: total logged-in time"@en;
+    dct:source <https://www.callcentrehelper.com/measure-call-centre-productivity-269187.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    wfm:arithmeticOf wfm:WFM-0092;
+    skos:note "Named utilisation. The formula is handle time over logged-in time, which the same publisher's own articles call occupancy. A guest post."@en.
+wfm:DEF-0036 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Occupancy Rate";
+    wfm:reading "Total time on calls + after-call work, over: total logged-in time; the page's summary table gives total available time instead"@en;
+    dct:source <https://www.callcentrehelper.com/measure-call-centre-productivity-269187.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0092;
+    skos:note "Time on calls plus after-call work over logged-in time. The page's summary table gives total available time as the denominator instead. A guest post."@en.
+wfm:DEF-0037 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Amazon Connect (AWS)";
+    wfm:sourceTerm "Average handle time";
+    wfm:reading "Sum over contact records of agent interaction + customer hold + after contact work + agent pause durations, over: number of contact records with at least one of those durations present (records with all four null are skipped)"@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Adds agent pause time, which applies only to tasks. Divided by contact records that carry at least one of the durations."@en.
+wfm:DEF-0038 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Amazon Connect (AWS)";
+    wfm:sourceTerm "Service level X";
+    wfm:reading "Contacts removed from queue within X seconds, where removal = agent answers, customer abandons, or customer requests a callback, over: contacts queued"@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0067;
+    skos:note "Contacts removed from the queue within the threshold over contacts queued. Removal includes a customer requesting a callback as well as an answer or an abandon."@en.
+wfm:DEF-0039 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Amazon Connect (AWS)";
+    wfm:sourceTerm "Abandonment rate";
+    wfm:reading "Contacts abandoned (disconnected by the customer while in queue; callbacks excluded), over: contacts queued"@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Contacts queued for a callback are not counted as abandoned."@en.
+wfm:DEF-0040 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Amazon Connect (AWS)";
+    wfm:sourceTerm "Adherence";
+    wfm:reading "Adherent time, over: adherent time + Non-adherent time"@en;
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0097.
+wfm:DEF-0041 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Average handle time (AHT)";
+    wfm:reading "Cumulative talk + hold + after-call work + dialing + contacting time, over: number of interactions handled"@en;
+    dct:source <https://help.genesys.cloud/articles/metric-definitions/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Adds dialing time and contacting time to talk, hold and after-call work."@en.
+wfm:DEF-0042 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Abandon %";
+    wfm:reading "Abandoned count, over: offered count"@en;
+    dct:source <https://help.genesys.cloud/articles/metric-definitions/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0069.
+wfm:DEF-0043 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Service level %";
+    wfm:reading "Answered conversations minus those answered over the target, over: answered + eligible abandons + eligible flowouts; which abandons/flowouts are eligible is an admin setting"@en;
+    dct:source <https://help.genesys.cloud/articles/metric-definitions/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0065, wfm:WFM-0066, wfm:WFM-0095;
+    skos:note "Which abandons and flow-outs are in the denominator is an administrator setting. With both left out, the base is answered contacts only."@en.
+wfm:DEF-0044 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Service level";
+    wfm:reading "Answered minus answered over target, over: answered + abandons − short abandons, with the option to include short abandons turned off"@en;
+    dct:source <https://help.genesys.cloud/articles/workforce-management-metric-definitions/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0095.
+wfm:DEF-0045 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Adherence";
+    wfm:reading "Scheduled adherence seconds minus adherence exception duration seconds, over: scheduled (adherence) seconds"@en;
+    dct:source <https://help.genesys.cloud/206739/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0078;
+    skos:note "One minus out-of-adherence seconds over scheduled seconds: counted by the second against scheduled time."@en.
+wfm:DEF-0046 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "Genesys Cloud Resource Center";
+    wfm:sourceTerm "Conformance";
+    wfm:reading "Work time on queue (conformanceActualSeconds), over: scheduled on-queue time (conformanceScheduleSeconds)"@en;
+    dct:source <https://help.genesys.cloud/206739/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0098;
+    skos:note "Not capped, but both parts are on-queue time only: work time on queue over scheduled on-queue time. Scheduled off-queue activity is in neither part."@en.
+wfm:DEF-0047 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Service Level";
+    wfm:reading "In SLA contacts, over: in SLA + Out SLA contacts"@en;
+    dct:source <https://help.nicecxone.com/content/reporting/datadictionary/datadictionary.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0065, wfm:WFM-0095;
+    skos:note "In SLA over in SLA plus out of SLA. Whether short abandons count as out of SLA is configured elsewhere."@en.
+wfm:DEF-0048 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Percent In SLA (%INSLA)";
+    wfm:reading "In SLA contacts, over: queued contacts"@en;
+    dct:source <https://help.nicecxone.com/content/reporting/datadictionary/datadictionary.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0065;
+    skos:note "In SLA over queued. Disagrees with the Service Level entry on the same page, which divides by in SLA plus out of SLA."@en.
+wfm:DEF-0049 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Avg Handle Time (AHT)";
+    wfm:reading "Handle time = active talk + hold + conference + ACW time, over: handled contacts"@en;
+    dct:source <https://help.nicecxone.com/content/reporting/datadictionary/datadictionary.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Handle time also includes conference time."@en.
+wfm:DEF-0050 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Percent Abandons (%ABN)";
+    wfm:reading "Abandons, over: queued contacts"@en;
+    dct:source <https://help.nicecxone.com/content/reporting/datadictionary/datadictionary.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Abandons over queued. Whether short abandons are inside abandons is not said in this entry."@en.
+wfm:DEF-0051 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "% Abandoned";
+    wfm:reading "Abandoned contacts, short and long, over: unique contacts received"@en;
+    dct:source <https://help.nicecxone.com/Content/metrics/suitemetrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0069.
+wfm:DEF-0052 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "% Service Level";
+    wfm:reading "Calls answered within the SLA, over: total number of calls"@en;
+    dct:source <https://help.nicecxone.com/Content/metrics/suitemetrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0065;
+    skos:note "Total number of calls is read as offered contacts."@en.
+wfm:DEF-0053 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Avg Handle Time";
+    wfm:reading "Active (or focus) + hold + conference + ACW time, over: handled contacts (implied)"@en;
+    dct:source <https://help.nicecxone.com/Content/metrics/suitemetrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Active or focus time, hold, conference and after-contact work for handled contacts. Covers channels other than voice in one definition."@en.
+wfm:DEF-0054 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Adherence %";
+    wfm:reading "In-adherence time, over: total adherence time"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0097;
+    skos:note "In-adherence time over total adherence time. Total adherence time is taken to be in- plus out-of-adherence time."@en.
+wfm:DEF-0055 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Agent Adherence %";
+    wfm:reading "Total time in adherence, over: total scheduled time"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0078;
+    skos:note "Time in adherence over scheduled time, counted as time, not intervals."@en.
+wfm:DEF-0056 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "NICE CXone help";
+    wfm:sourceTerm "Agent Conformance %";
+    wfm:reading "Total actual (logged-in) time, over: total scheduled time"@en;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0098;
+    skos:note "Actual time is logged-in time."@en.
+wfm:DEF-0057 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "NICE (nice.com glossary)";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "Hours lost to non-productive activities (breaks, lunches, training, team meetings, system downtime, absenteeism), over: total scheduled hours"@en;
+    dct:source <https://www.nice.com/glossary/shrinkage>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0047.
+wfm:DEF-0058 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Twilio Flex docs";
+    wfm:sourceTerm "SLA";
+    wfm:reading "Conversations connected within the SLA threshold, over: all waiting customers in the queue, excluding short abandoned"@en;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/real-time-reporting/real-time-queues-view>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0095;
+    skos:note "The source treats waits below the short-abandon threshold as short abandons. This variant counts waits at or below it."@en.
+wfm:DEF-0059 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Twilio Flex docs";
+    wfm:sourceTerm "% abandoned";
+    wfm:reading "Tasks abandoned by the customer before an agent could answer, over: total tasks that entered the queue"@en;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/real-time-reporting/real-time-queues-view>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:candidate wfm:WFM-0069, wfm:WFM-0070;
+    skos:note "Whether the abandoned count leaves out short abandons is not said; a separate short-abandoned measure exists."@en.
+wfm:DEF-0060 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Twilio Flex docs";
+    wfm:sourceTerm "Average Handle Time (AHT)";
+    wfm:reading "Talk + hold + wrap-up time, over: tasks connected with an agent (implied)"@en;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/real-time-reporting/real-time-queues-view>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Talk, hold and wrap-up per task connected with an agent. The denominator is implied, not stated."@en.
+wfm:DEF-0061 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Twilio Flex docs";
+    wfm:sourceTerm "SLA (Flex Insights Historical Reporting)";
+    wfm:reading "Segments within SLA, over: segments subject to SLA"@en;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/insights/metrics/sla>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0095;
+    skos:note "Taken from the thresholds table. The formula itself is not printed."@en.
+wfm:DEF-0062 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Twilio Flex docs";
+    wfm:sourceTerm "Abandoned Conversations %";
+    wfm:reading "Abandoned conversations (Abandoned = Yes AND Abandoned Phase <> Voicemail), over: conversations including abandoned (total offered)"@en;
+    dct:source <https://www.twilio.com/docs/flex/end-user-guide/insights/abandoned-conversations>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Abandons in the voicemail phase are not counted as abandoned."@en.
+wfm:DEF-0063 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Talkdesk Data Dictionary";
+    wfm:sourceTerm "% Service Level";
+    wfm:reading "Contacts answered within the threshold, in business hours, over: inbound contacts in business hours minus short-abandoned contacts in business hours"@en;
+    dct:source <https://data-dictionary.talkdesk.com/docs/contacts-service-level>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0095;
+    skos:note "Both parts are limited to contacts in business hours."@en.
+wfm:DEF-0064 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Talkdesk Data Dictionary";
+    wfm:sourceTerm "Service Level";
+    wfm:reading "Inbound (answered) plus missed calls within the threshold, in business hours, over: inbound plus missed calls in business hours"@en;
+    dct:source <https://data-dictionary.talkdesk.com/docs/service-level>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0067;
+    skos:note "Missed calls within the threshold are in the numerator. Disagrees with the same publisher's contacts model, where only answered contacts are."@en.
+wfm:DEF-0065 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Talkdesk Data Dictionary";
+    wfm:sourceTerm "% Abandoned Contacts";
+    wfm:reading "Contacts of type abandoned, over: total inbound contacts"@en;
+    dct:source <https://data-dictionary.talkdesk.com/docs/contacts-service-level>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Total inbound contacts is read as offered contacts."@en.
+wfm:DEF-0066 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Adherence rate";
+    wfm:reading "Time in adherence, over: total scheduled time"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443331680538-WFM-system-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0078;
+    skos:note "Time in adherence over total scheduled time, counted as time, not intervals."@en.
+wfm:DEF-0067 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Average handle time (AHT)";
+    wfm:reading "Total ticket time, over: number of unique tickets with time spent"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443376913818-Custom-report-metrics>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0053;
+    skos:note "Total ticket time over unique tickets with time spent. Tickets the agent created are left out."@en.
+wfm:DEF-0068 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Zendesk help (WFM)";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "No computation is given; the source describes the measure in words only"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443345024538-Workforce-management-glossary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0046;
+    skos:note "No formula. Holiday and vacation are listed, which points to a paid base. Work done between calls is counted as shrinkage, which no recorded variant does."@en.
+wfm:DEF-0069 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Google Cloud Contact Center as a Service (CCAI Platform) docs";
+    wfm:sourceTerm "Average handle time: Call";
+    wfm:reading "Before-call work + call duration + ACW (wrap-up) duration, over: total handled calls"@en;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Before-call work plus call duration plus after-call work over handled calls, with the clock starting when the call is assigned, not when it connects. No recorded variant includes time before connection."@en.
+wfm:DEF-0070 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Google Cloud Contact Center as a Service (CCAI Platform) docs";
+    wfm:sourceTerm "Abandoned % call";
+    wfm:reading "Calls abandoned (excluding in-menu and short abandons), over: inbound calls handled + calls abandoned"@en;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0096;
+    skos:note "The denominator is handled calls plus abandoned calls. In-menu abandons are left out as well as short ones."@en.
+wfm:DEF-0071 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Google Cloud Contact Center as a Service (CCAI Platform) docs";
+    wfm:sourceTerm "SLA %";
+    wfm:reading "Calls in SLA (queued time less than the SLA threshold), over: count in SLA + count out SLA − recovered calls"@en;
+    dct:source <https://docs.cloud.google.com/contact-center/ccai-platform/docs/data-dictionary>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "In SLA over in SLA plus out of SLA less recovered calls, with short abandons left out if so configured. No recorded variant takes recovered calls out of the denominator."@en.
+wfm:DEF-0072 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Calabrio ONE help";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "No computation is given; the source describes the measure in words only"@en;
+    dct:source <https://help.calabrio.com/doc/Content/glossaries/wfm-concepts/shrinkage.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Shrinkage is only what is not known at the time of scheduling. No formula is given."@en.
+wfm:DEF-0073 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Calabrio ONE help";
+    wfm:sourceTerm "Abandon rate";
+    wfm:reading "Abandoned volume, over: total volume"@en;
+    dct:source <https://help.calabrio.com/doc/Content/glossaries/wfm-concepts/abandon-rate.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Total volume is read as offered contacts."@en.
+wfm:DEF-0074 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Calabrio ONE help";
+    wfm:sourceTerm "Ready-time adherence";
+    wfm:reading "Scheduled ready time minus deviation (minutes), over: scheduled ready time; alternatives: scheduled time, or scheduled contract time"@en;
+    dct:source <https://help.calabrio.com/doc/Content/user-guides/adherence/about-ready-time-adherence.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Scheduled ready time less deviation, over scheduled ready time, per interval. It compares totals within an interval, not the activity at each moment."@en.
+wfm:DEF-0075 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Verint (blog)";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "Paid time not available to handle calls, over: paid time (implied); the page also sizes shrinkage against scheduled capacity"@en;
+    dct:source <https://www.verint.com/blog/what-is-call-center-shrinkage-and-how-to-minimize-it/>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0046;
+    skos:note "Paid time not available to handle calls. The denominator is implied, and the same page sizes shrinkage against scheduled capacity."@en.
+wfm:DEF-0076 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "No computation is given; the source describes the measure in words only"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/shrinkage>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0046;
+    skos:note "No formula. Vacation is listed, which points to a paid base."@en.
+wfm:DEF-0077 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Schedule adherence";
+    wfm:reading "Total minutes worked during the shift, over: total minutes scheduled"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/schedule-adherence>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    wfm:arithmeticOf wfm:WFM-0098;
+    skos:note "Named schedule adherence. The formula is total minutes worked over total minutes scheduled, which the same page describes as conformance."@en.
+wfm:DEF-0078 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Schedule conformance";
+    wfm:reading "Agent time actually spent working, over: total time scheduled to work"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/schedule-conformance>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0098;
+    skos:note "No formula; whether it is capped is not said."@en.
+wfm:DEF-0079 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0075;
+    wfm:publisher "Assembled (WFM glossary)";
+    wfm:sourceTerm "Attrition / Annual Attrition Rate";
+    wfm:reading "Employees who left the team during the year, over: average number of employees through the year, computed as (start + end headcount) / 2"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/attrition>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0076;
+    skos:note "The source counts moves to another team as attrition, as well as leaving the company. This variant counts only employees who left the organization."@en.
+wfm:DEF-0080 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "Quality, training, meetings, schedule adherence time. No denominator is given"@en;
+    dct:source <https://www.icmi.com/Resources/2012/Constructive-Use-of-Occupancy>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0047;
+    skos:note "Quality, training, meetings and schedule adherence. No denominator is given; leave is treated separately, which points to a scheduled base."@en.
+wfm:DEF-0081 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Average Handle Time (AHT)";
+    wfm:reading "Talk + hold + after-call work, over: total number of calls"@en;
+    dct:source <https://www.callcentrehelper.com/measure-call-centre-productivity-269187.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Divided by total number of calls, without saying handled, answered or offered. A guest post."@en.
+wfm:DEF-0082 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Service Level";
+    wfm:reading "Calls answered within target time, over: total calls answered"@en;
+    dct:source <https://www.callcentrehelper.com/measure-call-centre-productivity-269187.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0066.
+wfm:DEF-0083 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0068;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Call Abandonment Rate";
+    wfm:reading "Abandoned calls, over: total inbound calls"@en;
+    dct:source <https://www.callcentrehelper.com/measure-call-centre-productivity-269187.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0069;
+    skos:note "Total inbound calls is read as offered contacts. A guest post."@en.
+wfm:DEF-0084 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "External shrinkage hours (sickness, holiday, public holidays, paid breaks, absenteeism, lateness) + internal shrinkage hours (team meetings, coaching, training, one-to-ones, system downtime, etc.), over: total hours available (not defined as paid, scheduled or logged-in)"@en;
+    dct:source <https://www.callcentrehelper.com/how-to-calculate-contact-centre-shrinkage-90353.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0046;
+    skos:note "External plus internal shrinkage over total hours available. Hours available is not defined; holiday and sickness are listed, which points to a paid base."@en.
+wfm:DEF-0085 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "The number of agents needed to take calls, over: the number of agents available"@en;
+    dct:source <https://www.callcentrehelper.com/what-is-shrinkage-reduce-it-143128.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "The page prints agents needed over agents available, and its prose says something different again. No computation can be taken from it."@en.
+wfm:DEF-0086 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Average Handling Time (AHT)";
+    wfm:reading "Total talk + total hold + total wrap time, over: number of calls handled"@en;
+    dct:source <https://www.callcentrehelper.com/how-to-measure-average-handling-time-52403.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0051.
+wfm:DEF-0087 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0050;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Average Handling Time (AHT)";
+    wfm:reading "Total call durations + total wrap times, over: number of calls handled"@en;
+    dct:source <https://www.callcentrehelper.com/how-to-work-out-how-many-staff-you-need-in-a-contact-centre-96591.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0051;
+    skos:note "Call durations plus wrap times. Hold is not named and is taken to be inside call duration."@en.
+wfm:DEF-0088 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Service Level";
+    wfm:reading "Calls answered within the service level threshold, over: calls offered"@en;
+    dct:source <https://www.callcentrehelper.com/how-to-calculate-service-level-71275.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0065.
+wfm:DEF-0089 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0077;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Schedule Adherence";
+    wfm:reading "Minutes in adherence, over: total scheduled minutes"@en;
+    dct:source <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0078;
+    skos:note "Minutes in adherence over total scheduled minutes."@en.
+wfm:DEF-0090 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Conformance";
+    wfm:reading "Total minutes worked, over: total minutes scheduled"@en;
+    dct:source <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0098.
+wfm:DEF-0091 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0079;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Conformance";
+    wfm:reading "Time worked by the advisor, over: time the advisor was paid to work"@en;
+    dct:source <https://www.callcentrehelper.com/how-to-calculate-conformance-174185.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0098;
+    skos:note "The denominator is time the advisor was paid to work, not scheduled time. Disagrees with the same site's adherence article."@en.
+wfm:DEF-0092 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0075;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Attrition Rate";
+    wfm:reading "Employees that left during the period, over: average number of employees for the period = (starting + finishing headcount) ÷ 2"@en;
+    dct:source <https://www.callcentrehelper.com/attrition-89611.htm>;
+    wfm:accessed "2026-11-29"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0076.
+wfm:DEF-0093 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0035;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Occupancy";
+    wfm:reading "Workload, as contact volume times average handle time, over the staffed agent time in the interval"@en;
+    dct:source <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
+    wfm:accessed "2026-11-30"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0036;
+    skos:note "The same ratio written from the planning side: workload stands for in-work time and staffed agent time for productive time. They differ where a contact's handling runs across an interval boundary."@en.
+wfm:DEF-0094 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0064;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Service level";
+    wfm:reading "All answered calls plus calls abandoned within the threshold, over answered plus abandoned calls; named as the preferred method, with a worked example that uses the count of all answered calls"@en;
+    dct:source <https://www.icmi.com/files/StudentResourcePage/CCMetrics/Service_Level_Calculations_Handout.pdf>;
+    wfm:accessed "2026-11-30"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "As printed, a call answered after the threshold counts as met, which does not fit the source's own definition of service level as the share answered within the threshold. WFM-0067 reads the numerator as calls answered within the threshold."@en.
+wfm:DEF-0095 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Average Speed of Answer (ASA)";
+    wfm:reading "The queue wait of every answered call, those answered at once counted as zero, added up and divided by answered calls; the clock starts when the call enters the queue"@en;
+    dct:source <https://www.icmi.com/files/StudentResourcePage/CCF/CCMetricsKPIs.pdf>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0141;
+    skos:note "The text gives answered calls as the base; the summary box on the same page divides by total calls. Advises reading it by half-hour."@en.
+wfm:DEF-0096 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Speed of Answer";
+    wfm:reading "The delay of all answered contacts, zero delays included, over answered contacts, for every assisted inbound channel"@en;
+    dct:source <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0141.
+wfm:DEF-0097 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Average Speed of Answer (ASA)";
+    wfm:reading "The average time in queue across callers, counting those connected at once; presented as a supplement to service level"@en;
+    dct:source <https://www.icmi.com/resources/2022/average-speed-of-answer-pros-and-cons>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0141;
+    skos:note "The base is not stated, nor whether abandons or menu time are included."@en.
+wfm:DEF-0098 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Ger Koole";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "The mean of waiting times, with the treatment of abandoned calls named as a choice: connected calls only, all calls, or an estimate that treats abandons as unfinished waits"@en;
+    dct:source <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:candidate wfm:WFM-0141, wfm:WFM-0144;
+    skos:note "The third option, an estimate of the wait abandoned calls would have had, is not recorded as a variant."@en.
+wfm:DEF-0099 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Average Speed of Answer";
+    wfm:reading "Total customer wait over calls answered, the clock starting after the menu; abandoned calls left out"@en;
+    dct:source <https://www.callcentrehelper.com/average-speed-of-answer-89615.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0141;
+    skos:note "The parts match, but the formula on the page multiplies by 100, which does not apply to a duration."@en.
+wfm:DEF-0100 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Peopleware";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "Wait time of answered calls over answered calls in the period, without abandons or menu time"@en;
+    dct:source <https://blog.peopleware.com/wfm-strategy/how-wfm-software-improves-your-top-kpis>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0141.
+wfm:DEF-0101 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "NICE";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "Wait of answered calls from entering the queue, over answered calls"@en;
+    dct:source <https://www.nice.com/glossary/average-speed-of-answer-asa>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0141;
+    skos:note "The worked example on the same page divides by calls received, not calls answered."@en.
+wfm:DEF-0102 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Talkdesk";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "Queue time plus the time the call rings at the agent, for answered calls, over answered calls; menu time and abandons left out"@en;
+    dct:source <https://www.talkdesk.com/blog/an-overview-of-average-speed-of-answer-in-the-call-center/>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0142.
+wfm:DEF-0103 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Dialpad";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "Queue wait of answered calls, ring time included and menu time left out, over answered calls"@en;
+    dct:source <https://www.dialpad.com/blog/call-asa-average-speed-of-answer/>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0142.
+wfm:DEF-0104 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "Assembled";
+    wfm:sourceTerm "Average speed of answer";
+    wfm:reading "The mean time to first response across channels"@en;
+    dct:source <https://www.assembled.com/wfm-glossary/average-speed-of-answer-asa>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Framed as first response time across channels; gives neither part and does not mention abandons."@en.
+wfm:DEF-0105 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Average Speed of Answer (ASA)";
+    wfm:reading "Wait of answered contacts over answered contacts, measured from entering the queue after the menu; also notes a form measured from the start of the contact and recommends reporting a form with abandons beside it"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Average_Speed_of_Answer_(ASA)>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0141;
+    skos:note "The form measured from the start of the contact is WFM-0143. The form with abandons is named but not defined."@en.
+wfm:DEF-0106 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0140;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Average Speed of Answer";
+    wfm:reading "The average time a caller waits in queue before being connected to an agent"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0141;
+    skos:note "The base is not stated, nor are abandons."@en.
+wfm:DEF-0107 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Absenteeism Rate";
+    wfm:reading "Unscheduled absent hours over total scheduled hours; the prose describes it as the share of scheduled shifts missed, approved leave excluded"@en;
+    dct:source <https://wiki.wfmlabs.org/w/index.php?title=Contact_Center_Metrics_Glossary&oldid=2298>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:candidate wfm:WFM-0146, wfm:WFM-0147, wfm:WFM-0148;
+    skos:note "The formula counts hours and the prose counts shifts. Whether lateness is in the absent hours is not stated. Read at revision 2298. The page was corrected later the same day to agree with this ontology, so later revisions are not independent evidence and are not recorded."@en.
+wfm:DEF-0108 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Absenteeism";
+    wfm:reading "Unplanned absence from scheduled work, counted as part of unplanned shrinkage; no rate given"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:candidate wfm:WFM-0146, wfm:WFM-0147, wfm:WFM-0148;
+    skos:note "Gives no rate, so neither the base nor the treatment of lateness is stated."@en.
+wfm:DEF-0109 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "Call Centre Helper";
+    wfm:sourceTerm "Absenteeism";
+    wfm:reading "Hours lost to unplanned absence, sickness and lateness included, over the scheduled hours of the workforce; paid holiday and jury service left out"@en;
+    dct:source <https://www.callcentrehelper.com/calculate-absenteeism-132266.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0147;
+    skos:note "Leaving early is not mentioned. Called unauthorised absence while counting authorised sick leave."@en.
+wfm:DEF-0110 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "Calabrio";
+    wfm:sourceTerm "Absenteeism (%)";
+    wfm:reading "Scheduled absence time over scheduled contract time, with the absence types counted set by the administrator"@en;
+    dct:source <https://help.calabrio.com/doc/Content/insights-dataset-dictionary/wfm-scheduled-agent-time.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Planned and unplanned absence are not separated, so vacation can be in the numerator. Lateness is not in it."@en.
+wfm:DEF-0111 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "Peopleware";
+    wfm:sourceTerm "Agent absenteeism rate";
+    wfm:reading "The share of hours agents are not at work through sickness or unexplained absence"@en;
+    dct:source <https://blog.peopleware.com/wfm-fundamentals/an-introduction-to-contact-center-kpis>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:candidate wfm:WFM-0146, wfm:WFM-0147;
+    skos:note "The base and the treatment of lateness are not stated."@en.
+wfm:DEF-0112 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "US Bureau of Labor Statistics";
+    wfm:sourceTerm "Absence rate";
+    wfm:reading "Full-time workers who worked short in the week for illness, family or civic reasons, over full-time employment; vacation and holidays excluded"@en;
+    dct:source <https://www.bls.gov/cps/cpsaat46.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Counts persons, not time. The same table's lost worktime rate is recorded separately."@en.
+wfm:DEF-0113 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "US Bureau of Labor Statistics";
+    wfm:sourceTerm "Lost worktime rate";
+    wfm:reading "Hours absent over hours usually worked, for full-time workers, for the same reasons as the absence rate"@en;
+    dct:source <https://www.bls.gov/cps/cpsaat46.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0146;
+    skos:note "The base is hours usually worked, not scheduled hours, and only full-time workers are counted."@en.
+wfm:DEF-0114 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0145;
+    wfm:publisher "UK Office for National Statistics";
+    wfm:sourceTerm "Sickness absence rate";
+    wfm:reading "Hours lost to sickness or injury over total hours"@en;
+    dct:source <https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/articles/sicknessabsenceinthelabourmarket/2022>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0146;
+    skos:note "Sickness only, and the base is hours worked across the labour market, not scheduled hours."@en.
+wfm:DEF-0115 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "HiveDesk";
+    wfm:sourceTerm "Overtime %";
+    wfm:reading "Overtime hours over total hours, read weekly"@en;
+    dct:source <https://www.hivedesk.com/blog/contact-center/how-increase-productivity-with-employee-analytics>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0150;
+    skos:note "The source says total hours and does not say whether paid absence is in them; read here as hours worked."@en.
+wfm:DEF-0116 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "US Bureau of Labor Statistics";
+    wfm:sourceTerm "Average weekly overtime hours";
+    wfm:reading "Hours beyond regular hours that earned a premium, summed and divided by all employees, including those with none"@en;
+    dct:source <https://www.bls.gov/opub/hom/ces/concepts.htm>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesExactly wfm:WFM-0151;
+    skos:note "Published for manufacturing."@en.
+wfm:DEF-0117 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "WFM Labs wiki";
+    wfm:sourceTerm "Overtime";
+    wfm:reading "Hours authorized beyond the schedule to close a staffing gap, split into overtime offered on the day and overtime planned days ahead; to be tracked as hours by week, team and agent"@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Overtime_and_Voluntary_Time_Off_(VTO)_Management>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Defines overtime hours and the split between planned and same-day overtime; gives no rate."@en.
+wfm:DEF-0118 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "Zendesk";
+    wfm:sourceTerm "Overtime";
+    wfm:reading "Time clocked outside scheduled hours, reported as a duration and as a count of occurrences"@en;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443331680538-WFM-system-report-metrics>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "Measures overtime worked past the schedule, as totals; gives no rate."@en.
+wfm:DEF-0119 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "Peopleware";
+    wfm:sourceTerm "Overtime";
+    wfm:reading "Overtime planned as a share of the capacity needed, sized from how much overtime agents took up in past peaks"@en;
+    dct:source <https://blog.peopleware.com/forecasting/contact-center-forecasting-fundamentals-part-3>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "The base is required capacity, a planning figure, not hours worked."@en.
+wfm:DEF-0120 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0149;
+    wfm:publisher "US Department of Labor";
+    wfm:sourceTerm "Overtime";
+    wfm:reading "Hours actually worked beyond 40 in a fixed workweek, for employees the law covers, paid at no less than one and a half times the regular rate"@en;
+    dct:source <https://www.dol.gov/agencies/whd/overtime>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:unmatched true;
+    skos:note "A legal definition of overtime hours; gives no rate. Scheduled and contracted hours play no part."@en.
+wfm:DEF-0121 a wfm:PublishedDefinition;
+    wfm:defines wfm:WFM-0045;
+    wfm:publisher "ICMI";
+    wfm:sourceTerm "Shrinkage";
+    wfm:reading "The amount of time employees are paid but are not available to handle contacts; scheduled staff are base staff divided by one minus the shrinkage factor"@en;
+    dct:source <https://www.icmi.com/resources/2015/workforce-management-metrics-that-impact-your-organizations-culture>;
+    wfm:accessed "2026-12-01"^^xsd:date;
+    wfm:matchesClosely wfm:WFM-0046;
+    skos:note "Defines the shrinkage time against paid time but states no rate; the paid-time base is read from the definition. Author JaNae Forshee, 2015."@en.
+wfm:measures a skos:ConceptScheme;
+    skos:prefLabel "Measures"@en;
+    skos:definition "Named measures and the distinct ways each is computed."@en.
+wfm:WFM-0034 a wfm:Count;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    skos:prefLabel "Handled contacts"@en;
+    skos:altLabel "Contacts handled"@en, "Calls handled"@en, "Handled volume"@en;
+    skos:definition "The number of contacts an agent worked to an end in the period, on one channel."@en;
+    skos:scopeNote "How a transferred or reopened contact is counted is not yet stated."@en.
+wfm:WFM-0035 a wfm:Measure;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>, <https://www.callcentrehelper.com/forecasting-fundamentals-9-maximum-occupancy-231177.htm>;
+    skos:prefLabel "Occupancy"@en;
+    skos:altLabel "Occupancy rate"@en, "Agent occupancy"@en;
+    skos:definition "How busy agents are while they are available for work."@en;
+    skos:scopeNote "In queueing theory occupancy is offered load divided by the number of agents. That form is not a ratio of time components and is not recorded as a variant."@en.
+wfm:WFM-0036 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0035;
+    wfm:recommended true;
+    wfm:recommendedReason "It compares time spent handling contacts with time spent ready for them, which is the question occupancy answers. Some sources write the base as all logged-in time while still placing training and meetings outside it."@en;
+    wfm:recommendedBasis <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>, <https://blog.peopleware.com/wfm-fundamentals/occupancy-utilization-productivity-whats-the-difference>;
+    skos:prefLabel "Occupancy: in-work time over productive time"@en;
+    skos:definition "In-work time divided by in-work time plus available-idle time. Hold time and after-contact work are in the numerator. Breaks, meetings, training and every other not-ready state are in neither part."@en;
+    wfm:numeratorIncludes wfm:WFM-0027;
+    wfm:denominatorIncludes wfm:WFM-0025;
+    wfm:rollUp wfm:RatioOfSums;
+    wfm:countingRule wfm:CreditWhenWorked;
+    skos:editorialNote "The counting rule is proposed by this project; the source page does not state one."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Occupancy_and_the_Three_Utilizations>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0037 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:channel wfm:WFM-0099;
+    wfm:variantOf wfm:WFM-0035;
+    skos:prefLabel "Occupancy: talk and after-contact work, hold left out"@en;
+    skos:definition "Talk time plus after-contact work, divided by the same plus available-idle time. Hold time is in neither part."@en;
+    wfm:numeratorIncludes wfm:WFM-0029, wfm:WFM-0031;
+    wfm:denominatorIncludes wfm:WFM-0029, wfm:WFM-0031, wfm:WFM-0026;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Voice only. The source defines handling as talk time plus after-call work and does not mention hold; this may be loose wording, not a deliberate rule."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Utilization_vs_Occupancy_Definitions_and_Tradeoffs>.
+wfm:WFM-0092 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0035;
+    skos:prefLabel "Occupancy: in-work time over logged-in time"@en;
+    skos:altLabel "Logon-time occupancy"@en;
+    skos:definition "In-work time divided by logged-in time. Breaks, training, meetings and every other not-ready state while signed in are in the denominator, so the figure can be lower than occupancy over productive time."@en;
+    wfm:numeratorIncludes wfm:WFM-0027;
+    wfm:denominatorIncludes wfm:WFM-0012;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://www.callcentrehelper.com/difference-occupancy-utilisation-132518.htm>.
+wfm:WFM-0093 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0035;
+    skos:prefLabel "Occupancy: in-work time over scheduled time"@en;
+    skos:definition "In-work time divided by scheduled time. Absence, lateness and every not-ready state are in the denominator."@en;
+    skos:scopeNote "The cited source gives scheduled time for the attribute being reported on. It is read here as all scheduled time."@en;
+    wfm:numeratorIncludes wfm:WFM-0027;
+    wfm:denominatorIncludes wfm:WFM-0007;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://help.nicecxone.com/content/metrics/iex%20wfm%20metrics.htm>.
+wfm:WFM-0038 a wfm:Measure;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.techtarget.com/news/How-to-calculate-call-center-utilization-rates/850451/>;
+    skos:prefLabel "Utilization"@en;
+    skos:altLabel "Utilisation"@en, "Agent utilization"@en;
+    skos:definition "The share of a base of agent time that went to a chosen kind of use."@en;
+    skos:scopeNote "Published definitions disagree on whether waiting counts as utilized, on whether the base is paid, scheduled or logged-in time, and on where training and meetings sit. No variant is recommended, for that reason."@en.
+wfm:WFM-0039 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: in-work time over paid time"@en;
+    skos:altLabel "Financial utilization"@en;
+    skos:definition "In-work time divided by paid time: of every hour paid for, how much was the work. Unscheduled overtime is left out of the base."@en;
+    wfm:numeratorIncludes wfm:WFM-0027;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Occupancy_and_the_Three_Utilizations>, <https://wiki.wfmlabs.org/wiki/Occupancy>.
+wfm:WFM-0040 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: productive time over paid time"@en;
+    skos:definition "In-work time plus available-idle time, divided by paid time. Equal to one minus shrinkage on a paid basis. Unscheduled overtime is left out of the base."@en;
+    wfm:numeratorIncludes wfm:WFM-0025;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0041 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: productive and enabling time over paid time"@en;
+    skos:definition "In-work time, available-idle time, training, coaching and meetings, divided by paid time. Unscheduled overtime is left out of the base."@en;
+    wfm:numeratorIncludes wfm:WFM-0025, wfm:WFM-0018, wfm:WFM-0019, wfm:WFM-0020;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source lists training, meetings, huddles and other legitimate auxiliary activities. Which auxiliary activities count is read here as training, coaching and meetings."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Utilization_vs_Occupancy_Definitions_and_Tradeoffs>.
+wfm:WFM-0042 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: in-work time over workable time"@en;
+    skos:altLabel "Operational utilization"@en;
+    skos:definition "In-work time divided by paid time less off-schedule paid time, breaks and meals: of the rostered hours people could have worked, how much was the work."@en;
+    skos:scopeNote "Off-schedule paid time includes unscheduled overtime, which is time worked. It is out of the base because the numerator does not hold the work done in it either."@en;
+    wfm:numeratorIncludes wfm:WFM-0027;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0002, wfm:WFM-0016, wfm:WFM-0017;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Occupancy_and_the_Three_Utilizations>.
+wfm:WFM-0043 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: in-work and enabling time over workable time"@en;
+    skos:altLabel "Operational utilization with readiness"@en;
+    skos:definition "In-work time plus training, coaching and meetings, divided by paid time less off-schedule paid time, breaks and meals."@en;
+    wfm:numeratorIncludes wfm:WFM-0027, wfm:WFM-0018, wfm:WFM-0019, wfm:WFM-0020;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0002, wfm:WFM-0016, wfm:WFM-0017;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Occupancy_and_the_Three_Utilizations>.
+wfm:WFM-0044 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: logged-in time over scheduled time"@en;
+    skos:definition "Logged-in time divided by scheduled time. Waiting, breaks and training all count as utilized."@en;
+    wfm:numeratorIncludes wfm:WFM-0012;
+    wfm:denominatorIncludes wfm:WFM-0007;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Sources call the denominator shift time. It is read here as scheduled time; one source leaves paid breaks, absence and lateness out of it."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Occupancy_and_the_Three_Utilizations>.
+wfm:WFM-0094 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: logged-in time over paid time"@en;
+    skos:definition "Logged-in time divided by paid time. Waiting, breaks and training while signed in all count as utilized; leave and absence do not. Unscheduled overtime is left out of the base."@en;
+    wfm:numeratorIncludes wfm:WFM-0012;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://support.zendesk.com/hc/en-us/articles/6443376913818-Custom-report-metrics>.
+wfm:WFM-0136 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0038;
+    skos:prefLabel "Utilization: in-work and enabling time over paid time"@en;
+    skos:definition "In-work time plus training, coaching and meetings, divided by paid time. Waiting for contacts does not count as utilized, and only unscheduled overtime is taken out of the base."@en;
+    wfm:numeratorIncludes wfm:WFM-0027, wfm:WFM-0018, wfm:WFM-0019, wfm:WFM-0020;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source counts handling time and other productive activity. Other productive activity is read here as training, coaching and meetings."@en;
+    dct:source <https://blog.peopleware.com/wfm-fundamentals/occupancy-utilization-productivity-whats-the-difference>.
+wfm:WFM-0045 a wfm:Measure;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>, <https://www.gladly.ai/glossary/call-center-shrinkage/>;
+    skos:scopeNote "Direction is clear only for a part: less unplanned shrinkage is better, and planned shrinkage is best as planned. A figure that is too low can mean training and breaks are being skipped, or that the plan understates time away."@en;
+    skos:prefLabel "Shrinkage"@en;
+    skos:altLabel "Shrink"@en, "Schedule shrinkage"@en;
+    skos:definition "The share of a base of agent time in which agents are not available for work."@en.
+wfm:WFM-0046 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0045;
+    wfm:recommended true;
+    wfm:recommendedReason "ICMI defines shrinkage as the time employees are paid but are not available to handle contacts, which makes paid time the base. Other sources read agree, counting leave and holidays as well as training, coaching and meetings. Some vendors divide by scheduled time instead."@en;
+    wfm:recommendedBasis <https://www.icmi.com/resources/2015/workforce-management-metrics-that-impact-your-organizations-culture>, <https://www.callcentrehelper.com/how-to-calculate-contact-centre-shrinkage-90353.htm>, <https://arxiv.org/abs/2101.10122>, <https://blog.peopleware.com/wfm-fundamentals/occupancy-utilization-productivity-whats-the-difference>;
+    skos:prefLabel "Shrinkage: on paid time"@en;
+    skos:definition "Paid time less productive time, divided by paid time. Unscheduled overtime is left out of both parts."@en;
+    skos:scopeNote "Unscheduled overtime (WFM-0152) is time worked, not time away, but it carries no split into productive and other time; left in, it would count as not available and push shrinkage up whenever overtime is worked. This project takes it out of both parts. Sources do not address it."@en;
+    wfm:numeratorIncludes wfm:WFM-0001;
+    wfm:numeratorExcludes wfm:WFM-0025, wfm:WFM-0152;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Shrinkage>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0047 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0045;
+    skos:prefLabel "Shrinkage: on scheduled time"@en;
+    skos:definition "Scheduled time less productive time, divided by scheduled time. Paid leave and holidays are outside it."@en;
+    wfm:numeratorIncludes wfm:WFM-0007;
+    wfm:numeratorExcludes wfm:WFM-0025;
+    wfm:denominatorIncludes wfm:WFM-0007;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source names scheduled time as a possible denominator and does not state the numerator. Restricting the numerator to the same base is this project's reading."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0048 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0045;
+    skos:prefLabel "Shrinkage: on logged-in time"@en;
+    skos:definition "Logged-in time less productive time, divided by logged-in time. Absence, lateness, leave and holidays are outside it."@en;
+    wfm:numeratorIncludes wfm:WFM-0012;
+    wfm:numeratorExcludes wfm:WFM-0025;
+    wfm:denominatorIncludes wfm:WFM-0012;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source names logged time as a possible denominator and does not state the numerator. Restricting the numerator to the same base is this project's reading."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0049 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0045;
+    skos:prefLabel "Shrinkage: on paid time, enabling time left out"@en;
+    skos:definition "Paid time less productive time, training, coaching and meetings, divided by paid time. Scheduled enabling activity is not treated as shrinkage, and unscheduled overtime is left out of both parts."@en;
+    wfm:numeratorIncludes wfm:WFM-0001;
+    wfm:numeratorExcludes wfm:WFM-0025, wfm:WFM-0018, wfm:WFM-0019, wfm:WFM-0020, wfm:WFM-0152;
+    wfm:denominatorIncludes wfm:WFM-0001;
+    wfm:denominatorExcludes wfm:WFM-0152;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The complement of the productive-and-enabling utilization variant."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Utilization_vs_Occupancy_Definitions_and_Tradeoffs>.
+wfm:WFM-0050 a wfm:Measure;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:direction wfm:NoPreferredDirection;
+    wfm:directionBasis <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>, <https://www.callcentrehelper.com/should-you-remove-aht-as-an-agent-target-216915.htm>, <https://www.icmi.com/resources/2022/average-handle-time-matters>;
+    skos:prefLabel "Average handle time"@en;
+    skos:altLabel "AHT"@en, "Average handling time"@en;
+    skos:definition "The mean agent time spent per handled contact."@en.
+wfm:WFM-0051 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:channel wfm:WFM-0099;
+    wfm:variantOf wfm:WFM-0050;
+    wfm:recommended true;
+    wfm:recommendedReason "Talk, hold and after-contact work per handled contact is the core every source read shares. Some sources add further parts, such as dialling, conference time or work done before the contact; those are recorded as published definitions."@en;
+    wfm:recommendedBasis <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>, <https://www.callcentrehelper.com/agent-occupancy-89603.htm>;
+    skos:prefLabel "Average handle time: voice, talk plus hold plus after-contact work"@en;
+    skos:definition "Talk time, hold time and after-contact work on voice contacts, divided by handled voice contacts."@en;
+    wfm:numeratorIncludes wfm:WFM-0028;
+    wfm:denominatorIncludes wfm:WFM-0034;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "How transferred contacts count, and which interval a contact's time is credited to, are not yet stated."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Average_Handle_Time>, <https://wiki.wfmlabs.org/wiki/The_Definitions_Register>.
+wfm:WFM-0052 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:channel wfm:WFM-0100;
+    wfm:variantOf wfm:WFM-0050;
+    skos:prefLabel "Average handle time: chat, agent work time"@en;
+    skos:definition "Chat in-work time divided by handled chat sessions. This is agent work time, not the elapsed length of the session."@en;
+    wfm:numeratorIncludes wfm:WFM-0032;
+    wfm:denominatorIncludes wfm:WFM-0034;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/The_Definitions_Register>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0053 a wfm:MeasureVariant;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerContact;
+    wfm:channel wfm:WFM-0101;
+    wfm:variantOf wfm:WFM-0050;
+    skos:prefLabel "Average handle time: asynchronous work, touch time"@en;
+    skos:definition "Asynchronous in-work time divided by handled items. Time an item waits in a queue or sits open and untouched is not counted."@en;
+    wfm:numeratorIncludes wfm:WFM-0033;
+    wfm:denominatorIncludes wfm:WFM-0034;
+    wfm:rollUp wfm:RatioOfSums;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>, <https://wiki.wfmlabs.org/wiki/Average_Handle_Time>.
+wfm:Quantity a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Quantity"@en;
+    rdfs:comment "Something a measure adds up: a time component or a count."@en.
+wfm:TimeComponent a rdfs:Class;
+    rdfs:subClassOf wfm:Quantity;
+    rdfs:label "Time component"@en;
+    rdfs:comment "A named portion of an agent's paid time. Every paid minute belongs to exactly one leaf time component."@en.
+wfm:partOf a rdf:Property;
+    rdfs:subPropertyOf skos:broader;
+    rdfs:domain wfm:Quantity;
+    rdfs:range wfm:Quantity;
+    rdfs:label "part of"@en;
+    rdfs:comment "This quantity is contained in the other. The quantities that are part of one parent do not overlap, and together they make up the whole of it. A time component is part of a time component; a count is part of a count."@en.
+wfm:tier a rdf:Property;
+    rdfs:domain wfm:TimeComponent;
+    rdfs:range xsd:integer;
+    rdfs:label "tier"@en;
+    rdfs:comment "The component's position in the six nested tiers of the time ledger, from 1 (paid time) to 6 (in-work time)."@en.
+wfm:PlanningClass a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Planning class"@en;
+    rdfs:comment "Whether time away from work is known and scheduled in advance, or not."@en.
+wfm:Planned a wfm:PlanningClass;
+    skos:prefLabel "Planned"@en;
+    skos:definition "Scheduled in advance and built into the roster."@en.
+wfm:Unplanned a wfm:PlanningClass;
+    skos:prefLabel "Unplanned"@en;
+    skos:definition "Not scheduled in advance; estimated from history."@en.
+wfm:planningClass a rdf:Property;
+    rdfs:domain wfm:TimeComponent;
+    rdfs:range wfm:PlanningClass;
+    rdfs:label "planning class"@en.
+wfm:status a rdf:Property;
+    rdfs:label "status"@en;
+    rdfs:comment "One of: draft, stable, deprecated."@en.
+wfm:Measure a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Measure"@en;
+    rdfs:comment "A named idea people measure, such as occupancy. A measure has one or more variants and no formula of its own."@en.
+wfm:MeasureVariant a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Measure variant"@en;
+    rdfs:comment "One distinct way of computing a measure. Two figures are comparable only if they are the same variant."@en.
+wfm:Count a rdfs:Class;
+    rdfs:subClassOf wfm:Quantity;
+    rdfs:label "Count"@en;
+    rdfs:comment "A number of things, such as handled contacts or employees."@en.
+wfm:Parameter a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Parameter"@en;
+    rdfs:comment "A setting an operation chooses, such as an answer-time threshold. Two figures that depend on a parameter compare only when it is set the same."@en.
+wfm:dependsOn a rdf:Property;
+    rdfs:range wfm:Parameter;
+    rdfs:label "depends on"@en;
+    rdfs:comment "The quantity or the variant's result changes when this parameter is set differently. On a variant it is stated outright, because a total can be independent of a threshold that splits its parts."@en.
+wfm:variantOf a rdf:Property;
+    rdfs:subPropertyOf skos:broader;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Measure;
+    rdfs:label "variant of"@en.
+wfm:numeratorIncludes a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Quantity;
+    rdfs:label "numerator includes"@en;
+    rdfs:comment "A quantity summed into the numerator. Listed quantities must not overlap, and must all be time or all be counts."@en.
+wfm:numeratorExcludes a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Quantity;
+    rdfs:label "numerator excludes"@en;
+    rdfs:comment "A quantity taken out of the numerator. It must lie inside an included quantity."@en.
+wfm:denominatorIncludes a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Quantity;
+    rdfs:label "denominator includes"@en.
+wfm:denominatorExcludes a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Quantity;
+    rdfs:label "denominator excludes"@en.
+wfm:formula a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:label "formula"@en;
+    rdfs:comment "The computation in words and symbols, for a variant that cannot be stated as one sum of quantities over another."@en.
+wfm:RollUpRule a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Roll-up rule"@en;
+    rdfs:comment "How a measure is combined across intervals, queues, agents or sites."@en.
+wfm:RatioOfSums a wfm:RollUpRule;
+    skos:prefLabel "Ratio of sums"@en;
+    skos:definition "Sum the numerator, sum the denominator, then divide. Never average the ratios."@en.
+wfm:RecomputeOverPeriods a wfm:RollUpRule;
+    skos:prefLabel "Ratio of sums across groups, recomputed across periods"@en;
+    skos:definition "Across sites or teams in one period, sum the numerator, sum the denominator, then divide. Across periods, do not sum the denominator: it is a level, not a flow, and must be worked out again for the longer period."@en.
+wfm:rollUp a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:RollUpRule;
+    rdfs:label "roll-up rule"@en.
+wfm:CountingRule a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Counting rule"@en;
+    rdfs:comment "Which interval a piece of work is credited to."@en.
+wfm:CreditWhenWorked a wfm:CountingRule;
+    skos:prefLabel "Credit when worked"@en;
+    skos:definition "Time is counted in the interval in which it was spent. Work that crosses an interval boundary is split between the intervals."@en.
+wfm:CreditToArrival a wfm:CountingRule;
+    skos:prefLabel "Credit to arrival"@en;
+    skos:definition "All of a contact's time is counted in the interval in which the contact arrived."@en.
+wfm:CreditToCompletion a wfm:CountingRule;
+    skos:prefLabel "Credit to completion"@en;
+    skos:definition "All of a contact's time is counted in the interval in which the contact ended."@en.
+wfm:countingRule a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:CountingRule;
+    rdfs:label "counting rule"@en.
+wfm:recommended a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range xsd:boolean;
+    rdfs:label "recommended"@en;
+    rdfs:comment "True on the variant WFM Labs recommends for a measure. At most one per measure. A recommendation is an editorial position, not a ruling: it carries a reason and links to the published guidance it rests on. A measure may have none where sources do not agree."@en.
+wfm:recommendedReason a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:label "recommended because"@en;
+    rdfs:comment "Why this variant is the recommended one, in this project's own words, with any dissent among sources."@en.
+wfm:recommendedBasis a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:label "recommendation basis"@en;
+    rdfs:comment "Published guidance the recommendation rests on, as a link."@en.
+wfm:PublishedDefinition a rdfs:Class;
+    rdfs:label "Published definition"@en;
+    rdfs:comment "A definition of a measure as one source publishes it, with a reading of what it computes and where it was read. It is evidence of usage, not a ruling. Identified as DEF-nnnn."@en.
+wfm:defines a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range wfm:Measure;
+    rdfs:label "defines"@en;
+    rdfs:comment "The measure the source is defining, whatever name the source gives it."@en.
+wfm:publisher a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:label "publisher"@en.
+wfm:sourceTerm a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:label "source term"@en;
+    rdfs:comment "The name the source uses."@en.
+wfm:reading a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:label "reading"@en;
+    rdfs:comment "What the source computes, in this project's own words. The source's wording is not reproduced; the link leads to it."@en.
+wfm:accessed a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range xsd:date;
+    rdfs:label "accessed"@en.
+wfm:matchesExactly a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range wfm:MeasureVariant;
+    rdfs:label "matches exactly"@en;
+    rdfs:comment "The source states both parts of the computation and they are those of this variant."@en.
+wfm:matchesClosely a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range wfm:MeasureVariant;
+    rdfs:label "matches closely"@en;
+    rdfs:comment "The source is best read as this variant, but leaves something unstated or differs in a detail. A note must say what."@en.
+wfm:candidate a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range wfm:MeasureVariant;
+    rdfs:label "candidate"@en;
+    rdfs:comment "The source does not say enough to choose. Each variant it could mean is listed; there must be at least two."@en.
+wfm:unmatched a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range xsd:boolean;
+    rdfs:label "unmatched"@en;
+    rdfs:comment "True when the source defines a computation that no recorded variant has. A note must say what it is."@en.
+wfm:arithmeticOf a rdf:Property;
+    rdfs:domain wfm:PublishedDefinition;
+    rdfs:range wfm:MeasureVariant;
+    rdfs:label "arithmetic of"@en;
+    rdfs:comment "The source names one measure but its computation is a variant of a different measure. Used only on an unmatched definition."@en.
+wfm:replacedBy a rdf:Property;
+    rdfs:label "replaced by"@en;
+    rdfs:comment "On a deprecated term, the term to use instead."@en.
+wfm:Channel a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Channel"@en;
+    rdfs:comment "The medium a contact arrives and is worked on, such as voice or chat. A narrower channel is linked to its broader one with skos:broader."@en.
+wfm:channel a rdf:Property;
+    rdfs:range wfm:Channel;
+    rdfs:label "channel"@en;
+    rdfs:comment "On a time component: the time is spent on contacts of this channel, and so is the time in each of its parts. On a measure variant: the variant is computed on contacts of this channel only. Variants of one measure on different channels are not rival definitions; they are the same idea measured on different work."@en.
+wfm:Unit a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Unit"@en;
+    rdfs:comment "The kind of number a measure variant produces."@en.
+wfm:Proportion a wfm:Unit;
+    skos:prefLabel "Proportion"@en;
+    skos:definition "One quantity divided by another of the same kind. It has no unit of its own and is often shown as a percentage."@en;
+    skos:closeMatch <http://qudt.org/vocab/unit/UNITLESS>.
+wfm:TimePerContact a wfm:Unit;
+    skos:prefLabel "Time per contact"@en;
+    skos:definition "A duration for each contact, stated in seconds or minutes."@en.
+wfm:TimePerEmployee a wfm:Unit;
+    skos:prefLabel "Time per employee"@en;
+    skos:definition "A duration for each employee in the period, stated in hours."@en.
+wfm:UnitOfForecastQuantity a wfm:Unit;
+    skos:prefLabel "Unit of the forecast quantity"@en;
+    skos:definition "The same unit as the thing being forecast: contacts when volume is forecast, seconds when handle time is."@en.
+wfm:unit a rdf:Property;
+    rdfs:domain wfm:MeasureVariant;
+    rdfs:range wfm:Unit;
+    rdfs:label "unit"@en;
+    rdfs:comment "Stated on every variant. Where the variant is a sum of quantities over another, the unit must agree with them: time over time and count over count are proportions, time over a count is time per contact."@en.
+wfm:Direction a rdfs:Class;
+    rdfs:subClassOf skos:Concept;
+    rdfs:label "Direction"@en;
+    rdfs:comment "Which way a figure should move to be judged better. A direction says how the figure is judged, not what the target is. Where one rests on published guidance the guidance is linked as its basis."@en.
+wfm:HigherIsBetter a wfm:Direction;
+    skos:prefLabel "Higher is better"@en;
+    skos:definition "A higher figure is the better result."@en.
+wfm:LowerIsBetter a wfm:Direction;
+    skos:prefLabel "Lower is better"@en;
+    skos:definition "A lower figure is the better result."@en.
+wfm:BestInRange a wfm:Direction;
+    skos:prefLabel "Best within a range"@en;
+    skos:definition "The figure is best inside a range an operation sets. Too high and too low each signal a problem."@en.
+wfm:BestNearZero a wfm:Direction;
+    skos:prefLabel "Best near zero"@en;
+    skos:definition "The figure is signed, and the closer to zero the better."@en.
+wfm:NoPreferredDirection a wfm:Direction;
+    skos:prefLabel "No preferred direction"@en;
+    skos:definition "Neither higher nor lower is better in itself. The figure is read together with other measures."@en.
+wfm:directionBasis a rdf:Property;
+    rdfs:label "direction basis"@en;
+    rdfs:comment "A published source that supports the direction stated. It is linked, not reproduced."@en.
+wfm:direction a rdf:Property;
+    rdfs:range wfm:Direction;
+    rdfs:label "direction"@en;
+    rdfs:comment "Stated on every measure. A variant states its own only where it differs from its measure's."@en.
+wfm:EntityType a rdfs:Class;
+    rdfs:subClassOf rdfs:Class, skos:Concept;
+    rdfs:label "Kind of thing"@en;
+    rdfs:comment "A kind of thing workforce management keeps records about, such as an agent or a queue. Each is a class: a record of one agent is typed with the identifier of Agent."@en.
+wfm:Relationship a rdfs:Class;
+    rdfs:subClassOf rdf:Property, skos:Concept;
+    rdfs:label "Relationship"@en;
+    rdfs:comment "A named link from one kind of thing to another. The kinds it may start from and end at are given with schema:domainIncludes and schema:rangeIncludes, borrowed from schema.org: where several are listed, any one of them is allowed."@en.
+wfm:counts a rdf:Property;
+    rdfs:domain wfm:Count;
+    rdfs:range wfm:EntityType;
+    rdfs:label "counts"@en;
+    rdfs:comment "The kind of thing a count is a number of. Stated on the whole count; its parts count the same kind of thing."@en.
+wfm:things a skos:ConceptScheme;
+    skos:prefLabel "Things and relationships"@en;
+    skos:definition "The kinds of thing workforce management keeps records about, and the relationships between them."@en.
+wfm:WFM-0104 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Agent"@en;
+    skos:altLabel "Representative"@en, "Advisor"@en, "Customer service representative"@en, "CSR"@en;
+    skos:definition "A person who handles contacts, whether employed by the operation or by an outsourcing partner."@en;
+    skos:scopeNote "Software that handles contacts without a person is not an agent in this sense and is not yet recorded."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0105 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Team"@en;
+    skos:definition "A group of agents who report to one supervisor."@en;
+    skos:broadMatch org:OrganizationalUnit;
+    dct:source <https://wiki.wfmlabs.org/wiki/Team_Size%2C_Span_of_Control%2C_and_Dunbar%27s_Number>.
+wfm:WFM-0106 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Site"@en;
+    skos:altLabel "Location"@en;
+    skos:definition "A place, physical or virtual, that agents are attached to for planning and reporting."@en;
+    skos:closeMatch org:Site;
+    dct:source <https://wiki.wfmlabs.org/wiki/Multi_Site_and_Network_Capacity_Planning>.
+wfm:WFM-0107 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Skill"@en;
+    skos:definition "An ability to handle one kind of work, recorded against an agent so that routing and scheduling can match agents to work."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Skill-Based_Routing>, <https://wiki.wfmlabs.org/wiki/Multi-Skill_Scheduling>.
+wfm:WFM-0108 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Queue"@en;
+    skos:definition "A line of contacts of one kind waiting for an agent. It is the level at which demand is forecast and service is measured."@en;
+    skos:scopeNote "Systems differ on whether a queue, a skill and a work type are one thing or three. Here a queue holds waiting contacts and a skill belongs to an agent."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>, <https://wiki.wfmlabs.org/wiki/Queueing_Theory_Fundamentals>.
+wfm:WFM-0109 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Contact"@en;
+    skos:altLabel "Interaction"@en;
+    skos:definition "One piece of customer work on one channel: a call, a chat session, an email or a case."@en;
+    skos:scopeNote "Whether a transferred call is one contact or two, and whether a reopened case is a new contact, are counting rules not yet recorded."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Contact_Center>, <https://wiki.wfmlabs.org/wiki/Multi-Channel_and_Blended_Operations>.
+wfm:WFM-0110 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Interval"@en;
+    skos:altLabel "Planning interval"@en, "Reporting interval"@en;
+    skos:definition "One of the equal periods a day is divided into for forecasting, staffing and reporting, usually 15 or 30 minutes long."@en;
+    skos:broadMatch time:ProperInterval;
+    dct:source <https://wiki.wfmlabs.org/wiki/WFM_Glossary>, <https://wiki.wfmlabs.org/wiki/Schedule_Horizon_and_Planning_Interval_Selection>.
+wfm:WFM-0111 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Scheduled activity"@en;
+    skos:altLabel "Activity code"@en, "Schedule activity"@en;
+    skos:definition "A kind of work or time away that a schedule can assign, such as taking contacts, a break or training. It is what the plan says an agent should be doing."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>, <https://wiki.wfmlabs.org/wiki/Activity-Code_Consistency>.
+wfm:WFM-0112 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Agent state"@en;
+    skos:altLabel "Agent status"@en, "Real-time state"@en;
+    skos:definition "A condition the contact platform records an agent as being in at a moment, such as available, on a contact or not ready. It is what the agent is recorded as actually doing."@en;
+    skos:scopeNote "For asynchronous work the tool that holds the item records the state of the item, not of the agent. That third system is not yet recorded."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>.
+wfm:WFM-0113 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Shift"@en;
+    skos:definition "One agent's scheduled working period on one day, with a start, a length and the placement of breaks and other activities."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Shift_Design>.
+wfm:WFM-0114 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Shift segment"@en;
+    skos:altLabel "Activity block"@en;
+    skos:definition "A continuous stretch of a shift assigned to one scheduled activity."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Shift_Design>, <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
+wfm:WFM-0115 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Schedule"@en;
+    skos:altLabel "Roster"@en;
+    skos:definition "The shifts assigned to a group of agents over a period."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Schedule_Generation>, <https://wiki.wfmlabs.org/wiki/Rostering>.
+wfm:WFM-0116 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Forecast"@en;
+    skos:altLabel "Demand forecast"@en, "Workload forecast"@en;
+    skos:definition "A prediction of the contacts a queue will receive and the time each will take, for each interval of a future period."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecasting_Methods>.
+wfm:WFM-0117 a wfm:EntityType;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "Staffing requirement"@en;
+    skos:altLabel "Required staff"@en, "Agent requirement"@en;
+    skos:definition "The number of agents needed on a queue in an interval to meet its service target, worked out from the forecast."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>.
+wfm:WFM-0118 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is a member of"@en;
+    skos:definition "The agent belongs to the team."@en;
+    schema:domainIncludes wfm:WFM-0104;
+    schema:rangeIncludes wfm:WFM-0105;
+    dct:source <https://wiki.wfmlabs.org/wiki/Team_Size%2C_Span_of_Control%2C_and_Dunbar%27s_Number>.
+wfm:WFM-0119 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is based at"@en;
+    skos:definition "The agent or team is attached to the site."@en;
+    schema:domainIncludes wfm:WFM-0104, wfm:WFM-0105;
+    schema:rangeIncludes wfm:WFM-0106;
+    dct:source <https://wiki.wfmlabs.org/wiki/Multi_Site_and_Network_Capacity_Planning>.
+wfm:WFM-0120 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "has skill"@en;
+    skos:definition "The agent is recorded as able to handle the kind of work the skill names."@en;
+    schema:domainIncludes wfm:WFM-0104;
+    schema:rangeIncludes wfm:WFM-0107;
+    dct:source <https://wiki.wfmlabs.org/wiki/Skill-Based_Routing>.
+wfm:WFM-0121 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "requires skill"@en;
+    skos:definition "Contacts in the queue may be given only to agents who have the skill."@en;
+    schema:domainIncludes wfm:WFM-0108;
+    schema:rangeIncludes wfm:WFM-0107;
+    dct:source <https://wiki.wfmlabs.org/wiki/Skill-Based_Routing>.
+wfm:WFM-0122 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is on channel"@en;
+    skos:definition "The contact arrives and is worked on the channel, or the queue holds contacts of the channel."@en;
+    schema:domainIncludes wfm:WFM-0109, wfm:WFM-0108;
+    schema:rangeIncludes wfm:Channel;
+    dct:source <https://wiki.wfmlabs.org/wiki/Multi-Channel_and_Blended_Operations>.
+wfm:WFM-0123 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "waits in"@en;
+    skos:definition "The contact is placed in the queue until an agent takes it or the customer gives up."@en;
+    schema:domainIncludes wfm:WFM-0109;
+    schema:rangeIncludes wfm:WFM-0108;
+    dct:source <https://wiki.wfmlabs.org/wiki/Queueing_Theory_Fundamentals>.
+wfm:WFM-0124 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is handled by"@en;
+    skos:definition "The agent works the contact. A contact can be handled by more than one agent, one after another."@en;
+    schema:domainIncludes wfm:WFM-0109;
+    schema:rangeIncludes wfm:WFM-0104;
+    dct:source <https://wiki.wfmlabs.org/wiki/Skill-Based_Routing>.
+wfm:WFM-0125 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is assigned to"@en;
+    skos:definition "The shift is to be worked by the agent."@en;
+    schema:domainIncludes wfm:WFM-0113;
+    schema:rangeIncludes wfm:WFM-0104;
+    dct:source <https://wiki.wfmlabs.org/wiki/Rostering>.
+wfm:WFM-0126 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "belongs to schedule"@en;
+    skos:definition "The shift is one of the shifts the schedule is made of."@en;
+    schema:domainIncludes wfm:WFM-0113;
+    schema:rangeIncludes wfm:WFM-0115;
+    dct:source <https://wiki.wfmlabs.org/wiki/Schedule_Generation>.
+wfm:WFM-0127 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is a segment of"@en;
+    skos:definition "The shift segment is one stretch of the shift. The segments of a shift do not overlap and together fill it."@en;
+    schema:domainIncludes wfm:WFM-0114;
+    schema:rangeIncludes wfm:WFM-0113;
+    dct:source <https://wiki.wfmlabs.org/wiki/Shift_Design>.
+wfm:WFM-0128 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is scheduled as"@en;
+    skos:definition "The shift segment is assigned to the scheduled activity."@en;
+    schema:domainIncludes wfm:WFM-0114;
+    schema:rangeIncludes wfm:WFM-0111;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>.
+wfm:WFM-0129 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is planned as"@en;
+    skos:definition "Time scheduled for the activity is planned as the time component. Each scheduled activity is planned as exactly one time component: a leaf where one fits, such as break, and otherwise the smallest component that holds all of it. Time scheduled for taking contacts is planned as productive time, because a plan cannot say how it will divide between work and waiting."@en;
+    schema:domainIncludes wfm:WFM-0111;
+    schema:rangeIncludes wfm:TimeComponent;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>, <https://wiki.wfmlabs.org/wiki/Activity-Code_Consistency>.
+wfm:WFM-0130 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is counted as"@en;
+    skos:definition "Time an agent spends in the state is counted in the time component. Each stretch of time in a state is counted in exactly one leaf time component. The state usually settles which; where it does not, the schedule does: time in a break state up to the scheduled length is break, and time beyond it is break overrun. Time outside the roster is counted as unscheduled overtime, whatever the state."@en;
+    skos:scopeNote "This is the mapping an operation makes from its own state and reason codes to the time components. Until it is made, figures from two platforms cannot be compared."@en;
+    schema:domainIncludes wfm:WFM-0112;
+    schema:rangeIncludes wfm:TimeComponent;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0131 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "can be in state"@en;
+    skos:definition "The agent is recorded in the agent state for a stretch of time. An agent is in one state at a time."@en;
+    schema:domainIncludes wfm:WFM-0104;
+    schema:rangeIncludes wfm:WFM-0112;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_State_Taxonomy_and_Activity_Codes>.
+wfm:WFM-0132 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is made for queue"@en;
+    skos:definition "The forecast or staffing requirement is for the queue."@en;
+    schema:domainIncludes wfm:WFM-0116, wfm:WFM-0117;
+    schema:rangeIncludes wfm:WFM-0108;
+    dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>, <https://wiki.wfmlabs.org/wiki/Forecasting_Methods>.
+wfm:WFM-0133 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "covers interval"@en;
+    skos:definition "The forecast or staffing requirement holds a value for the interval."@en;
+    schema:domainIncludes wfm:WFM-0116, wfm:WFM-0117;
+    schema:rangeIncludes wfm:WFM-0110;
+    dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>.
+wfm:WFM-0134 a wfm:Relationship;
+    skos:inScheme wfm:things;
+    wfm:status "draft";
+    skos:prefLabel "is worked out from"@en;
+    skos:definition "The staffing requirement is computed from the forecast."@en;
+    schema:domainIncludes wfm:WFM-0117;
+    schema:rangeIncludes wfm:WFM-0116;
+    dct:source <https://wiki.wfmlabs.org/wiki/Interval_Level_Staffing_Requirements>.
+wfm:time a skos:ConceptScheme;
+    skos:prefLabel "Time components"@en;
+    skos:definition "The partition of an agent's paid time into nested components, so that every paid minute is counted once."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>;
+    skos:hasTopConcept wfm:WFM-0001.
+wfm:WFM-0001 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 1;
+    skos:prefLabel "Paid time"@en;
+    skos:altLabel "Paid hours"@en, "Payroll hours"@en;
+    skos:definition "The hours the employer pays for in a period, including paid absence."@en.
+wfm:WFM-0002 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0001;
+    skos:prefLabel "Off-schedule paid time"@en;
+    skos:definition "Paid time that is not on the roster as working time: paid absence off the roster, and time worked beyond it."@en.
+wfm:WFM-0003 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0002;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Paid leave"@en;
+    skos:altLabel "Paid time off"@en, "PTO"@en, "Annual leave"@en, "Vacation"@en;
+    skos:definition "Paid absence booked in advance, such as vacation and personal days."@en.
+wfm:WFM-0004 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0002;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Paid public holiday"@en;
+    skos:altLabel "Bank holiday"@en, "Statutory holiday"@en;
+    skos:definition "A public holiday the agent is paid for and not rostered to work."@en.
+wfm:WFM-0005 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0002;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Off-schedule paid sick absence"@en;
+    skos:definition "Paid sick absence on a day for which no shift remains on the roster."@en.
+wfm:WFM-0006 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0002;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Off-schedule paid training"@en;
+    skos:altLabel "Off-roster paid training"@en;
+    skos:definition "Paid training days that are not on the roster."@en.
+wfm:WFM-0152 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0002;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Unscheduled overtime"@en;
+    skos:altLabel "Unplanned overtime"@en, "Same-day overtime"@en, "Shift extension"@en;
+    skos:definition "Paid time worked beyond the roster and not added to it: a shift extended on the day, or an extra stint worked without being rostered."@en;
+    skos:scopeNote "Overtime planned and added to the roster in advance is scheduled time, and its activities fall in the scheduled-time components like any other shift. Only overtime that never reaches the roster sits here."@en, "This component is held as one figure, without its own split into handling, waiting, breaks and so on. Measures built from productive time or in-work time therefore do not see the work done in it, and a measure that takes paid time less productive time counts it as not available unless it is taken out. Shrinkage and utilization over paid time take it out: shrinkage from both parts, utilization from the base, since its numerators never contain it."@en.
+wfm:WFM-0007 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 2;
+    wfm:partOf wfm:WFM-0001;
+    skos:prefLabel "Scheduled time"@en;
+    skos:altLabel "Scheduled hours"@en, "Rostered time"@en, "Rostered hours"@en;
+    skos:definition "The paid hours the agent is rostered to work, across all scheduled activities."@en;
+    skos:scopeNote "A rostered shift that is missed and not paid is outside paid time, and so outside scheduled time in this sense. An operation that tracks unpaid absence reports it beside the partition."@en.
+wfm:WFM-0008 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0007;
+    skos:prefLabel "Scheduled-not-logged time"@en;
+    skos:definition "Scheduled time during which the agent was not signed in to a work platform."@en.
+wfm:WFM-0009 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0008;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Absence against a scheduled shift"@en;
+    skos:altLabel "Absenteeism"@en, "Unplanned absence"@en, "No-show"@en;
+    skos:definition "Scheduled time on shifts the agent did not work at all."@en;
+    skos:scopeNote "A shift that was started late or left early is counted under late start or early finish, not here."@en.
+wfm:WFM-0010 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0008;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Late start"@en;
+    skos:altLabel "Tardiness"@en, "Lateness"@en;
+    skos:definition "Scheduled time between the start of a shift and the agent signing in."@en.
+wfm:WFM-0011 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0008;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Early finish"@en;
+    skos:altLabel "Early departure"@en;
+    skos:definition "Scheduled time between the agent signing out and the end of the shift."@en.
+wfm:WFM-0012 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 3;
+    wfm:partOf wfm:WFM-0007;
+    skos:prefLabel "Logged-in time"@en;
+    skos:altLabel "Login time"@en, "Signed-in time"@en, "Staffed time"@en;
+    skos:definition "Scheduled time during which the agent was signed in to a work platform."@en;
+    skos:scopeNote "Time signed in outside the roster, before a shift starts, after it ends or on a day with no shift, is not logged-in time in this sense: it is unscheduled overtime when it is paid, and outside paid time when it is not."@en.
+wfm:WFM-0013 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0012;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Unaccounted state time"@en;
+    skos:altLabel "Residual"@en;
+    skos:definition "Logged-in time that carries no state, or a state that is not in the activity-code dictionary."@en;
+    skos:scopeNote "Published as its own figure, never absorbed into a neighbouring component."@en.
+wfm:WFM-0014 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 4;
+    wfm:partOf wfm:WFM-0012;
+    skos:prefLabel "State time"@en;
+    skos:altLabel "State time by code"@en;
+    skos:definition "Logged-in time that carries a recognised activity code."@en.
+wfm:WFM-0015 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0014;
+    skos:prefLabel "Non-productive state time"@en;
+    skos:altLabel "Auxiliary time"@en, "Aux time"@en, "Not-ready time"@en;
+    skos:definition "State time in activity codes that are not available and not in-work."@en.
+wfm:WFM-0016 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Break"@en;
+    skos:altLabel "Rest break"@en;
+    skos:definition "A scheduled short rest period within a shift."@en.
+wfm:WFM-0017 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Meal"@en;
+    skos:altLabel "Lunch"@en, "Meal break"@en;
+    skos:definition "A scheduled meal period within a shift, where it is paid."@en;
+    skos:scopeNote "An unpaid meal period is not paid time and is outside this scheme."@en.
+wfm:WFM-0018 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Training"@en;
+    skos:definition "Scheduled learning time within a rostered shift."@en.
+wfm:WFM-0019 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Coaching"@en;
+    skos:altLabel "One-to-one"@en;
+    skos:definition "Scheduled feedback and development time between an agent and a supervisor or coach."@en.
+wfm:WFM-0020 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Meeting"@en;
+    skos:altLabel "Team meeting"@en, "Huddle"@en;
+    skos:definition "Scheduled group time, such as a team meeting or huddle."@en.
+wfm:WFM-0021 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Planned;
+    skos:prefLabel "Scheduled system downtime"@en;
+    skos:definition "Time agents cannot work because of planned maintenance."@en.
+wfm:WFM-0022 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Unscheduled system outage"@en;
+    skos:altLabel "System issues"@en;
+    skos:definition "Time agents cannot work because of an outage, slow systems or sign-in problems that were not planned."@en.
+wfm:WFM-0023 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Break overrun"@en;
+    skos:altLabel "Extended break"@en;
+    skos:definition "Time in a break or meal state beyond the scheduled duration."@en.
+wfm:WFM-0024 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0015;
+    wfm:planningClass wfm:Unplanned;
+    skos:prefLabel "Unscheduled auxiliary time"@en;
+    skos:altLabel "Unproductive aux time"@en, "Personal time"@en;
+    skos:definition "Time in a non-productive state that matches no scheduled activity and falls under no other non-productive component."@en;
+    skos:scopeNote "The fallback. A break that runs over is break overrun; an outage is unscheduled system outage."@en.
+wfm:WFM-0025 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 5;
+    wfm:partOf wfm:WFM-0014;
+    skos:prefLabel "Productive time"@en;
+    skos:definition "State time in which the agent is either waiting for work or working: available-idle time plus in-work time."@en;
+    skos:scopeNote "Some sources call this available time. Others use available time for the waiting part only. The phrase is ambiguous and is not recorded as a label here."@en.
+wfm:WFM-0026 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0025;
+    skos:prefLabel "Available-idle time"@en;
+    skos:altLabel "Idle time"@en, "Ready time"@en, "Wait time"@en;
+    skos:definition "Productive time in which the agent is ready and has no contact, session or item in hand."@en.
+wfm:WFM-0027 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:tier 6;
+    wfm:partOf wfm:WFM-0025;
+    skos:prefLabel "In-work time"@en;
+    skos:altLabel "Handling time"@en;
+    skos:definition "Time attributable to a unit of work on any channel."@en.
+wfm:WFM-0028 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:channel wfm:WFM-0099;
+    wfm:partOf wfm:WFM-0027;
+    skos:prefLabel "Voice in-work time"@en;
+    skos:definition "In-work time on voice contacts: talk time, hold time and after-contact work."@en.
+wfm:WFM-0029 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0028;
+    skos:prefLabel "Talk time"@en;
+    skos:altLabel "Conversation time"@en;
+    skos:definition "Time the agent and the customer are connected and not on hold."@en.
+wfm:WFM-0030 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0028;
+    skos:prefLabel "Hold time"@en;
+    skos:definition "Time the customer is on hold during a contact while the agent researches or consults."@en.
+wfm:WFM-0031 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0028;
+    skos:prefLabel "After-contact work"@en;
+    skos:altLabel "After-call work"@en, "ACW"@en, "Wrap-up"@en, "Wrap time"@en, "Post-call work"@en;
+    skos:definition "Work the agent completes immediately after a contact ends, before becoming available again."@en.
+wfm:WFM-0032 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:channel wfm:WFM-0100;
+    wfm:partOf wfm:WFM-0027;
+    skos:prefLabel "Chat in-work time"@en;
+    skos:altLabel "Chat focus time"@en;
+    skos:definition "In-work time on chat sessions, measured as the time the agent's attention is on a session."@en.
+wfm:WFM-0033 a wfm:TimeComponent;
+    skos:inScheme wfm:time;
+    wfm:status "draft";
+    wfm:channel wfm:WFM-0101;
+    wfm:partOf wfm:WFM-0027;
+    skos:prefLabel "Asynchronous in-work time"@en;
+    skos:altLabel "Touch time"@en;
+    skos:definition "In-work time on items that are not live conversations, such as email and cases, counted while the agent is working the item."@en.
+wfm:workforce a skos:ConceptScheme;
+    skos:prefLabel "Workforce and planning measures"@en;
+    skos:definition "Measures of attrition, schedule keeping and forecast accuracy."@en.
+wfm:WFM-0071 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Employee separations"@en;
+    skos:altLabel "Separations"@en, "Leavers"@en;
+    skos:definition "The number of employees who left the organization in the period."@en.
+wfm:WFM-0072 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0071;
+    skos:prefLabel "Voluntary separations"@en;
+    skos:definition "Separations the employee chose."@en.
+wfm:WFM-0073 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:partOf wfm:WFM-0071;
+    skos:prefLabel "Involuntary separations"@en;
+    skos:definition "Separations the employer chose."@en.
+wfm:WFM-0074 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Average headcount, start and end"@en;
+    skos:definition "The mean of the number of employees at the start of the period and the number at the end."@en;
+    skos:scopeNote "A level over a period, not a flow: it does not add up across periods."@en.
+wfm:WFM-0090 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Average headcount, monthly"@en;
+    skos:definition "The mean of the month-end numbers of employees across the period."@en;
+    skos:scopeNote "A level over a period, not a flow: it does not add up across periods. Used where headcount swings through the year."@en.
+wfm:WFM-0075 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://doi.org/10.1287/msom.5.2.79.16071>, <https://www.icmi.com/resources/2017/the-truth-about-attrition-in-the-contact-center>;
+    skos:scopeNote "The first source linked treats turnover as a cost to be reduced, which is the usual view. The second qualifies it: some departures are for good reasons, and pushing the figure down is not the same as keeping people engaged. A minority hold that it can be too low, where nobody moves on and there is no room to advance."@en;
+    skos:prefLabel "Attrition"@en;
+    skos:altLabel "Attrition rate"@en, "Annual attrition"@en;
+    skos:definition "The rate at which employees leave the organization."@en;
+    skos:scopeNote "Turnover is used for the same idea in some organizations and for a different one in others; it is not recorded as a label. Average headcount, unqualified, is ambiguous between the two ways of taking the average. No variant is recommended: only one source read spells out how the average is taken, and none argues for one way over the other."@en.
+wfm:WFM-0076 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0075;
+    skos:prefLabel "Attrition: separations over start-and-end average headcount"@en;
+    skos:definition "Employee separations in the period divided by the mean of the start and end headcount."@en;
+    wfm:numeratorIncludes wfm:WFM-0071;
+    wfm:denominatorIncludes wfm:WFM-0074;
+    wfm:rollUp wfm:RecomputeOverPeriods;
+    skos:scopeNote "Whether agents who leave during training are counted, and whether a part-year figure is annualized, are not stated."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Annual_Attrition>.
+wfm:WFM-0091 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0075;
+    skos:prefLabel "Attrition: separations over monthly average headcount"@en;
+    skos:definition "Employee separations in the period divided by the mean of the month-end headcounts across the period."@en;
+    wfm:numeratorIncludes wfm:WFM-0071;
+    wfm:denominatorIncludes wfm:WFM-0090;
+    wfm:rollUp wfm:RecomputeOverPeriods;
+    skos:scopeNote "Whether agents who leave during training are counted, and whether a part-year figure is annualized, are not stated."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Annual_Attrition>.
+wfm:WFM-0137 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0075;
+    skos:prefLabel "Attrition: annualized"@en;
+    skos:altLabel "Annualized attrition"@en, "Annualized turnover"@en;
+    skos:definition "Agents who left the job in the period divided by average headcount over the period, scaled to a year: multiplied by 12 and divided by the number of months in the period."@en;
+    wfm:formula "(agents leaving the job in the period, divided by average headcount over the period), times 12, divided by months in the period";
+    skos:scopeNote "The source counts every exit from the job, including moves to other work inside the organization, so it can exceed a count of people leaving the organization. It does not say how the average headcount is taken. A short period scaled to a year assumes the rest of the year looks the same."@en;
+    dct:source <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>.
+wfm:WFM-0077 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.verint.com/blog/what-is-schedule-adherence-and-why-is-it-important-in-the-call-center/>, <https://www.assembled.com/blog/schedule-adherence-finding-the-sweet-spot>, <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>;
+    skos:scopeNote "Higher is better up to a ceiling a little below the whole shift. Holding agents to all of it means contacts are cut short or left to keep to the clock."@en;
+    skos:prefLabel "Schedule adherence"@en;
+    skos:altLabel "Adherence"@en, "Adherence to schedule"@en;
+    skos:definition "Whether agents were in the scheduled activity at the scheduled time."@en.
+wfm:WFM-0078 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0077;
+    wfm:recommended true;
+    wfm:recommendedReason "Time in adherence over scheduled time is the form most sources give, and it covers both how much was worked and when. The other variant gives the same figure when every scheduled minute is classed as in or out of adherence."@en;
+    wfm:recommendedBasis <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>, <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
+    skos:prefLabel "Schedule adherence: share of the shift in the scheduled activity"@en;
+    skos:definition "The share of the time units in a shift in which the agent's actual activity matched the scheduled activity."@en;
+    wfm:formula "sum over t of a(t), divided by T; a(t) is 1 when the actual activity in time unit t matches the scheduled activity and 0 otherwise; T is the number of scheduled time units in the period";
+    skos:scopeNote "The size of the time unit is not fixed by the source, which speaks both of intervals and of minutes. Counting by minute and counting by interval give different results."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
+wfm:WFM-0097 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0077;
+    skos:prefLabel "Schedule adherence: in-adherence time over in- and out-of-adherence time"@en;
+    skos:definition "Time in adherence divided by time in adherence plus time out of adherence. Scheduled time is not the base, so time that is neither does not count."@en;
+    wfm:formula "A divided by (A + N); A is time in adherence and N is time out of adherence";
+    dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>.
+wfm:WFM-0079 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>, <https://www.assembled.com/blog/conformance-vs-adherence>;
+    skos:scopeNote "Working less than the scheduled time and working more than it are both departures from the plan."@en;
+    skos:prefLabel "Schedule conformance"@en;
+    skos:altLabel "Conformance"@en;
+    skos:definition "Whether agents spent the scheduled amount of time in scheduled activities, regardless of when."@en.
+wfm:WFM-0080 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:direction wfm:HigherIsBetter;
+    wfm:variantOf wfm:WFM-0079;
+    skos:prefLabel "Schedule conformance: by activity, each capped at its schedule"@en;
+    skos:definition "For each scheduled activity, the lesser of scheduled and actual time; summed, and divided by total scheduled time."@en;
+    wfm:formula "sum over activities a of min(S(a), R(a)), divided by sum over a of S(a); S is scheduled time and R is actual time in the activity";
+    dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
+wfm:WFM-0081 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:direction wfm:HigherIsBetter;
+    wfm:variantOf wfm:WFM-0079;
+    skos:prefLabel "Schedule conformance: total time, capped at 100 percent"@en;
+    skos:definition "Total actual time divided by total scheduled time, capped at one. Extra time in one activity can make up for a shortfall in another."@en;
+    wfm:formula "min(1, sum over a of R(a) divided by sum over a of S(a)); S is scheduled time and R is actual time in the activity";
+    dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
+wfm:WFM-0098 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0079;
+    wfm:recommended true;
+    wfm:recommendedReason "Sources divide time worked by time scheduled with no cap, and show results above 100 percent. No source was found for capping the figure."@en;
+    wfm:recommendedBasis <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>, <https://www.nice.com/glossary/schedule-conformance>;
+    skos:prefLabel "Schedule conformance: total time, not capped"@en;
+    skos:definition "Total actual working time divided by total scheduled time. It exceeds 100 percent when more time is worked than was scheduled."@en;
+    wfm:formula "sum over a of R(a) divided by sum over a of S(a); S is scheduled time and R is actual time in the activity";
+    dct:source <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>.
+wfm:WFM-0082 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://otexts.com/fpp3/accuracy.html>;
+    skos:prefLabel "Forecast accuracy"@en;
+    skos:altLabel "Forecast error"@en;
+    skos:definition "How close a forecast was to what happened, stated as an error statistic."@en;
+    skos:scopeNote "In every variant y(t) is the actual, f(t) the forecast and e(t) = y(t) - f(t), over n periods. A figure quoted as forecast accuracy means nothing until the statistic, the horizon and the level of detail are named."@en.
+wfm:WFM-0083 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:UnitOfForecastQuantity;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Mean absolute error"@en;
+    skos:altLabel "MAE"@en;
+    skos:definition "The average size of the error, in the units of the thing forecast."@en;
+    wfm:formula "sum over t of |e(t)|, divided by n";
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0084 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:UnitOfForecastQuantity;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Root mean squared error"@en;
+    skos:altLabel "RMSE"@en;
+    skos:definition "The square root of the average squared error. Large errors weigh more than small ones."@en;
+    wfm:formula "square root of (sum over t of e(t) squared, divided by n)";
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0085 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Mean absolute percentage error"@en;
+    skos:altLabel "MAPE"@en;
+    skos:definition "The average of each period's error as a share of that period's actual, usually shown as a percentage. Every period weighs the same, however small its volume."@en;
+    wfm:formula "sum over t of |e(t) / y(t)|, divided by n";
+    skos:scopeNote "Undefined when an actual is zero and unstable when actuals are small."@en;
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0086 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Symmetric mean absolute percentage error"@en;
+    skos:altLabel "sMAPE"@en;
+    skos:definition "The average of each period's error as a share of the mean of that period's actual and forecast. Bounded between 0 and 2, or 0 and 200 percent."@en;
+    wfm:formula "sum over t of |e(t)| / ((|y(t)| + |f(t)|) / 2), divided by n";
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0087 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Mean absolute scaled error"@en;
+    skos:altLabel "MASE"@en;
+    skos:definition "Mean absolute error divided by the mean absolute error of a seasonal naive forecast on the training data. Below one beats the naive forecast."@en;
+    wfm:formula "(sum over t of |e(t)| divided by n), divided by (sum over t from m+1 to T of |y(t) - y(t-m)| divided by (T - m)); m is the seasonal period and T the length of the training data";
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0088 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:UnitOfForecastQuantity;
+    wfm:direction wfm:BestNearZero;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Mean error"@en;
+    skos:altLabel "ME"@en, "Forecast bias"@en, "Bias"@en;
+    skos:definition "The average error with its sign kept. It shows whether the forecast runs high or low, not how large the errors are."@en;
+    wfm:formula "sum over t of e(t), divided by n";
+    dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>.
+wfm:WFM-0089 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0082;
+    wfm:recommended true;
+    wfm:recommendedReason "Low-volume periods distort it less than they distort the mean absolute percentage error, and it follows the cost of intraday error more closely. It says nothing about direction, so it is reported with the mean error. Hyndman prefers the mean absolute scaled error when comparing across series; Call Centre Helper recommends the mean absolute percentage error."@en;
+    wfm:recommendedBasis <https://arxiv.org/abs/2101.10122>, <https://otexts.com/fpp3/accuracy.html>;
+    skos:prefLabel "Weighted absolute percentage error"@en;
+    skos:altLabel "WAPE"@en;
+    skos:definition "Total absolute error as a share of total actual volume, usually shown as a percentage. Periods weigh in proportion to their volume."@en;
+    wfm:formula "sum over t of |e(t)|, divided by sum over t of y(t)";
+    dct:source <https://wiki.wfmlabs.org/wiki/MAPE_WAPE_and_Forecast_Bias>.
+wfm:WFM-0138 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:direction wfm:BestNearZero;
+    wfm:variantOf wfm:WFM-0082;
+    skos:prefLabel "Percentage error by interval"@en;
+    skos:altLabel "Percent variance"@en, "Forecast variance"@en;
+    skos:definition "Each interval's forecast less its actual, as a share of the actual, with the sign kept, usually shown as a percentage. It is reported interval by interval and not averaged."@en;
+    wfm:formula "(f(t) - y(t)) / y(t), for each period t";
+    skos:scopeNote "The sign runs the other way from e(t): a positive figure means the forecast was high. Undefined when an actual is zero."@en;
+    dct:source <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>.
+wfm:WFM-0145 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:LowerIsBetter;
+    wfm:directionBasis <https://www.callcentrehelper.com/calculate-absenteeism-132266.htm>, <https://www.verint.com/blog/how-to-keep-call-center-absenteeism-under-control/>, <https://www.personneltoday.com/hr/employees-bring-sickness-to-work-as-absence-levels-drop>;
+    skos:prefLabel "Absenteeism rate"@en;
+    skos:altLabel "Absence rate"@en, "Unplanned absence rate"@en;
+    skos:definition "How much scheduled work is lost because agents are not there when rostered."@en;
+    skos:scopeNote "Lower is better, with two cautions from the sources: some unplanned absence is unavoidable, so the figure never reaches zero, and a fall can mean people are coming to work ill rather than that absence is being managed better. A low figure for a whole centre can also hide one team with high absence; the trend by team says more than the level."@en, "Planned leave is outside it in every contact-centre source read except one platform, where it depends on configuration. Sources split on lateness and leaving early: some count them as absenteeism, others report them separately as tardiness. ICMI publishes no formula, and the WFM Labs wiki gave both forms until 1 December 2026. National statistics use different measures again: persons with an absence over employment, or hours lost over hours usually worked."@en.
+wfm:WFM-0146 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0145;
+    wfm:recommended true;
+    wfm:recommendedReason "It measures absence and nothing else: whole shifts not worked, in hours, over scheduled hours. Lateness and leaving early are usually tracked as their own line, tardiness, so keeping them out stops one figure hiding two problems. National statistics measure hours lost against hours usually worked in the same way. Some practitioner sources fold lateness in; that form is kept as a variant."@en;
+    wfm:recommendedBasis <https://wiki.wfmlabs.org/wiki/Shrinkage>, <https://www.bls.gov/cps/cpsaat46.htm>;
+    skos:prefLabel "Absenteeism rate: missed shifts in hours over scheduled time"@en;
+    skos:definition "Scheduled time on shifts the agent did not work at all, divided by scheduled time. Late starts and early finishes are not in the numerator; they stay in the base as scheduled time."@en;
+    wfm:numeratorIncludes wfm:WFM-0009;
+    wfm:denominatorIncludes wfm:WFM-0007;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Both parts are paid time. A missed shift that is not paid is outside the partition of paid time and so in neither part; an operation that wants unpaid absence counted must report it beside this figure."@en;
+    dct:source <https://wiki.wfmlabs.org/w/index.php?title=Contact_Center_Metrics_Glossary&oldid=2298>, <https://wiki.wfmlabs.org/wiki/Shrinkage>.
+wfm:WFM-0147 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0145;
+    skos:prefLabel "Absenteeism rate: absence, late starts and early finishes over scheduled time"@en;
+    skos:definition "Scheduled time the agent was not signed in, whether from a missed shift, a late start or an early finish, divided by scheduled time."@en;
+    wfm:numeratorIncludes wfm:WFM-0008;
+    wfm:denominatorIncludes wfm:WFM-0007;
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Both parts are paid time, so unpaid absence is in neither. Counts any scheduled time not signed in, so a platform outage that keeps agents logged out also lands here unless it is coded separately."@en;
+    dct:source <https://www.callcentrehelper.com/calculate-absenteeism-132266.htm>, <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>.
+wfm:WFM-0148 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0145;
+    skos:prefLabel "Absenteeism rate: missed shifts over scheduled shifts"@en;
+    skos:definition "The number of scheduled shifts not worked at all for unplanned reasons, divided by the number of scheduled shifts."@en;
+    wfm:formula "M divided by S; M is the number of scheduled shifts in the period the agent did not work at all for unplanned reasons, and S is the number of scheduled shifts in the period";
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "Counts shifts, not hours, so a missed short shift weighs the same as a missed long one. One WFM Labs wiki page gave this form in its prose and the hours form in its formula until it was corrected on 1 December 2026."@en;
+    dct:source <https://wiki.wfmlabs.org/w/index.php?title=Contact_Center_Metrics_Glossary&oldid=2298>.
+wfm:WFM-0149 a wfm:Measure;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:direction wfm:BestInRange;
+    wfm:directionBasis <https://blog.peopleware.com/forecasting/contact-center-forecasting-fundamentals-part-3>, <https://www.icmi.com/resources/2025/how-to-build-better-contact-center-attendance-policy>, <https://www.nice.com/blog/eem-solving-understaffing-without-overtime-pay-2524>;
+    skos:prefLabel "Overtime rate"@en;
+    skos:altLabel "Overtime percentage"@en;
+    skos:definition "How much work is done as overtime: hours beyond what the agent was rostered or contracted to work."@en;
+    skos:scopeNote "Sources disagree on what overtime hours are: hours beyond the scheduled shift, hours beyond contracted hours, hours beyond a legal weekly limit (40 in the United States), or hours paid at a premium. The variants here say how the rate is formed; which hours count as overtime must be stated beside the figure. Overtime planned and added to the roster in advance and overtime worked on the day past the end of a shift are often reported separately."@en, "Some overtime is a cheap and flexible way to cover a short gap; a lot of it, week after week, signals that the operation is understaffed, and long weeks are followed by higher absence. Sources cap it rather than minimize it, so the figure is judged against a band. No variant is recommended: none of the contact-centre bodies read publishes an overtime rate, and the forms found come from a vendor and from national statistics."@en, "In the partition of paid time, overtime worked on the day and never rostered is the component WFM-0152, under off-schedule paid time. Overtime rostered in advance is part of scheduled time."@en.
+wfm:WFM-0150 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:Proportion;
+    wfm:variantOf wfm:WFM-0149;
+    skos:prefLabel "Overtime rate: overtime hours over total hours"@en;
+    skos:definition "Hours worked as overtime in the period, divided by all hours worked in the period, overtime included. Paid absence, such as leave and holidays, is in neither part."@en;
+    wfm:formula "O divided by H; O is the hours worked as overtime in the period and H is all hours worked in the period, overtime included and paid absence excluded";
+    wfm:rollUp wfm:RatioOfSums;
+    skos:scopeNote "The source reads it weekly and treats a high share held over several weeks as a structural staffing gap rather than a passing one."@en;
+    dct:source <https://www.hivedesk.com/blog/contact-center/how-increase-productivity-with-employee-analytics>.
+wfm:WFM-0151 a wfm:MeasureVariant;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:unit wfm:TimePerEmployee;
+    wfm:variantOf wfm:WFM-0149;
+    skos:prefLabel "Overtime rate: average overtime hours per employee"@en;
+    skos:altLabel "Average overtime hours"@en;
+    skos:definition "Overtime hours in the period divided by the number of employees, including those who worked none."@en;
+    wfm:formula "O divided by E; O is the overtime hours in the period and E is the number of employees, counting those with no overtime";
+    wfm:rollUp wfm:RecomputeOverPeriods;
+    skos:scopeNote "The national statistics that use this form count as overtime only hours paid at a premium beyond the normal day or week."@en;
+    dct:source <https://www.bls.gov/opub/hom/ces/concepts.htm>.
