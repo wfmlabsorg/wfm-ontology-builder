@@ -28,7 +28,10 @@ Where the guardrails go in an agent loop:
   and `checks.rq` (SPARQL), run over what the tool returned before the agent may use it.
 - **The hooks** in `hooks/` wire both gates into Claude Code (PreToolUse and PostToolUse) or the Agent SDK.
   What a tool returns becomes RDF with provenance (the tool is the source, the AI agent is responsible)
-  before it is checked.
+  before it is checked. Gate 2 checks JSON records. For a tool you list in `TOOLS`, a result it cannot
+  read (not JSON, untyped, or of a type you have not modelled) is flagged, not passed. Other tools are
+  checked only when they return typed records. Both hooks fail closed: if a check itself errors, the
+  call is denied or the result is flagged.
 
 Rules that derive facts (`rules.rq`, SPARQL CONSTRUCT):
 

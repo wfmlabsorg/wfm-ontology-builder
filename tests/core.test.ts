@@ -235,9 +235,11 @@ describe("hook templates", async () => {
     expect(cfg.results.OccupancyResult.variant).toBe(w("WFM-0036"));
     expect(cfg.vocab["aux 3 training"]).toBe(w("WFM-0018"));
   });
-  test("hooks use the documented decision forms", () => {
+  test("hooks use the documented decision forms, and fail closed", () => {
     expect(f("pre_tool_use.py")).toContain('"permissionDecision": "deny"');
     expect(f("post_tool_use.py")).toContain('"decision": "block"');
+    expect(f("pre_tool_use.py")).toContain("except Exception");
+    expect(f("post_tool_use.py")).toContain("except Exception");
   });
   test("Gate 2 reads MCP results as Claude Code passes them (captured from a live session)", () => {
     const py = Bun.which("python3");
@@ -248,17 +250,26 @@ describe("hook templates", async () => {
     fs.writeFileSync(dir + "/config.json", f("config.json"));
     const block = JSON.stringify([{ type: "text", text: JSON.stringify([{ on: "q-tech", period: "2026-W49", value: 0.81 }]) }]);
     const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(dir)}); from guardrails import records_from as r
-for resp in (json.loads(sys.argv[1]), {"content": json.loads(sys.argv[1])}, {"structuredContent": [{"on": "q-tech", "value": 0.81}]}):
-    print(json.dumps([[x["type"], x["on"]] for x in r("mcp__wfm__get_occupancy", resp)]))`;
+img = {"type": "image", "data": "", "mimeType": "image/png"}
+for resp in (json.loads(sys.argv[1]), {"content": json.loads(sys.argv[1])}, {"structuredContent": [{"on": "q-tech", "value": 0.81}]}, json.loads(sys.argv[1]) + [img]):
+    print(json.dumps([[x["type"], x["on"]] for x in r("mcp__wfm__get_occupancy", resp)[0]]))
+# A guarded tool must return readable, typed records; an unguarded one is left alone.
+print(json.dumps(r("mcp__wfm__get_occupancy", "not json")[1]))
+print(json.dumps(r("mcp__wfm__get_occupancy", [{"type": ["OccupancyResult"], "value": 2}])[1]))
+print(json.dumps(r("mcp__other__tool", "not json")))`;
     const out = Bun.spawnSync([py, "-c", code, block]);
     expect(out.stderr.toString()).toBe("");
-    expect(out.stdout.toString().trim().split("\n")).toEqual(Array(3).fill('[["OccupancyResult", "q-tech"]]'));
+    const lines = out.stdout.toString().trim().split("\n");
+    expect(lines.slice(0, 4)).toEqual(Array(4).fill('[["OccupancyResult", "q-tech"]]'));
+    expect(lines[4]).toContain("not JSON records");
+    expect(lines[5]).toContain("invalid type");
+    expect(lines[6]).toBe("[[], []]");
   });
   test("the Python compiles", () => {
     const py = Bun.which("python3");
     if (!py) return;
     const dir = require("node:fs").mkdtempSync(require("node:os").tmpdir() + "/hooks-");
-    for (const n of ["guardrails.py", "pre_tool_use.py", "post_tool_use.py", "models.py"]) Bun.write(dir + "/" + n, f(n));
+    for (const n of ["guardrails.py", "pre_tool_use.py", "post_tool_use.py", "models.py"]) require("node:fs").writeFileSync(dir + "/" + n, f(n));
     const r = Bun.spawnSync([py, "-m", "py_compile", ...["guardrails.py", "pre_tool_use.py", "post_tool_use.py", "models.py"].map(n => dir + "/" + n)]);
     expect(r.stderr.toString()).toBe("");
     expect(r.exitCode).toBe(0);
@@ -279,5 +290,19 @@ describe("bottom up", async () => {
     expect(ideaOf(c.byIri.get(w("WFM-0104"))!)).toBe("Who");
     expect(ideaOf(c.byIri.get(w("WFM-0112"))!)).toBe("When");
     expect(ideaOf(c.byIri.get("http://www.w3.org/ns/prov#SoftwareAgent")!)).toBe("Who");
+  });
+});
+
+describe("review fixes", async () => {
+  const { stem } = await import("../src/core/match");
+  test("singular and plural stem alike", () => {
+    for (const [a, b] of [["site", "sites"], ["case", "cases"], ["queue", "queues"], ["handle", "handling"], ["process", "processes"]]) expect(stem(a)).toBe(stem(b));
+  });
+  test("two tables with the same name are two sources", () => {
+    const p = sampleProject();
+    const d = p.datasets.find(x => x.name === "sites.csv")!;
+    p.datasets.push({ ...d, csv: "site,name\nwest,West" });
+    const srcs = new Set(dataQuads(p, c).quads.filter(q => q.predicate.value.endsWith("#wasDerivedFrom")).map(q => q.object.value));
+    expect([...srcs].filter(s => s.includes("source/sites-csv")).sort()).toEqual([p.base + "source/sites-csv", p.base + "source/sites-csv-2"]);
   });
 });
