@@ -52,6 +52,9 @@ export default function Taxonomy() {
   );
 }
 
+/** "pasted text N" for the first N not already taken, so an unnamed document never replaces another. */
+const unusedName = (taken: string[]) => { let n = 1; while (taken.includes(`pasted text ${n}`)) n++; return `pasted text ${n}`; };
+
 function Sources() {
   const { p, set } = useApp();
   const [name, setName] = useState(""); const [text, setText] = useState("");
@@ -66,7 +69,7 @@ function Sources() {
       <div className="grid gap-2 md:grid-cols-[1fr_3fr_auto]">
         <input className="input" placeholder="Name, e.g. call reasons" value={name} onChange={e => setName(e.target.value)} aria-label="Document name" />
         <textarea className="input h-16" placeholder="Paste text…" value={text} onChange={e => setText(e.target.value)} aria-label="Document text" />
-        <button className="btn" disabled={!text.trim()} onClick={() => { add(name.trim() || `pasted text ${p.sources.length + 1}`, text); setName(""); setText(""); }}>Add</button>
+        <button className="btn" disabled={!text.trim()} onClick={() => { add(name.trim() || unusedName(p.sources.map(d => d.name)), text); setName(""); setText(""); }}>Add</button>
       </div>
       {p.sources.length > 0 && (
         <ul className="text-sm">

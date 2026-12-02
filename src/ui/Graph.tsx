@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseCsv } from "../core/csv";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE, type Dataset } from "../core/project";
@@ -190,13 +190,19 @@ function Derived() {
   const rules = useMemo(() => generateRules(p, c, e), [p, c, e]);
   const [res, setRes] = useState<RuleResult[] | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => setRes(null), [p]);
+  const [err, setErr] = useState("");
+  const runId = useRef(0); // a run started before the project changed must not show its results
+  useEffect(() => { runId.current++; setRes(null); setErr(""); }, [p]);
   const run = async () => {
-    setBusy(true);
+    const id = ++runId.current;
+    setBusy(true); setErr("");
     try {
       const { runRules } = await import("../core/validate");
-      setRes(await runRules(activeRules(p, rules), [ontologyTtl, await toTurtle(ontologyQuads(p, c, e), p.base), await toTurtle(dataQuads(p, c, e).quads, p.base)]));
-    } finally { setBusy(false); }
+      const out = await runRules(activeRules(p, rules), [ontologyTtl, await toTurtle(ontologyQuads(p, c, e), p.base), await toTurtle(dataQuads(p, c, e).quads, p.base)]);
+      if (id === runId.current) setRes(out);
+    } catch (x) {
+      if (id === runId.current) { setRes(null); setErr(`The rules could not run: ${x instanceof Error ? x.message : String(x)}`); }
+    } finally { if (id === runId.current) setBusy(false); }
   };
   const short = (iri: string) => c.byIri.get(iri)?.label ?? e.cls(iri)?.label ?? iri.replace(p.base, "").replace(/^id\//, "");
   const total = res?.reduce((n, r) => n + r.facts.length, 0) ?? 0;
@@ -228,6 +234,7 @@ function Derived() {
           );
         })}
       </ul>
+      {err && <p className="text-sm text-danger">{err}</p>}
       {res && <p className="muted">{total} facts inferred from your records and model.</p>}
     </Section>
   );
