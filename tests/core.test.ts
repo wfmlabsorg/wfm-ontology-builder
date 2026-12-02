@@ -149,7 +149,69 @@ describe("guardrails on the sample", async () => {
     expect(s.$defs.Agent.properties.tenureBand.enum).toEqual(["New", "Proficient", "Expert"]);
     expect(g.py).toContain("class OccupancyResult(BaseModel):");
     expect(g.py).toContain("value: float = Field(..., ge=0, le=1)");
-    expect(g.py).toContain('isAMemberOf: List[str] = Field(..., min_length=1, description="is a member of: identifier of a Team")');
+    // "is a member of" is functional in the example: one team, not a list.
+    expect(g.py).toContain('isAMemberOf: str = Field(..., description="is a member of: identifier of a Team")');
+    expect(g.py).toContain("hasSkill: List[str] = []");
     expect(s.$defs.Agent.required).toEqual(["id", "isAMemberOf", "fte"]);
+  });
+});
+
+describe("provenance (PROV-O)", () => {
+  const p = sampleProject();
+  const built = dataQuads(p, c);
+  const PROV = "http://www.w3.org/ns/prov#";
+  test("every record says where it came from; results say who produced them", () => {
+    const agents = built.quads.filter(q => q.predicate.value.endsWith("rdf-syntax-ns#type") && q.object.value === w("WFM-0104")).map(q => q.subject.value);
+    for (const a of agents) expect(built.quads.some(q => q.subject.value === a && q.predicate.value === PROV + "wasDerivedFrom")).toBe(true);
+    const ai = built.quads.find(q => q.predicate.value.endsWith("#type") && q.object.value === PROV + "SoftwareAgent");
+    expect(ai?.subject.value).toContain("producer/reporting-agent-ai");
+    expect(built.quads.filter(q => q.predicate.value === PROV + "wasAttributedTo").length).toBe(3);
+  });
+  test("a record with no source is a violation; an agent in two teams breaks the functional link", async () => {
+    const shapes = generateShapes(p, c).ttl;
+    const strip = built.quads.filter(q => !(q.subject.value.endsWith("/agent/a01") && q.predicate.value === PROV + "wasDerivedFrom"));
+    const r1 = await runShacl(shapes, [ontoQuads, ontologyQuads(p, c), strip]);
+    expect(r1.filter(x => x.severity === "Violation").map(x => x.message)).toEqual(["Every Agent must say where it came from (prov:wasDerivedFrom)."]);
+    const q = structuredClone(p);
+    q.datasets.find(d => d.name === "agents.csv")!.csv += "\na05,Emery,t-voice-1;t-chat-1,north,billing,New,1.0";
+    const r2 = await runShacl(shapes, [ontoQuads, ontologyQuads(q, c), dataQuads(q, c).quads]);
+    expect(r2.filter(x => x.severity === "Violation").length).toBe(1);
+    expect(r2.find(x => x.severity === "Violation")!.message).toMatch(/at most one value/);
+  });
+});
+
+describe("rules that derive facts", async () => {
+  const p = sampleProject();
+  const { generateRules } = await import("../src/core/rules");
+  const { runRules } = await import("../src/core/validate");
+  const rules = generateRules(p, c);
+  const t = [ttl, await toTurtle(ontologyQuads(p, c), p.base), await toTurtle(dataQuads(p, c).quads, p.base)];
+  const out = await runRules(rules, t);
+  const by = (id: string) => out.find(r => r.rule.id === id)!;
+  test("all rules run", () => expect(out.filter(r => r.error)).toEqual([]));
+  test("eligibility: an agent qualifies only with every required skill", () => {
+    const pairs = by("eligible").facts.map(f => f.s.split("/").pop() + "→" + f.o.split("/").pop()).sort();
+    expect(pairs).toEqual(["a01→q-billing", "a01→q-tech", "a02→q-billing", "a03→q-chat", "a04→q-billing", "a04→q-chat"]);
+  });
+  test("inverse: agents handle the contacts that were handled by them", () => {
+    expect(by("inverse-handles").facts.length).toBe(4);
+    expect(by("inverse-handles").facts.every(f => f.p === p.base + "handles")).toBe(true);
+  });
+  test("part-of is transitive: a break counts toward every total above it", () => {
+    const brk = by("counts-toward").facts.filter(f => f.s.endsWith("/agent-state/1")).map(f => c.label(f.o)).sort();
+    expect(brk).toContain("Non-productive state time");
+    expect(brk).toContain("Logged-in time");
+    expect(brk).toContain("Paid time");
+  });
+  test("subclass: results are measure results; lines of business are organizational units", () => {
+    expect(by("subclass").facts.filter(f => f.o === p.base + "MeasureResult").length).toBe(3);
+    expect(by("subclass").facts.filter(f => f.o === "http://www.w3.org/ns/org#OrganizationalUnit").length).toBe(2);
+  });
+  test("a switched-off rule is left out", async () => {
+    const { activeRules } = await import("../src/core/rules");
+    const q = { ...p, rulesOff: ["eligible"] };
+    const ids = activeRules(q, generateRules(q, c)).map(r => r.id);
+    expect(ids).not.toContain("eligible");
+    expect(ids).toContain("counts-toward");
   });
 });
