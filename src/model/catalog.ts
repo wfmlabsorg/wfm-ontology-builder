@@ -143,3 +143,16 @@ export const DIRECTION_LABEL: Record<string, string> = {
   [WFM + "NoPreferredDirection"]: "no preferred direction",
 };
 export const PROPORTION = WFM + "Proportion";
+
+/** The range a variant's result can take, as far as its arithmetic proves it.
+ *  A part over its whole (every numerator leaf also in the denominator) lies in [0, 1]. Any other ratio of
+ *  quantities, which are never negative, is at least 0. A variant given only as a text formula may be signed
+ *  (a bias, a variance, a gap), so it gets no bound: a guardrail must never reject a valid result. */
+export function valueBounds(v: Pick<Variant, "unit" | "numerator" | "denominator">): { min?: number; max?: number } {
+  if (v.unit !== PROPORTION || !v.numerator.length || !v.denominator.length) return {};
+  const whole = new Set(v.denominator);
+  return v.numerator.every(n => whole.has(n)) ? { min: 0, max: 1 } : { min: 0 };
+}
+/** How a bound reads in a message. */
+export const boundsText = (b: { min?: number; max?: number }) =>
+  b.max !== undefined ? ` between ${b.min} and ${b.max}` : b.min !== undefined ? ` of at least ${b.min}` : "";

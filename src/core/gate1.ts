@@ -1,7 +1,7 @@
 // Gate 1: "Is the call well-formed?" A JSON Schema and matching Pydantic models, with allowed values
 // read from your taxonomy. Check a tool call's arguments against these before the tool runs.
 import type { Catalog } from "../model/catalog";
-import { PROPORTION } from "../model/catalog";
+import { boundsText, PROPORTION, valueBounds } from "../model/catalog";
 import type { Datatype, Project } from "./project";
 import { VOCAB_CLASSES, effective, type EClass, type EProp, type Effective } from "./schema";
 
@@ -68,13 +68,13 @@ ${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = F
   }
   for (const k of e.results) {
     const v = c.variants.get(k.variant!)!;
-    const prop = v.unit === PROPORTION;
+    const prop = v.unit === PROPORTION, b = valueBounds(v);
     const tg = p.targets[k.variant!];
     defs[k.name] = {
       title: k.label, description: k.definition, type: "object", additionalProperties: false,
       properties: {
         variant: { const: v.id, description: "The way this result was computed. Only the one you adopted is allowed." },
-        value: { type: "number", ...(prop ? { minimum: 0, maximum: 1 } : {}), description: prop ? "A proportion between 0 and 1." : "The reported value." },
+        value: { type: "number", ...(b.min !== undefined ? { minimum: b.min } : {}), ...(b.max !== undefined ? { maximum: b.max } : {}), description: prop ? `A proportion${boundsText(b) || ", which may be negative"}.` : "The reported value." },
         on: { type: "string", description: "Identifier of the record the result is for." },
         period: { type: "string", description: "The period the result covers." },
         by: { type: "string", description: "Who or what produced it: a person, a team or an AI agent. Mark software with (AI)." },
@@ -86,7 +86,7 @@ ${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = F
     """${k.definition}"""
     model_config = ConfigDict(extra="forbid")
     variant: Literal[${JSON.stringify(v.id)}] = ${JSON.stringify(v.id)}
-    value: float = Field(...${prop ? ", ge=0, le=1" : ""})
+    value: float = Field(...${b.min !== undefined ? `, ge=${b.min}` : ""}${b.max !== undefined ? `, le=${b.max}` : ""})
     on: Optional[str] = None
     period: Optional[str] = None
     by: Optional[str] = None  # who or what produced it; mark software with (AI)

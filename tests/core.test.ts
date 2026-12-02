@@ -320,3 +320,14 @@ describe("guide", () => {
     expect(await Bun.file(new URL("../docs/GUIDE.md", import.meta.url)).text()).toBe(guideMarkdown());
   });
 });
+
+describe("result value bounds", () => {
+  test("a part over its whole is in [0, 1]; another ratio is at least 0; a signed formula is unbounded", async () => {
+    const { valueBounds } = await import("../src/model/catalog");
+    const b = (id: string) => valueBounds(c.variants.get(w(id))!);
+    expect(b("WFM-0036")).toEqual({ min: 0, max: 1 }); // occupancy
+    expect(b("WFM-0076")).toEqual({ min: 0 }); // attrition: separations over average headcount can exceed 1
+    expect(b("WFM-0197")).toEqual({}); // percentage bias: forecast 90, actual 100 is -0.1
+    expect(b("WFM-0160")).toEqual({}); // net staffing as a share: negative when understaffed
+  });
+});
