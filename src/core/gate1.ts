@@ -21,7 +21,7 @@ function vocabValues(p: Project, c: Catalog, e: Effective, range: string): strin
   return [...new Set([...labels, ...ids])];
 }
 
-interface Field { name: string; json: Record<string, unknown>; py: string; required: boolean; description: string }
+interface Field { name: string; json: Record<string, unknown>; py: string; required: boolean; description: string; minLength?: boolean }
 
 function fields(p: Project, c: Catalog, e: Effective, k: EClass): Field[] {
   const out: Field[] = [
@@ -47,7 +47,7 @@ function field(p: Project, c: Catalog, e: Effective, pr: EProp): Field {
   const many = pr.source === "wfm" && !pr.datatype;
   if (many) { json = { type: "array", items: json, ...(pr.required ? { minItems: 1 } : {}) }; py = `List[${py}]`; }
   if (!pr.required) py = many ? `${py} = []` : `Optional[${py}] = None`;
-  return { name: pr.name, json, py, required: pr.required, description };
+  return { name: pr.name, json, py, required: pr.required, description, minLength: many && pr.required };
 }
 
 export function generateGate1(p: Project, c: Catalog, e: Effective = effective(p, c)): { json: string; py: string } {
@@ -63,7 +63,7 @@ export function generateGate1(p: Project, c: Catalog, e: Effective = effective(p
     py.push(`class ${k.name}(BaseModel):
     """${(k.definition || k.label).replace(/"""/g, "'")}"""
     model_config = ConfigDict(extra="forbid")
-${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = Field(..., description=${JSON.stringify(f.description)})` : f.py}`).join("\n")}
+${fs.map(f => `    ${f.name}: ${f.required && !f.py.includes("=") ? `${f.py} = Field(...${f.minLength ? ", min_length=1" : ""}, description=${JSON.stringify(f.description)})` : f.py}`).join("\n")}
 `);
   }
   for (const k of e.results) {

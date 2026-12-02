@@ -149,5 +149,7 @@ describe("guardrails on the sample", async () => {
     expect(s.$defs.Agent.properties.tenureBand.enum).toEqual(["New", "Proficient", "Expert"]);
     expect(g.py).toContain("class OccupancyResult(BaseModel):");
     expect(g.py).toContain("value: float = Field(..., ge=0, le=1)");
+    expect(g.py).toContain('isAMemberOf: List[str] = Field(..., min_length=1, description="is a member of: identifier of a Team")');
+    expect(s.$defs.Agent.required).toEqual(["id", "isAMemberOf", "fte"]);
   });
 });
