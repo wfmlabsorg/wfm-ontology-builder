@@ -1,12 +1,14 @@
 import { useMemo, useState, type ReactElement } from "react";
-import { match } from "../core/match";
+import { IDEAS, ideaOf, matchAll } from "../core/match";
 import { Section, TermBadge, TermPicker, KIND_LABEL, toggle, useApp } from "./shared";
 
 export default function Taxonomy() {
   const { c, p, set } = useApp();
   const all = useMemo(() => [...c.byIri.values()].filter(t => t.kind !== "MeasureVariant"), [c]);
-  const found = useMemo(() => match(p.description, all), [p.description, all]);
+  const found = useMemo(() => matchAll(p.description, p.sources, all), [p.description, p.sources, all]);
   const adopted = new Set(p.adopted);
+  const [byIdea, setByIdea] = useState(false);
+  const groups = byIdea ? IDEAS.map(i => [i, found.filter(m => ideaOf(m.term) === i)] as const).filter(([, ms]) => ms.length) : [["", found] as const];
 
   return (
     <>
@@ -16,11 +18,16 @@ export default function Taxonomy() {
           placeholder="We run a voice and chat contact centre across two sites…" aria-label="Description of your operation" />
       </Section>
 
+      <Sources />
+
       <Section title={`Suggested terms (${found.length})`}
-        hint="Adopt the terms your operation uses. Adopted terms become your controlled vocabulary: the allowed values every later step checks against.">
+        right={<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={byIdea} onChange={e => setByIdea(e.target.checked)} /> Group by idea</label>}
+        hint="Adopt the terms your operation uses. Adopted terms become your controlled vocabulary: the allowed values every later step checks against. Terms found in more than one place come first.">
         {found.length === 0 && <p className="muted">Write a description above to get suggestions, or pick terms below.</p>}
+        {groups.map(([idea, ms]) => (<div key={idea}>
+        {idea && <h3 className="mt-2 text-sm font-semibold text-navy">{idea} <span className="muted font-normal">({ms.length})</span></h3>}
         <ul className="divide-y divide-slate-100">
-          {found.map(m => (
+          {ms.map(m => (
             <li key={m.term.iri} className="flex items-start gap-3 py-2">
               <input type="checkbox" className="mt-1" checked={adopted.has(m.term.iri)} aria-label={`Adopt ${m.term.label}`}
                 onChange={e => set(q => ({ ...q, adopted: toggle(q.adopted, m.term.iri, e.target.checked) }))} />
@@ -31,16 +38,48 @@ export default function Taxonomy() {
                   <TermBadge t={m.term} />
                 </div>
                 <p className="text-sm text-slate-600">{m.term.definition}</p>
-                <p className="text-xs text-slate-400">{m.reason}</p>
+                <p className="text-xs text-slate-400">{m.reason}{m.found.length > 1 && `; also found in ${m.found.filter(f => !m.reason.includes(f)).join(", ")}`}</p>
               </div>
             </li>
           ))}
         </ul>
+        </div>))}
       </Section>
 
       <LocalWords />
       <TimeTree />
     </>
+  );
+}
+
+function Sources() {
+  const { p, set } = useApp();
+  const [name, setName] = useState(""); const [text, setText] = useState("");
+  const add = (n: string, t: string) => { if (t.trim()) set(q => ({ ...q, sources: [...q.sources.filter(d => d.name !== n), { name: n, text: t }] })); };
+  const upload = async (files: FileList | null) => { for (const f of [...(files ?? [])]) add(f.name, await f.text()); };
+  return (
+    <Section title={`Bottom up: your customers' and agents' own words (${p.sources.length})`}
+      hint="Top down is your description. Bottom up is the words people actually use: customer questions, call reasons, procedures, a glossary. Add documents as .txt or .md, or paste text. They are matched the same way, by keyword, and stay in this browser.">
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="file" multiple accept=".txt,.md,.csv,text/plain,text/markdown" onChange={e => upload(e.target.files)} aria-label="Add documents" />
+      </div>
+      <div className="grid gap-2 md:grid-cols-[1fr_3fr_auto]">
+        <input className="input" placeholder="Name, e.g. call reasons" value={name} onChange={e => setName(e.target.value)} aria-label="Document name" />
+        <textarea className="input h-16" placeholder="Paste text…" value={text} onChange={e => setText(e.target.value)} aria-label="Document text" />
+        <button className="btn" disabled={!text.trim()} onClick={() => { add(name.trim() || `pasted text ${p.sources.length + 1}`, text); setName(""); setText(""); }}>Add</button>
+      </div>
+      {p.sources.length > 0 && (
+        <ul className="text-sm">
+          {p.sources.map(d => (
+            <li key={d.name} className="flex items-baseline gap-2 py-0.5">
+              <span className="mono font-medium">{d.name}</span>
+              <span className="muted">{d.text.split(/\s+/).filter(Boolean).length} words</span>
+              <button className="text-xs text-danger" onClick={() => set(q => ({ ...q, sources: q.sources.filter(x => x.name !== d.name) }))}>remove</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }
 
