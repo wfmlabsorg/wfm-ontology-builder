@@ -322,12 +322,24 @@ describe("guide", () => {
 });
 
 describe("result value bounds", () => {
-  test("a part over its whole is in [0, 1]; another ratio is at least 0; a signed formula is unbounded", async () => {
+  test("a part over its whole is in [0, 1]; another ratio is at least 0", async () => {
     const { valueBounds } = await import("../src/model/catalog");
     const b = (id: string) => valueBounds(c.variants.get(w(id))!);
     expect(b("WFM-0036")).toEqual({ min: 0, max: 1 }); // occupancy
     expect(b("WFM-0076")).toEqual({ min: 0 }); // attrition: separations over average headcount can exceed 1
-    expect(b("WFM-0197")).toEqual({}); // percentage bias: forecast 90, actual 100 is -0.1
-    expect(b("WFM-0160")).toEqual({}); // net staffing as a share: negative when understaffed
+  });
+  test("a formula variant takes the range the ontology states, open at either end", async () => {
+    const { valueBounds, boundsText, PROPORTION } = await import("../src/model/catalog");
+    const b = (id: string) => valueBounds(c.variants.get(w(id))!);
+    expect(b("WFM-0078")).toEqual({ min: 0, max: 1 }); // schedule adherence
+    expect(b("WFM-0086")).toEqual({ min: 0, max: 2 }); // sMAPE
+    expect(b("WFM-0085")).toEqual({ min: 0 }); // MAPE
+    expect(b("WFM-0197")).toEqual({ min: -1 }); // percentage bias: forecast 90, actual 100 is -0.1
+    expect(b("WFM-0160")).toEqual({ min: -1 }); // net staffing as a share: negative when understaffed
+    expect(b("WFM-0205")).toEqual({ max: 1 }); // schedule efficiency: below zero when the mismatch exceeds the requirement
+    expect(boundsText(b("WFM-0205"))).toBe(" of at most 1");
+    // Every proportion now has a range, from the ontology or from its arithmetic.
+    const open = [...c.variants.values()].filter(v => v.unit === PROPORTION && !Object.keys(valueBounds(v)).length);
+    expect(open.map(v => v.id)).toEqual([]);
   });
 });

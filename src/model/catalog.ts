@@ -25,6 +25,9 @@ export interface Variant extends Term {
   numerator: string[]; // leaf time-component or count IRIs
   denominator: string[];
   formula: string[];
+  /** The range the ontology states for a variant given by a formula (wfm:minValue, wfm:maxValue). */
+  minValue?: number;
+  maxValue?: number;
 }
 
 export interface Measure extends Term {
@@ -95,6 +98,7 @@ export function buildCatalog(...turtle: string[]): Catalog {
     }
   for (const t of STANDARD) byIri.set(t.iri, t);
 
+  const num = (s: string, p: string) => { const o = m.store.getObjects(s, p, null)[0]; return o ? Number(o.value) : undefined; };
   const variants = new Map<string, Variant>();
   const measures: Measure[] = m.ofType("Measure").map(me => {
     const base = byIri.get(me)!;
@@ -110,6 +114,8 @@ export function buildCatalog(...turtle: string[]): Catalog {
         numerator: [...sd.numLeaves].sort(),
         denominator: [...sd.denLeaves].sort(),
         formula: sd.formula,
+        minValue: num(v, WFM + "minValue"),
+        maxValue: num(v, WFM + "maxValue"),
       };
       variants.set(v, variant);
       return variant;
@@ -145,14 +151,19 @@ export const DIRECTION_LABEL: Record<string, string> = {
 export const PROPORTION = WFM + "Proportion";
 
 /** The range a variant's result can take, as far as its arithmetic proves it.
- *  A part over its whole (every numerator leaf also in the denominator) lies in [0, 1]. Any other ratio of
- *  quantities, which are never negative, is at least 0. A variant given only as a text formula may be signed
- *  (a bias, a variance, a gap), so it gets no bound: a guardrail must never reject a valid result. */
-export function valueBounds(v: Pick<Variant, "unit" | "numerator" | "denominator">): { min?: number; max?: number } {
+ *  A variant given by a formula carries its range in the ontology (wfm:minValue, wfm:maxValue), stated only
+ *  where the arithmetic guarantees it; either end may be open, as with a signed bias. Otherwise the range
+ *  follows from the quantities: a part over its whole (every numerator leaf also in the denominator) lies in
+ *  [0, 1], and any other ratio of quantities, which are never negative, is at least 0. Without either, no
+ *  bound: a guardrail must never reject a valid result. */
+export function valueBounds(v: Pick<Variant, "unit" | "numerator" | "denominator" | "minValue" | "maxValue">): { min?: number; max?: number } {
+  if (v.minValue !== undefined || v.maxValue !== undefined)
+    return { ...(v.minValue !== undefined ? { min: v.minValue } : {}), ...(v.maxValue !== undefined ? { max: v.maxValue } : {}) };
   if (v.unit !== PROPORTION || !v.numerator.length || !v.denominator.length) return {};
   const whole = new Set(v.denominator);
   return v.numerator.every(n => whole.has(n)) ? { min: 0, max: 1 } : { min: 0 };
 }
 /** How a bound reads in a message. */
 export const boundsText = (b: { min?: number; max?: number }) =>
-  b.max !== undefined ? ` between ${b.min} and ${b.max}` : b.min !== undefined ? ` of at least ${b.min}` : "";
+  b.min !== undefined && b.max !== undefined ? ` between ${b.min} and ${b.max}`
+    : b.min !== undefined ? ` of at least ${b.min}` : b.max !== undefined ? ` of at most ${b.max}` : "";
