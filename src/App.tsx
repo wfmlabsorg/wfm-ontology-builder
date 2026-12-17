@@ -3,6 +3,7 @@ import ontologyTtl from "./data/wfm-ontology.ttl?raw";
 import { buildCatalog } from "./model/catalog";
 import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
 import { sampleProject } from "./core/sample";
+import { applyPack, packProject, type Pack } from "./core/packs";
 import { AppCtx, useEffective } from "./ui/shared";
 import Taxonomy from "./ui/Taxonomy";
 import ModelStep from "./ui/ModelStep";
@@ -62,7 +63,9 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }} />}
+        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
+          startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}
+          addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
         {step !== "start" && <StepIntro key={step} id={step} />}
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}

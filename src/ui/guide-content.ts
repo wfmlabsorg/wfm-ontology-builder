@@ -41,6 +41,7 @@ export const GUIDE: StepGuide[] = [
       "Adopt the kinds of thing (Agent, Queue, Skill…) and the relationships between them that you keep records for.",
       "Give relationships traits where they hold: “only one” (an agent is in one team), “carries through a chain”, or a name read the other way (“handles” for “is handled by”).",
       "Add your own kinds of thing and properties, each with a parent or a range.",
+      "Read the graph at the foot of the page: each measure points to its calculation, and each calculation to the time components and counts it is made of. Click a node to see only what it touches.",
     ],
     get: "An OWL and RDFS model that imports the WFM Ontology, with your additions in your own namespace.",
     example: "Occupancy uses the recommended calculation, in-work time over productive time; a local class, Line of business, sits under org:OrganizationalUnit; “is a member of” is marked as only one.",

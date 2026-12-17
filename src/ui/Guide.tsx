@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { GLOSSARY, GUIDE, type StepGuide } from "./guide-content";
 import About from "./About";
+import { packs, packSize, type Pack } from "../core/packs";
+import { useApp } from "./shared";
 
 const HIDDEN = "wfm-ontology-builder:guide-hidden";
 const readHidden = (): string[] => { try { return JSON.parse(localStorage.getItem(HIDDEN) ?? "[]"); } catch { return []; } };
@@ -35,7 +37,47 @@ export function StepIntro({ id }: { id: StepGuide["id"] }) {
 }
 
 /** The Start page: what the builder does, the five steps, and the words it uses. */
-export function Start({ go, loadExample, startBlank }: { go: (id: StepGuide["id"]) => void; loadExample: () => void; startBlank: () => void }) {
+/** Starter packs: begin from the standard language instead of a blank page. */
+function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) => void; addPack: (k: Pack) => void; go: (id: StepGuide["id"]) => void }) {
+  const { c, p } = useApp();
+  const all = packs(c);
+  const total = c.terms.length;
+  return (
+    <section className="card space-y-3 border-l-4 border-l-navy">
+      <h2 className="h2">Quick start: adopt the standard language</h2>
+      <p className="text-sm text-slate-700">
+        You do not have to pick terms one by one. A starter pack adopts a set of WFM Ontology terms in one step, with the
+        recommended calculation chosen for each measure. You land in step 2, where the model is drawn as a graph, and you
+        can change any choice afterwards. The WFM Ontology publishes {total} terms in all.
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {all.map(k => {
+          const fresh = k.adopted.filter(i => !p.adopted.includes(i)).length;
+          return (
+            <div key={k.id} className="flex flex-col rounded-md border border-slate-200 p-3 text-sm">
+              <h3 className="font-semibold text-navy">{k.title} · {packSize(k)} terms</h3>
+              <p className="mt-1 text-slate-700">{k.what}</p>
+              <p className="mt-1 text-slate-500">
+                {k.adopted.length} terms adopted and {Object.keys(k.variants).length} calculations chosen.
+                {k.open.length > 0 && ` ${k.open.length} measures have no recommended calculation, so you choose those in step 2.`}
+              </p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                <button className="btn-primary" onClick={() => startFromPack(k)}>Start a new project with it</button>
+                <button className="btn" disabled={!fresh} onClick={() => addPack(k)}>{fresh ? `Add its ${fresh} new terms to this project` : "Already in this project"}</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-sm text-slate-700">
+        <b className="text-navy">Bringing a model back.</b> The ontology file you export in step 5 can be loaded again there, also after it was
+        reviewed or edited outside the builder. <button className="underline" onClick={() => go("export")}>Go to step 5</button>.
+      </p>
+    </section>
+  );
+}
+
+export function Start({ go, loadExample, startBlank, startFromPack, addPack }: { go: (id: StepGuide["id"]) => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
   return (
     <>
       <section className="card space-y-3">
@@ -55,6 +97,8 @@ export function Start({ go, loadExample, startBlank }: { go: (id: StepGuide["id"
           <button className="btn" onClick={startBlank}>Start blank</button>
         </div>
       </section>
+
+      <QuickStart startFromPack={startFromPack} addPack={addPack} go={go} />
 
       <ol className="grid gap-3 md:grid-cols-5" aria-label="The five steps">
         {GUIDE.map(g => (

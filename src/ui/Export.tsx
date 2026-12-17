@@ -46,8 +46,18 @@ export default function Export() {
     z.file("README.md", README(p.name));
     download(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-ontology.zip`, await z.generateAsync({ type: "blob" }));
   };
+  const [loadNotes, setLoadNotes] = useState<string[]>([]);
   const load = async (f: globalThis.File | undefined) => {
     if (!f) return;
+    setLoadNotes([]);
+    if (/\.ttl$/i.test(f.name)) {
+      try {
+        const { importOntology } = await import("../core/importer");
+        const got = importOntology(await f.text(), c, p);
+        if (confirm(`Load the model "${got.project.name}" from ${f.name}? This replaces the vocabulary and model of the current project.`)) { set(() => got.project); setLoadNotes([`Loaded ${got.project.adopted.length} adopted terms, ${Object.keys(got.project.variants).length} calculations and ${got.project.labels.length} of your own words.`, ...got.notes]); }
+      } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
+      return;
+    }
     try { const next = normalise(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) set(() => next); }
     catch { alert("That file is not a project.json from this builder."); }
   };
@@ -84,8 +94,10 @@ export default function Export() {
           ))}
         </ul>
       </Section>
-      <Section title="Load a project" hint="Open a project.json you exported earlier.">
-        <input type="file" accept=".json,application/json" onChange={ev => load(ev.target.files?.[0])} aria-label="Load project.json" />
+      <Section title="Load a project or a model"
+        hint="Open a project.json you exported earlier, or a my-ontology.ttl. The ontology file holds the vocabulary and the model, so it can come back after a review or an edit made outside the builder; tables travel in project.json.">
+        <input type="file" accept=".json,application/json,.ttl,text/turtle" onChange={ev => { load(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Load project.json or my-ontology.ttl" />
+        {loadNotes.length > 0 && <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-700" role="status">{loadNotes.map(n => <li key={n}>{n}</li>)}</ul>}
       </Section>
     </>
   );

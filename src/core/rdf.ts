@@ -87,7 +87,14 @@ export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p
     add(pr.iri, RDFS + "label", en(pr.label));
     for (const d of pr.domain) add(pr.iri, RDFS + "domain", d);
     if (pr.datatype) add(pr.iri, RDFS + "range", XSD + pr.datatype); else for (const rg of pr.range) add(pr.iri, RDFS + "range", rg);
+    // Stated here as well as in the shapes, so that this file alone can be loaded back into the builder.
+    if (pr.required) add(pr.iri, e.term("isRequired"), L("true", N(XSD + "boolean")));
+    for (const v of pr.values ?? []) add(pr.iri, e.term("allowedValue"), L(v));
   }
+  p.required.forEach((rq, i) => {
+    const s = e.term("requirement/" + (i + 1));
+    add(s, RDF + "type", e.term("Requirement")); add(s, e.term("ofClass"), rq.cls); add(s, e.term("ofProperty"), rq.prop);
+  });
   if (e.results.length) {
     add(r.MeasureResult, RDF + "type", OWL + "Class");
     add(r.MeasureResult, RDFS + "label", en("Measure result"));

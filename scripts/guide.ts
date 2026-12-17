@@ -36,6 +36,13 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
   Each step opens with a panel saying what to do and what the example shows there.
 - **Then start blank** and repeat with your own words and tables. Have to hand: a short description of your
   operation, your agent-state or AUX codes, and CSV exports of sites, teams, agents, skills and queues.
+- **Or start from a pack.** The Start page offers two starter packs that adopt WFM Ontology terms in one step, with
+  the recommended calculation chosen for each measure: the core contact-centre language (about 70 terms) and the full
+  WFM Ontology. Start a new project from a pack, or add a pack to the project you have. Nothing is locked: change any
+  choice in steps 1 and 2.
+- **Bring a model back.** \`my-ontology.ttl\` holds your vocabulary and model, and step 5 loads it again, also after
+  someone reviewed or edited it outside the builder. Anything in the file the builder does not write is counted and
+  reported, not read. Tables are kept when the file is the same model coming back; otherwise load \`project.json\`.
 - **Nothing you enter is sent anywhere.** To move a project between machines, export \`project.json\` and load it again.
 
 ${steps}

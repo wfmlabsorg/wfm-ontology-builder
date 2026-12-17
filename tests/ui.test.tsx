@@ -89,3 +89,21 @@ test("all five steps render with the example and the guardrails run", async () =
   // The project is kept in this browser.
   expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).name).toBe("Example Contact Centre");
 }, 60000);
+
+test("a starter pack loads from the Start page and the model is drawn as a graph", async () => {
+  await click("Start here");
+  expect(text()).toContain("Quick start: adopt the standard language");
+  expect(text()).toMatch(/Core contact-centre language · \d\d terms/);
+  expect(text()).toMatch(/The full WFM Ontology · \d\d\d terms/);
+  const start = [...root.querySelectorAll("button")].filter(x => x.textContent?.includes("Start a new project with it"));
+  expect(start.length).toBe(2);
+  await act(async () => { (start[1] as unknown as { click(): void }).click(); });
+  expect(text()).toContain("Your model as a graph");
+  expect(text()).toMatch(/1\d\d nodes and \d+ edges/);
+  expect(root.querySelector('svg[aria-label^="Graph of your model"]')).not.toBeNull();
+  // Click a measure: its definition and its links appear.
+  const node = [...root.querySelectorAll('svg[aria-label^="Graph of your model"] g[role="button"]')].find(x => x.getAttribute("aria-label") === "Occupancy, Measures");
+  expect(node).toBeDefined();
+  await act(async () => { node!.dispatchEvent(new win.MouseEvent("click", { bubbles: true }) as unknown as Event); });
+  expect(text()).toContain("computed as →");
+});
