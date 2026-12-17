@@ -1,10 +1,11 @@
+import ModelGraphView from "./ModelGraph";
 import { useState } from "react";
 import { DIRECTION_LABEL, PROPORTION, STANDARD } from "../model/catalog";
 import { DATATYPES, pascal, camel, type LocalProperty } from "../core/project";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
 export default function ModelStep() {
-  return (<><Measures /><Things /><LocalClasses /><LocalProperties /></>);
+  return (<><Measures /><Things /><LocalClasses /><LocalProperties /><ModelGraphView /></>);
 }
 
 function Measures() {

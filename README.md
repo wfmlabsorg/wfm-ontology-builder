@@ -14,6 +14,23 @@ machine, and there is no AI and no server. Matching is by keyword: it finds word
 **New here?** Read [How to use the builder](docs/GUIDE.md). The same guide is on the app's Start page,
 and each step opens with a short panel: what to do, what you get, and what the example shows.
 
+## Quick start
+
+The Start page offers two starter packs, so nobody has to begin from a blank page:
+
+| Pack | What it adopts |
+|---|---|
+| Core contact-centre language (about 70 terms) | The everyday kinds of thing and their relationships, the channels, and ten headline measures, each with the recommended calculation and the time components and counts it is made of. |
+| The full WFM Ontology | Every term the ontology publishes that is not a calculation, and the recommended calculation for each measure that has one. The measures without a recommendation are left for you to choose. |
+
+Start a new project from a pack, or add a pack to the project you have; adding never removes anything or changes a
+calculation you chose. Step 2 then draws the model as a graph: each measure points to its calculation, and each
+calculation to its parts. Click a node to see only what it touches.
+
+`my-ontology.ttl` can be loaded back in step 5, so a model can leave the builder for review or editing and return.
+The loader reads what the builder writes and nothing else: other statements are counted and reported. Tables are kept
+when the file is the same model coming back (same namespace); otherwise load `project.json`.
+
 ## The four steps
 
 | Step | You do | You get |
