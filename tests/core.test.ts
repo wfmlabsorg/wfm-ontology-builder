@@ -21,7 +21,7 @@ const w = (id: string) => WFM + id;
 describe("catalog: parity with the upstream checker", () => {
   test("loads without problems", () => expect(c.model.problems).toEqual([]));
   test("counts", () => {
-    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(231);
+    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(234);
     expect(c.variants.size).toBe(76);
     expect(c.model.components.length).toBe(34);
     expect(c.measures.length).toBe(26);
