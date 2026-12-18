@@ -1,5 +1,5 @@
 # Pinned copy of the WFM Ontology (CC BY 4.0), https://github.com/wfmlabsorg/wfm-ontology
-# Commit 195f0b485662d6d71a3bd8b4723299916543c7c8. Regenerate with: bun run sync-ontology
+# Commit bb45eba39c2e6aaad2d5407c81f0e3c590c38637. Regenerate with: bun run sync-ontology
 @prefix wfm: <https://wfmlabs.org/ontology/>.
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix dct: <http://purl.org/dc/terms/>.
@@ -314,7 +314,8 @@ wfm:WFM-0141 a wfm:MeasureVariant;
     wfm:recommendedBasis <https://www.icmi.com/files/StudentResourcePage/CCF/CCMetricsKPIs.pdf>, <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
     skos:prefLabel "Average speed of answer: queue wait of answered contacts over answered contacts"@en;
     skos:definition "The total queue wait of answered contacts, counting a contact answered at once as zero, divided by answered contacts. The wait runs from entering the queue to being routed to an agent; menus and announcements before the queue, and any time the contact rings at the agent, are outside it."@en;
-    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c entering the queue to c being routed to an agent";
+    wfm:numeratorIncludes wfm:WFM-0241;
+    wfm:denominatorIncludes wfm:WFM-0055;
     wfm:rollUp wfm:RatioOfSums;
     skos:scopeNote "Sources say connected to an agent; it is read here as routed, because the sources that count ringing at the agent add it as an extra part. Abandoned contacts are in neither part. Where a contact overflows from one queue to another, the wait runs from the first queue it entered. ICMI advises reading it by interval: a figure for a whole day averages away the intervals that matter."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Average_Speed_of_Answer_(ASA)>, <https://www.icmi.com/files/StudentResourcePage/CCF/CCMetricsKPIs.pdf>.
@@ -325,7 +326,8 @@ wfm:WFM-0142 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0140;
     skos:prefLabel "Average speed of answer: ring time included"@en;
     skos:definition "The queue wait of answered contacts plus the time each rang at the agent before being picked up, divided by answered contacts. It differs from the queue-wait form only where contacts ring at the agent; with automatic answer the two are equal."@en;
-    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c entering the queue to the agent picking up, including the time it rings at the agent";
+    wfm:numeratorIncludes wfm:WFM-0241, wfm:WFM-0242;
+    wfm:denominatorIncludes wfm:WFM-0055;
     wfm:rollUp wfm:RatioOfSums;
     dct:source <https://www.talkdesk.com/blog/an-overview-of-average-speed-of-answer-in-the-call-center/>, <https://www.dialpad.com/blog/call-asa-average-speed-of-answer/>.
 wfm:WFM-0143 a wfm:MeasureVariant;
@@ -335,7 +337,8 @@ wfm:WFM-0143 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0140;
     skos:prefLabel "Average speed of answer: measured from the start of the contact"@en;
     skos:definition "The time from the contact arriving, including any menu or announcement before the queue, to its being routed to an agent, over answered contacts."@en;
-    wfm:formula "sum over answered contacts c of w(c), divided by the number of answered contacts; w(c) is the time from c arriving to c being routed to an agent, including time in menus before the queue";
+    wfm:numeratorIncludes wfm:WFM-0243, wfm:WFM-0241;
+    wfm:denominatorIncludes wfm:WFM-0055;
     wfm:rollUp wfm:RatioOfSums;
     skos:scopeNote "Usually reported where the customer's whole wait matters more than the queue alone. It is longer than the queue-wait form by the time spent in the menu, which the staffing plan does not control."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Average_Speed_of_Answer_(ASA)>.
@@ -347,7 +350,8 @@ wfm:WFM-0144 a wfm:MeasureVariant;
     skos:prefLabel "Average speed of answer: all offered contacts, time to abandon included"@en;
     skos:altLabel "Average wait including abandons"@en;
     skos:definition "The queue wait of answered contacts plus the time abandoned contacts waited before leaving, divided by offered contacts."@en;
-    wfm:formula "(sum over answered contacts c of w(c) plus sum over abandoned contacts d of v(d)), divided by the number of offered contacts; w(c) is the time from c entering the queue to being routed to an agent, v(d) the time from d entering the queue to leaving it";
+    wfm:numeratorIncludes wfm:WFM-0241, wfm:WFM-0244;
+    wfm:denominatorIncludes wfm:WFM-0054;
     wfm:rollUp wfm:RatioOfSums;
     skos:scopeNote "Koole presents this as one of the choices an average wait must make about abandons. It is shorter than the answered-only form when abandoned contacts leave, on average, sooner than answered contacts are routed, and longer when they leave later."@en;
     dct:source <https://www.gerkoole.com/CCO/downloads/CCO_Koole_first_chapters.pdf>.
@@ -587,6 +591,36 @@ wfm:WFM-0188 a wfm:MeasureVariant;
     skos:definition "The number of intervals in which service level was at or above the service level target, divided by the number of intervals."@en;
     wfm:formula "number of intervals t with SL(t) at or above the target, divided by the number of intervals; intervals with no offered contacts are left out of both parts";
     dct:source <https://www.copc.com/service-level-are-you-measuring-it-the-wrong-way/>, <https://www.parloa.com/knowledge-hub/call-center-service-level-agreement/>.
+wfm:WFM-0241 a wfm:DurationTotal;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0109;
+    skos:prefLabel "Queue wait of answered contacts"@en;
+    skos:altLabel "Answered wait time"@en, "Total delay of answered contacts"@en;
+    skos:definition "The time each answered contact spent in the queue, from entering it to being routed to an agent, added together. A contact answered at once adds zero."@en;
+    skos:scopeNote "Menus and announcements before the queue, and ringing at the agent, are outside it; each has its own total. Where a contact overflows from one queue to another, the wait runs from the first queue it entered."@en.
+wfm:WFM-0242 a wfm:DurationTotal;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0109;
+    skos:prefLabel "Ring time of answered contacts"@en;
+    skos:altLabel "Alerting time"@en;
+    skos:definition "The time each answered contact rang at the agent, from being routed to the agent to being picked up, added together."@en;
+    skos:scopeNote "Zero where contacts are connected automatically. The agent's side of the same seconds is paid time and sits in the partition; this is the customer's clock."@en.
+wfm:WFM-0243 a wfm:DurationTotal;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0109;
+    skos:prefLabel "Pre-queue time of answered contacts"@en;
+    skos:altLabel "Menu time of answered contacts"@en;
+    skos:definition "The time each answered contact spent in menus and announcements, from arriving to entering the queue, added together."@en.
+wfm:WFM-0244 a wfm:DurationTotal;
+    skos:inScheme wfm:contacts;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0109;
+    skos:prefLabel "Queue wait of abandoned contacts"@en;
+    skos:altLabel "Time to abandon, total"@en;
+    skos:definition "The time each abandoned contact spent in the queue, from entering it to leaving it, added together."@en.
 wfm:DEF-0001 a wfm:PublishedDefinition;
     wfm:defines wfm:WFM-0050;
     wfm:publisher "WFM Labs wiki";
@@ -1996,7 +2030,9 @@ wfm:WFM-0172 a wfm:MeasureVariant;
     skos:prefLabel "Average handle time: chat, session length"@en;
     skos:altLabel "Chat session elapsed time"@en, "Contact handle time, chat"@en;
     skos:definition "The time each handled chat session was open with an agent, from assignment to the agent until it ended, divided by handled chat sessions. Sessions overlap, so this is the customer's clock, not the agent's."@en;
-    wfm:formula "sum over handled chat sessions c of (end of c - assignment of c to an agent), divided by the number of handled chat sessions";
+    wfm:numeratorIncludes wfm:WFM-0245;
+    wfm:rollUp wfm:RatioOfSums;
+    wfm:denominatorIncludes wfm:WFM-0034;
     skos:scopeNote "Longer than agent work time by roughly the concurrency actually worked: at two chats at once a session open for ten minutes holds about five minutes of the agent's time. Dividing by the limit, or by an average concurrency, only estimates agent work time; staffing from session length without that division overstates the agents needed."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Chat_Concurrency_and_Handle_Time>, <https://wiki.wfmlabs.org/wiki/Average_Handle_Time>.
 wfm:WFM-0053 a wfm:MeasureVariant;
@@ -2011,10 +2047,18 @@ wfm:WFM-0053 a wfm:MeasureVariant;
     wfm:denominatorIncludes wfm:WFM-0034;
     wfm:rollUp wfm:RatioOfSums;
     dct:source <https://wiki.wfmlabs.org/wiki/Agent_Time_Accounting_Model>, <https://wiki.wfmlabs.org/wiki/Average_Handle_Time>.
+wfm:WFM-0245 a wfm:DurationTotal;
+    skos:inScheme wfm:measures;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0109;
+    skos:prefLabel "Chat session time"@en;
+    skos:altLabel "Chat elapsed time"@en;
+    skos:definition "The time each handled chat session was open with an agent, from assignment to the agent until it ended, added together."@en;
+    skos:scopeNote "An agent handling several chats at once is paid once for time that is counted here once per chat, so this total can exceed the agent's paid time. That is why it is not a part of it."@en.
 wfm:Quantity a rdfs:Class;
     rdfs:subClassOf skos:Concept;
     rdfs:label "Quantity"@en;
-    rdfs:comment "Something a measure adds up: a time component or a count."@en.
+    rdfs:comment "Something a measure adds up: a time component, a count or a duration total."@en.
 wfm:TimeComponent a rdfs:Class;
     rdfs:subClassOf wfm:Quantity;
     rdfs:label "Time component"@en;
@@ -2024,7 +2068,7 @@ wfm:partOf a rdf:Property;
     rdfs:domain wfm:Quantity;
     rdfs:range wfm:Quantity;
     rdfs:label "part of"@en;
-    rdfs:comment "This quantity is contained in the other. The quantities that are part of one parent do not overlap, and together they make up the whole of it. A time component is part of a time component; a count is part of a count."@en.
+    rdfs:comment "This quantity is contained in the other. The quantities that are part of one parent do not overlap, and together they make up the whole of it. A quantity is part of a quantity of its own kind only."@en.
 wfm:tier a rdf:Property;
     rdfs:domain wfm:TimeComponent;
     rdfs:range xsd:integer;
@@ -2059,6 +2103,14 @@ wfm:Count a rdfs:Class;
     rdfs:subClassOf wfm:Quantity;
     rdfs:label "Count"@en;
     rdfs:comment "A number of things, such as handled contacts or employees."@en.
+wfm:DurationTotal a rdfs:Class;
+    rdfs:subClassOf wfm:Quantity;
+    rdfs:label "Duration total"@en;
+    rdfs:comment "An amount of time added up over contacts, or over agent time cut a second way, such as the queue wait of answered contacts or time in adherence. It is not a part of paid time: it has no place in the partition, and is never added to a time component."@en.
+wfm:totalOver a rdf:Property;
+    rdfs:domain wfm:DurationTotal;
+    rdfs:label "total over"@en;
+    rdfs:comment "What the time is added up over: a kind of thing, such as contacts, or the time component the total cuts a second way, such as scheduled time. Stated exactly once."@en.
 wfm:Parameter a rdfs:Class;
     rdfs:subClassOf skos:Concept;
     rdfs:label "Parameter"@en;
@@ -2076,7 +2128,7 @@ wfm:numeratorIncludes a rdf:Property;
     rdfs:domain wfm:MeasureVariant;
     rdfs:range wfm:Quantity;
     rdfs:label "numerator includes"@en;
-    rdfs:comment "A quantity summed into the numerator. Listed quantities must not overlap, and must all be time or all be counts."@en.
+    rdfs:comment "A quantity summed into the numerator. Listed quantities must not overlap, and must all be time components, all counts or all duration totals."@en.
 wfm:numeratorExcludes a rdf:Property;
     rdfs:domain wfm:MeasureVariant;
     rdfs:range wfm:Quantity;
@@ -2984,19 +3036,19 @@ wfm:WFM-0078 a wfm:MeasureVariant;
     wfm:recommendedBasis <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>, <https://www.bradcleveland.com/wp-content/uploads/2022/10/eBook-metrics.pdf>;
     skos:prefLabel "Schedule adherence: share of the shift in the scheduled activity"@en;
     skos:definition "The share of the time units in a shift in which the agent's actual activity matched the scheduled activity."@en;
-    wfm:formula "sum over t of a(t), divided by T; a(t) is 1 when the actual activity in time unit t matches the scheduled activity and 0 otherwise; T is the number of scheduled time units in the period";
+    wfm:formula "sum over t of a(t), divided by T; a(t) is 1 when the actual activity in time unit t matches the scheduled activity and 0 otherwise, so the sum is in-adherence time (WFM-0246); T is the number of scheduled time units in the period";
     skos:scopeNote "The size of the time unit is not fixed by the source, which speaks both of intervals and of minutes. Counting by minute and counting by interval give different results."@en;
     dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
 wfm:WFM-0097 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
-    wfm:minValue 0;
-    wfm:maxValue 1;
+    wfm:rollUp wfm:RatioOfSums;
     wfm:variantOf wfm:WFM-0077;
     skos:prefLabel "Schedule adherence: in-adherence time over in- and out-of-adherence time"@en;
     skos:definition "Time in adherence divided by time in adherence plus time out of adherence. Scheduled time is not the base, so time that is neither does not count."@en;
-    wfm:formula "A divided by (A + N); A is time in adherence and N is time out of adherence";
+    wfm:numeratorIncludes wfm:WFM-0246;
+    wfm:denominatorIncludes wfm:WFM-0246, wfm:WFM-0247;
     dct:source <https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html>.
 wfm:WFM-0079 a wfm:Measure;
     skos:inScheme wfm:workforce;
@@ -3017,7 +3069,7 @@ wfm:WFM-0080 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0079;
     skos:prefLabel "Schedule conformance: by activity, each capped at its schedule"@en;
     skos:definition "For each scheduled activity, the lesser of scheduled and actual time; summed, and divided by total scheduled time."@en;
-    wfm:formula "sum over activities a of min(S(a), R(a)), divided by sum over a of S(a); S is scheduled time and R is actual time in the activity";
+    wfm:formula "sum over activities a of min(S(a), R(a)), divided by sum over a of S(a); S is scheduled time and R is actual time in the activity (WFM-0248)";
     dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
 wfm:WFM-0081 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
@@ -3029,7 +3081,7 @@ wfm:WFM-0081 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0079;
     skos:prefLabel "Schedule conformance: total time, capped at 100 percent"@en;
     skos:definition "Total actual time divided by total scheduled time, capped at one. Extra time in one activity can make up for a shortfall in another."@en;
-    wfm:formula "min(1, sum over a of R(a) divided by sum over a of S(a)); S is scheduled time and R is actual time in the activity";
+    wfm:formula "min(1, sum over a of R(a) divided by sum over a of S(a)); S is scheduled time and R is actual time in the activity (WFM-0248)";
     dct:source <https://wiki.wfmlabs.org/wiki/Adherence_and_Conformance>.
 wfm:WFM-0098 a wfm:MeasureVariant;
     skos:inScheme wfm:workforce;
@@ -3042,7 +3094,7 @@ wfm:WFM-0098 a wfm:MeasureVariant;
     wfm:recommendedBasis <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>, <https://www.nice.com/glossary/schedule-conformance>;
     skos:prefLabel "Schedule conformance: total time, not capped"@en;
     skos:definition "Total actual working time divided by total scheduled time. It exceeds 100 percent when more time is worked than was scheduled."@en;
-    wfm:formula "sum over a of R(a) divided by sum over a of S(a); S is scheduled time and R is actual time in the activity";
+    wfm:formula "sum over a of R(a) divided by sum over a of S(a); S is scheduled time and R is actual time in the activity (WFM-0248)";
     dct:source <https://www.callcentrehelper.com/how-do-i-calculate-schedule-adherence-113912.htm>.
 wfm:WFM-0082 a wfm:Measure;
     skos:inScheme wfm:workforce;
@@ -3108,12 +3160,12 @@ wfm:WFM-0087 a wfm:MeasureVariant;
     wfm:status "draft";
     wfm:unit wfm:Proportion;
     wfm:minValue 0;
-    wfm:dependsOn wfm:WFM-0170, wfm:WFM-0233, wfm:WFM-0234;
+    wfm:dependsOn wfm:WFM-0170, wfm:WFM-0233, wfm:WFM-0234, wfm:WFM-0239;
     wfm:variantOf wfm:WFM-0082;
     skos:prefLabel "Mean absolute scaled error"@en;
     skos:altLabel "MASE"@en;
     skos:definition "Mean absolute error divided by the mean absolute error of a seasonal naive forecast on the training data. Below one beats the naive forecast."@en;
-    wfm:formula "(sum over t of |e(t)| divided by n), divided by (sum over t from m+1 to T of |y(t) - y(t-m)| divided by (T - m)); m is the seasonal period and T the length of the training data";
+    wfm:formula "(sum over t of |e(t)| divided by n), divided by (sum over t from m+1 to T of |y(t) - y(t-m)| divided by (T - m)); m is the seasonal period (WFM-0239), y(t-m) the seasonal naive forecast (WFM-0238) and T the length of the training data";
     dct:source <https://wiki.wfmlabs.org/wiki/Forecast_Accuracy_Metrics>;
     skos:scopeNote "Each series, such as one queue, is scaled by its own naive error. A figure for several series is the mean of their scaled errors, not one error scaled by a pooled naive error."@en.
 wfm:WFM-0088 a wfm:MeasureVariant;
@@ -3216,7 +3268,7 @@ wfm:WFM-0148 a wfm:MeasureVariant;
     wfm:variantOf wfm:WFM-0145;
     skos:prefLabel "Absenteeism rate: missed shifts over scheduled shifts"@en;
     skos:definition "The number of scheduled shifts not worked at all for unplanned reasons, divided by the number of scheduled shifts."@en;
-    wfm:formula "M divided by S; M is the number of scheduled shifts in the period the agent did not work at all for unplanned reasons, and S is the number of scheduled shifts in the period";
+    wfm:formula "M divided by S; M is missed shifts (WFM-0237) and S is scheduled shifts (WFM-0236) in the period";
     wfm:rollUp wfm:RatioOfSums;
     skos:scopeNote "Counts shifts, not hours, so a missed short shift weighs the same as a missed long one. One WFM Labs wiki page gave this form in its prose and the hours form in its formula until it was corrected on 1 December 2026."@en;
     dct:source <https://wiki.wfmlabs.org/w/index.php?title=Contact_Center_Metrics_Glossary&oldid=2298>.
@@ -3477,7 +3529,8 @@ wfm:WFM-0201 a wfm:MeasureVariant;
     wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
     skos:prefLabel "Understaffed time: in agent hours"@en;
     skos:definition "The sum over intervals of required less scheduled agents, where scheduled is lower, times the interval's length."@en;
-    wfm:formula "sum over t of max(r(t) - s(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    wfm:formula "sum over t of max(r(t) - s(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the interval length (WFM-0240) in hours";
+    wfm:dependsOn wfm:WFM-0240;
     dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
 wfm:WFM-0202 a wfm:Measure;
     skos:inScheme wfm:workforce;
@@ -3498,7 +3551,8 @@ wfm:WFM-0203 a wfm:MeasureVariant;
     wfm:recommendedBasis <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>;
     skos:prefLabel "Overstaffed time: in agent hours"@en;
     skos:definition "The sum over intervals of scheduled less required agents, where scheduled is higher, times the interval's length."@en;
-    wfm:formula "sum over t of max(s(t) - r(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the length of an interval in hours";
+    wfm:formula "sum over t of max(s(t) - r(t), 0) times L; s(t) is scheduled agents (WFM-0181), r(t) required agents (WFM-0180) and L the interval length (WFM-0240) in hours";
+    wfm:dependsOn wfm:WFM-0240;
     dct:source <https://docs.infor.com/wfm/2026/en-us/wfmclolh/reporting_birst_user_cloud/lnj1614975615197.html>, <https://help.nicecxone.com/content/metrics/wfmmetrics.htm>.
 wfm:WFM-0204 a wfm:Measure;
     skos:inScheme wfm:workforce;
@@ -3686,3 +3740,68 @@ wfm:WFM-0223 a wfm:MeasureVariant;
     dct:source <https://wiki.wfmlabs.org/wiki/Capacity_Planning_Methods>;
     wfm:dependsOn wfm:WFM-0235;
     wfm:rollUp wfm:RecomputeOverPeriods.
+wfm:WFM-0236 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0113;
+    skos:prefLabel "Scheduled shifts"@en;
+    skos:altLabel "Rostered shifts"@en;
+    skos:definition "The number of shifts agents were scheduled to work in the period."@en;
+    skos:scopeNote "A shift counts in the period it starts in. A shift removed from the schedule before the day, for approved leave for example, is not counted."@en.
+wfm:WFM-0237 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0113;
+    skos:prefLabel "Missed shifts"@en;
+    skos:altLabel "Unplanned absent shifts"@en;
+    skos:definition "The number of scheduled shifts not worked at all, for unplanned reasons."@en;
+    skos:scopeNote "Every missed shift is a scheduled shift (WFM-0236). A shift worked in part, with a late start or an early finish, is not missed: the time lost is counted in hours by the other absenteeism variants."@en.
+wfm:WFM-0238 a wfm:Count;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:counts wfm:WFM-0109;
+    wfm:dependsOn wfm:WFM-0239;
+    skos:prefLabel "Seasonal naive forecast"@en;
+    skos:altLabel "Seasonal naive contacts"@en, "Same period last season"@en;
+    skos:definition "The actual offered contacts for the same queue in the matching period one seasonal period earlier, used as the forecast for this period."@en;
+    skos:scopeNote "A benchmark, not a planning forecast: a method earns its place by beating it. It has no value until one full seasonal period of actuals exists."@en;
+    dct:source <https://otexts.com/fpp3/simple-methods.html>, <https://otexts.com/fpp3/accuracy.html>.
+wfm:WFM-0239 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Seasonal period"@en;
+    skos:altLabel "Seasonal lag"@en, "Season length"@en;
+    skos:definition "The number of periods after which a pattern in demand repeats: with half-hour intervals, 48 for a daily pattern and 336 for a weekly one."@en;
+    skos:scopeNote "Contact demand usually repeats by time of day and by day of week at once. A figure that depends on the seasonal period must say which was used; a week is the usual choice for interval data."@en;
+    dct:source <https://otexts.com/fpp3/simple-methods.html>.
+wfm:WFM-0240 a wfm:Parameter;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    skos:prefLabel "Interval length"@en;
+    skos:altLabel "Interval duration"@en;
+    skos:definition "The length of one interval (WFM-0110), commonly 15, 30 or 60 minutes."@en;
+    skos:scopeNote "A count of agents in an interval is agent time divided by this length, so agent counts turn into agent hours only through it. Figures built on intervals of different lengths are not added or averaged together without converting first."@en.
+wfm:WFM-0246 a wfm:DurationTotal;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0007;
+    skos:prefLabel "In-adherence time"@en;
+    skos:altLabel "Time in adherence"@en;
+    skos:definition "Scheduled time in which the agent's actual activity matched the scheduled activity."@en;
+    skos:scopeNote "What counts as a match, and any grace period around a change of activity, is set by the operation and must be stated with the figure."@en.
+wfm:WFM-0247 a wfm:DurationTotal;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0007;
+    skos:prefLabel "Out-of-adherence time"@en;
+    skos:altLabel "Time out of adherence"@en;
+    skos:definition "Scheduled time in which the agent's actual activity did not match the scheduled activity."@en;
+    skos:scopeNote "In- and out-of-adherence time need not add up to scheduled time: some tools leave out time they cannot judge, such as an approved exception."@en.
+wfm:WFM-0248 a wfm:DurationTotal;
+    skos:inScheme wfm:workforce;
+    wfm:status "draft";
+    wfm:totalOver wfm:WFM-0111;
+    skos:prefLabel "Actual time in scheduled activities"@en;
+    skos:altLabel "Actual time in the activity"@en;
+    skos:definition "The time the agent spent in an activity that was scheduled for them, whether or not at the scheduled moment, added over the activities."@en;
+    skos:scopeNote "It differs from in-adherence time in ignoring when: an hour of work done an hour late is all actual time in the activity and no in-adherence time."@en.

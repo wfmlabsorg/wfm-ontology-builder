@@ -9,7 +9,7 @@ export function useApp(): Ctx { const v = useContext(AppCtx); if (!v) throw new 
 export function useEffective(p: Project, c: Catalog) { return useMemo(() => effective(p, c), [p, c]); }
 
 export const KIND_LABEL: Record<Kind, string> = {
-  TimeComponent: "Time component", Count: "Count", Measure: "Measure", MeasureVariant: "Calculation",
+  TimeComponent: "Time component", Count: "Count", DurationTotal: "Duration total", Measure: "Measure", MeasureVariant: "Calculation",
   EntityType: "Kind of thing", Relationship: "Relationship", Channel: "Channel", Parameter: "Parameter",
   PlanningClass: "Planning class", Standard: "Standard vocabulary",
 };
