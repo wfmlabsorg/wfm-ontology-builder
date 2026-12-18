@@ -52,8 +52,8 @@ export function corePack(c: Catalog): Pack {
 /** The full pack: every term the WFM Ontology publishes, with the recommended calculation wherever one is stated. */
 export function fullPack(c: Catalog): Pack {
   return build(c, "full", "The full WFM Ontology",
-    "Every term the WFM Ontology publishes: all time components, counts, parameters, kinds of thing, relationships and channels, and every measure with its recommended calculation where the ontology states one.",
-    c.measures.map(m => m.iri), ofKinds(c, "TimeComponent", "Count", "Parameter", "PlanningClass", "EntityType", "Relationship", "Channel"));
+    "Every term the WFM Ontology publishes: all time components, counts, duration totals, parameters, kinds of thing, relationships and channels, and every measure with its recommended calculation where the ontology states one.",
+    c.measures.map(m => m.iri), ofKinds(c, "TimeComponent", "Count", "DurationTotal", "Parameter", "PlanningClass", "EntityType", "Relationship", "Channel"));
 }
 
 export const packs = (c: Catalog): Pack[] => [corePack(c), fullPack(c)];

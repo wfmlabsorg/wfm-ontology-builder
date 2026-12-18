@@ -13,7 +13,7 @@ export const SH = "http://www.w3.org/ns/shacl#";
 export const DCT = "http://purl.org/dc/terms/";
 
 /** Classes whose members are ontology terms, not records: a link to one is a link into the vocabulary. */
-export const VOCAB_CLASSES = new Set([WFM + "TimeComponent", WFM + "Channel", WFM + "Count", WFM + "Parameter"]);
+export const VOCAB_CLASSES = new Set([WFM + "TimeComponent", WFM + "Channel", WFM + "Count", WFM + "DurationTotal", WFM + "Parameter"]);
 
 export interface EClass { iri: string; name: string; label: string; source: "wfm" | "standard" | "local" | "result"; parent?: string; definition?: string; variant?: string }
 export interface EProp {

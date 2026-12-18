@@ -4,7 +4,7 @@ import { load, sides, WFM, SKOS, type Model } from "./model";
 const SCHEMA = "https://schema.org/";
 
 export type Kind =
-  | "TimeComponent" | "Count" | "Measure" | "MeasureVariant" | "EntityType" | "Relationship"
+  | "TimeComponent" | "Count" | "DurationTotal" | "Measure" | "MeasureVariant" | "EntityType" | "Relationship"
   | "Channel" | "Parameter" | "PlanningClass" | "Standard";
 
 export interface Term {
@@ -22,7 +22,7 @@ export interface Variant extends Term {
   recommendedReason?: string;
   unit?: string; // IRI
   channel?: string;
-  numerator: string[]; // leaf time-component or count IRIs
+  numerator: string[]; // leaf time-component, count or duration-total IRIs
   denominator: string[];
   formula: string[];
   /** The range the ontology states for a variant given by a formula (wfm:minValue, wfm:maxValue). */
@@ -78,7 +78,7 @@ export const STANDARD: Term[] = [
   ["http://qudt.org/schema/qudt/Unit", "qudt:Unit", "Unit of measure", ["unit of measure", "units"], "A unit, such as seconds or percent. QUDT."],
 ].map(([iri, id, label, alt, definition]) => ({ iri: iri as string, id: id as string, kind: "Standard" as Kind, label: label as string, altLabels: alt as string[], definition: definition as string }));
 
-const KINDS: Kind[] = ["TimeComponent", "Count", "Measure", "MeasureVariant", "EntityType", "Relationship", "Channel", "Parameter", "PlanningClass"];
+const KINDS: Kind[] = ["TimeComponent", "Count", "DurationTotal", "Measure", "MeasureVariant", "EntityType", "Relationship", "Channel", "Parameter", "PlanningClass"];
 
 export function buildCatalog(...turtle: string[]): Catalog {
   const m = load(...turtle);
