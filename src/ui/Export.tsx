@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { generateGate1 } from "../core/gate1";
-import { normalise } from "../core/project";
+import { normalise, type Project } from "../core/project";
 import { checksFile, generateChecks } from "../core/queries";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
@@ -47,6 +47,27 @@ export default function Export() {
     download(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-ontology.zip`, await z.generateAsync({ type: "blob" }));
   };
   const [loadNotes, setLoadNotes] = useState<string[]>([]);
+  const [joined, setJoined] = useState<{ name: string; added: string[]; differences: string[]; notes: string[] } | null>(null);
+  const join = async (f: globalThis.File | undefined) => {
+    if (!f) return;
+    setJoined(null);
+    try {
+      let theirs: Project, notes: string[] = [];
+      if (/\.ttl$/i.test(f.name)) {
+        const { importOntology } = await import("../core/importer");
+        const got = importOntology(await f.text(), c);
+        // What the file does not carry is said once; the note about tables is about loading, not joining.
+        theirs = got.project; notes = got.notes.filter(n => !n.startsWith("Tables and source documents"));
+      } else theirs = normalise(JSON.parse(await f.text()));
+      const { joinProjects } = await import("../core/join");
+      const out = joinProjects(p, theirs, c);
+      const what = out.added.length ? `This adds ${out.added.join("; ")}.` : "It holds nothing you do not already have.";
+      const diff = out.differences.length ? ` There ${out.differences.length === 1 ? "is one difference" : `are ${out.differences.length} differences`}; yours will be kept and each is listed afterwards.` : "";
+      if (!confirm(`Join "${theirs.name}" into "${p.name}"? ${what}${diff}`)) return;
+      set(() => out.project);
+      setJoined({ name: theirs.name, added: out.added, differences: out.differences, notes });
+    } catch (x) { alert(/\.ttl$/i.test(f.name) ? (x instanceof Error ? x.message : String(x)) : "That file is not a project.json from this builder."); }
+  };
   const load = async (f: globalThis.File | undefined) => {
     if (!f) return;
     setLoadNotes([]);
@@ -93,6 +114,18 @@ export default function Export() {
             </li>
           ))}
         </ul>
+      </Section>
+      <Section title="Join someone else's model into yours"
+        hint="Choose a my-ontology.ttl or project.json from a colleague, a partner or another team. What they have and you lack is added. Wherever the two disagree, yours is kept and the difference is listed here, so you decide each one. Their own calculations come in marked as theirs.">
+        <input type="file" accept=".json,application/json,.ttl,text/turtle" onChange={ev => { join(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Join a my-ontology.ttl or project.json into this project" />
+        {joined && (
+          <div className="space-y-1 text-sm" role="status">
+            <p><b>Joined {joined.name}.</b> {joined.added.length ? `Added: ${joined.added.join("; ")}.` : "It held nothing you did not already have."}</p>
+            {joined.differences.length > 0 && <><p className="font-medium">{joined.differences.length === 1 ? "One difference" : `${joined.differences.length} differences`}, yours kept:</p>
+              <ul className="list-disc space-y-0.5 pl-5 text-slate-700">{joined.differences.map(d => <li key={d}>{d}</li>)}</ul></>}
+            {joined.notes.length > 0 && <ul className="list-disc space-y-0.5 pl-5 text-slate-500">{joined.notes.map(d => <li key={d}>{d}</li>)}</ul>}
+          </div>
+        )}
       </Section>
       <Section title="Load a project or a model"
         hint="Open a project.json you exported earlier, or a my-ontology.ttl. The ontology file holds the vocabulary and the model, so it can come back after a review or an edit made outside the builder; tables travel in project.json.">

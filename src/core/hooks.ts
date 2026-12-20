@@ -5,7 +5,7 @@
 import type { Catalog } from "../model/catalog";
 import { withHybrids } from "./hybrid";
 import { WFM } from "../model/model";
-import { slug, type Project } from "./project";
+import { slug, type Project, exactLabels } from "./project";
 import type { Check } from "./queries";
 import { VOCAB_CLASSES, XSD, effective, resultProps, type Effective } from "./schema";
 
@@ -38,7 +38,7 @@ export function hookConfig(p: Project, c: Catalog, e: Effective = effective(p, c
   const vocab: Record<string, string> = {};
   for (const t of [...c.byIri.values()]) if (VOCAB_CLASSES.has(WFM + t.kind) && p.adopted.includes(t.iri))
     for (const l of [t.label, ...t.altLabels]) vocab[l.toLowerCase()] = t.iri;
-  for (const l of p.labels) vocab[l.text.toLowerCase()] = l.term;
+  for (const l of exactLabels(p)) vocab[l.text.toLowerCase()] = l.term;
   return { base: p.base, wfm: WFM, classes, results, vocab, result_props: { value: r.value, on: r.on, period: r.period, variant: r.variant } };
 }
 

@@ -3,6 +3,7 @@ import type { Catalog } from "../model/catalog";
 import { hybridFindings, withHybrids } from "./hybrid";
 import { PROPORTION } from "../model/catalog";
 import type { Project } from "./project";
+import { exactLabels } from "./project";
 import { effective, type Effective } from "./schema";
 
 export interface Finding { severity: "Error" | "Warning"; where: string; message: string }
@@ -22,10 +23,10 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
 
   // Your words: each must mean one thing, and must not be the name of a different defined term.
   const byText = new Map<string, Set<string>>();
-  for (const l of p.labels) { const k = l.text.trim().toLowerCase(); byText.set(k, new Set([...(byText.get(k) ?? []), l.term])); }
+  for (const l of exactLabels(p)) { const k = l.text.trim().toLowerCase(); byText.set(k, new Set([...(byText.get(k) ?? []), l.term])); }
   for (const [text, ts] of byText) if (ts.size > 1)
     out.push({ severity: "Error", where: `"${text}"`, message: `means ${[...ts].map(c.label).join(" and ")}. A word with two meanings is how definitions drift.` });
-  for (const l of p.labels) {
+  for (const l of exactLabels(p)) {
     const clash = c.terms.find(t => t.iri !== l.term && [t.label, ...t.altLabels].some(x => x.toLowerCase() === l.text.trim().toLowerCase()));
     if (clash) out.push({ severity: "Warning", where: `"${l.text}"`, message: `you use it for ${c.label(l.term)}, but in the WFM Ontology it names ${clash.label} (${clash.id}). Expect confusion with outside benchmarks.` });
   }
