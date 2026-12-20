@@ -38,6 +38,7 @@ export const GUIDE: StepGuide[] = [
     why: "A vocabulary says what words mean; an ontology says what follows from them. Once a queue “requires skill” and an agent “has skill”, a machine can work out who is eligible for what.",
     todo: [
       "For each measure, pick the calculation you actually compute. The recommended one is marked with the reason; the numerator and denominator are shown.",
+      "If none of the published calculations is how you compute a measure, make your own version: start from the nearest one and tick what you count on top and underneath. It is saved as yours, marked local, and shows where it differs from the standard.",
       "Adopt the kinds of thing (Agent, Queue, Skill…) and the relationships between them that you keep records for.",
       "Give relationships traits where they hold: “only one” (an agent is in one team), “carries through a chain”, or a name read the other way (“handles” for “is handled by”).",
       "Add your own kinds of thing and properties, each with a parent or a range.",
@@ -91,6 +92,7 @@ export const GLOSSARY: [string, string][] = [
   ["Ontology", "A model of the kinds of thing in a field and how they relate, precise enough for a machine to reason with."],
   ["Knowledge graph", "Facts stored as links between things: agent a01 is a member of team t-voice-1."],
   ["Guardrail", "A check that data or an AI agent's output must pass before it is used."],
+  ["Hybrid (your own calculation)", "A standard measure computed your way: built from standard quantities, kept in your own files and marked as yours, never part of the WFM Ontology."],
   ["SKOS", "The W3C standard for vocabularies: preferred and alternative labels, broader and narrower."],
   ["RDF / Turtle", "The W3C standard for facts as subject–link–object, and the plain-text format the files use."],
   ["OWL", "The W3C standard for modelling: classes, properties and traits such as “only one value”."],

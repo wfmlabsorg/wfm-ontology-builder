@@ -6,6 +6,15 @@ export const DATATYPES: Datatype[] = ["string", "integer", "decimal", "boolean",
 /** A word or code used in your operation, tied to a WFM term or a standard term. */
 export interface LocalLabel { text: string; term: string }
 
+/** A calculation of your own for a standard measure: it starts from a standard calculation and changes
+ *  which quantities are counted on top and underneath. Kept in your namespace and marked as yours. */
+export interface Hybrid {
+  id: string; label: string;
+  basedOn: string; // the standard calculation it started from; the measure is that calculation's measure
+  numerator: string[]; denominator: string[]; // leaf time components, counts or duration totals
+  definition?: string;
+}
+
 /** A class of your own, for something the WFM Ontology does not cover. */
 export interface LocalClass { id: string; label: string; parent?: string; definition?: string }
 
@@ -39,6 +48,7 @@ export interface Project {
   labels: LocalLabel[];
   adopted: string[]; // WFM and standard term IRIs in use
   variants: Record<string, string>; // measure IRI → the variant you compute
+  hybrids: Hybrid[]; // calculations of your own
   targets: Record<string, { min?: number; max?: number }>; // variant IRI → target band
   required: { cls: string; prop: string }[]; // links a thing of this class must have
   classes: LocalClass[];
@@ -51,7 +61,7 @@ export interface Project {
 
 export const emptyProject = (): Project => ({
   version: 1, name: "My operation", base: "https://example.org/my-operation/", description: "",
-  labels: [], adopted: [], variants: {}, targets: {}, required: [], classes: [], properties: [], datasets: [],
+  labels: [], adopted: [], variants: {}, hybrids: [], targets: {}, required: [], classes: [], properties: [], datasets: [],
   sources: [], traits: {}, rulesOff: [],
 });
 

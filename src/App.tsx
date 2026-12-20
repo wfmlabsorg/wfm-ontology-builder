@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ontologyTtl from "./data/wfm-ontology.ttl?raw";
 import { buildCatalog } from "./model/catalog";
+import { withHybrids } from "./core/hybrid";
 import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
 import { sampleProject } from "./core/sample";
 import { applyPack, packProject, type Pack } from "./core/packs";
@@ -23,8 +24,9 @@ const STEPS = [
 type StepId = (typeof STEPS)[number]["id"];
 
 export default function App() {
-  const c = useMemo(() => buildCatalog(ontologyTtl), []);
+  const standard = useMemo(() => buildCatalog(ontologyTtl), []);
   const [p, setP] = useState<Project>(() => loadLocal() ?? sampleProject());
+  const c = useMemo(() => withHybrids(standard, p), [standard, p.hybrids, p.base]);
   const [step, setStep] = useState<StepId>(() => {
     const h = location.hash.slice(1);
     return STEPS.some(s => s.id === h) ? (h as StepId) : "start";

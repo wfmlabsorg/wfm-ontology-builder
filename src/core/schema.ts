@@ -3,6 +3,7 @@
 import type { Catalog } from "../model/catalog";
 import { WFM } from "../model/model";
 import { pascal, camel, type Datatype, type Project } from "./project";
+import { withHybrids } from "./hybrid";
 
 export const XSD = "http://www.w3.org/2001/XMLSchema#";
 export const RDFS = "http://www.w3.org/2000/01/rdf-schema#";
@@ -36,6 +37,7 @@ export interface Effective {
 }
 
 export function effective(p: Project, c: Catalog): Effective {
+  c = withHybrids(c, p);
   const base = p.base;
   const term = (name: string) => base + name;
   const adopted = new Set(p.adopted);
@@ -52,7 +54,8 @@ export function effective(p: Project, c: Catalog): Effective {
   const results: EClass[] = [];
   for (const m of c.measures) {
     const v = p.variants[m.iri];
-    if (!v || !adopted.has(m.iri)) continue;
+    // A calculation that is no longer in the model yields no result class; the model checks report it.
+    if (!v || !adopted.has(m.iri) || !c.variants.has(v)) continue;
     const name = pascal(m.label) + "Result";
     results.push({ iri: term(name), name, label: `${m.label} result`, source: "result", variant: v, definition: `A reported value of ${m.label}, computed as: ${c.label(v)}.` });
   }

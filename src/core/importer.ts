@@ -7,12 +7,15 @@ import { WFM } from "../model/model";
 import { camel, emptyProject, type Datatype, DATATYPES, type Project, type Traits } from "./project";
 import { DCT, OWL, RDF, RDFS, SKOS, XSD, resultProps } from "./schema";
 import { derived } from "./rules";
+import { HYBRID_PATH, withHybrids } from "./hybrid";
+import { PROV } from "./rdf";
 
 export interface Imported { project: Project; notes: string[]; unread: number }
 
 const TYPE = RDF + "type";
 
 export function importOntology(ttl: string, c: Catalog, current?: Project): Imported {
+  c = c.standard ?? c; // the file's own calculations are read from the file, never taken from the open project
   let store: Store;
   try { store = new Store(new Parser().parse(ttl)); } catch (x) { throw new Error(`The file is not valid Turtle: ${x instanceof Error ? x.message : String(x)}`); }
   const onts = store.getSubjects(TYPE, OWL + "Ontology", null).map(s => s.value).filter(s => store.countQuads(s, OWL + "imports", WFM, null) > 0);
@@ -36,7 +39,19 @@ export function importOntology(ttl: string, c: Catalog, current?: Project): Impo
   p.adopted = adopted.filter(known);
   const dropped = adopted.filter(i => !known(i));
   if (dropped.length) notes.push(`${dropped.length} adopted term${dropped.length > 1 ? "s are" : " is"} not in this builder's copy of the WFM Ontology and ${dropped.length > 1 ? "were" : "was"} left out: ${dropped.map(i => i.replace(WFM, "")).join(", ")}.`);
-  for (const v of objs(base, t("computes"))) { const m = c.variants.get(v)?.measure; if (m) p.variants[m] = v; else notes.push(`The calculation ${v.replace(WFM, "")} is not in this builder's copy of the WFM Ontology and was left out.`); }
+  // Calculations of your own come first: one of them may be the calculation a measure is computed with.
+  for (const s of ofType(WFM + "MeasureVariant")) {
+    if (!s.startsWith(t(HYBRID_PATH))) continue;
+    const id = s.slice(t(HYBRID_PATH).length), label = one(s, SKOS + "prefLabel") ?? id, definition = one(s, SKOS + "definition"), basedOn = one(s, PROV + "wasDerivedFrom");
+    const numerator = objs(s, WFM + "numeratorIncludes").sort(), denominator = objs(s, WFM + "denominatorIncludes").sort();
+    objs(s, WFM + "variantOf"); objs(s, WFM + "unit"); objs(s, RDFS + "isDefinedBy");
+    const missing = [...numerator, ...denominator].filter(q => !known(q));
+    if (!basedOn || !c.variants.has(basedOn)) { notes.push(`Your calculation "${label}" starts from a calculation that is not in this builder's copy of the WFM Ontology, and was left out.`); continue; }
+    if (missing.length) { notes.push(`Your calculation "${label}" uses ${missing.map(i => i.replace(WFM, "")).join(", ")}, which ${missing.length > 1 ? "are" : "is"} not in this builder's copy of the WFM Ontology, and was left out.`); continue; }
+    p.hybrids.push({ id, label, basedOn, numerator, denominator, ...(definition ? { definition } : {}) });
+  }
+  c = withHybrids(c, p);
+  for (const v of objs(base, t("computes"))) { const m = c.variants.get(v)?.measure; if (m) p.variants[m] = v; else notes.push(`The calculation ${v.replace(WFM, "").replace(base, "")} is not in this builder's copy of the WFM Ontology and was left out.`); }
 
   for (const s of ofType(SKOS + "Concept")) {
     objs(s, SKOS + "inScheme");

@@ -53,10 +53,11 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 **What you do**
 
 1. For each measure, pick the calculation you actually compute. The recommended one is marked with the reason; the numerator and denominator are shown.
-2. Adopt the kinds of thing (Agent, Queue, Skill…) and the relationships between them that you keep records for.
-3. Give relationships traits where they hold: “only one” (an agent is in one team), “carries through a chain”, or a name read the other way (“handles” for “is handled by”).
-4. Add your own kinds of thing and properties, each with a parent or a range.
-5. Read the graph at the foot of the page: each measure points to its calculation, and each calculation to the time components and counts it is made of. Click a node to see only what it touches.
+2. If none of the published calculations is how you compute a measure, make your own version: start from the nearest one and tick what you count on top and underneath. It is saved as yours, marked local, and shows where it differs from the standard.
+3. Adopt the kinds of thing (Agent, Queue, Skill…) and the relationships between them that you keep records for.
+4. Give relationships traits where they hold: “only one” (an agent is in one team), “carries through a chain”, or a name read the other way (“handles” for “is handled by”).
+5. Add your own kinds of thing and properties, each with a parent or a range.
+6. Read the graph at the foot of the page: each measure points to its calculation, and each calculation to the time components and counts it is made of. Click a node to see only what it touches.
 
 **What you get.** An OWL and RDFS model that imports the WFM Ontology, with your additions in your own namespace.
 
@@ -125,6 +126,7 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 | Ontology | A model of the kinds of thing in a field and how they relate, precise enough for a machine to reason with. |
 | Knowledge graph | Facts stored as links between things: agent a01 is a member of team t-voice-1. |
 | Guardrail | A check that data or an AI agent's output must pass before it is used. |
+| Hybrid (your own calculation) | A standard measure computed your way: built from standard quantities, kept in your own files and marked as yours, never part of the WFM Ontology. |
 | SKOS | The W3C standard for vocabularies: preferred and alternative labels, broader and narrower. |
 | RDF / Turtle | The W3C standard for facts as subject–link–object, and the plain-text format the files use. |
 | OWL | The W3C standard for modelling: classes, properties and traits such as “only one value”. |

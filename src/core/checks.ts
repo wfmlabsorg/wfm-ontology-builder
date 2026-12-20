@@ -1,5 +1,6 @@
 // Model checks: problems in the ontology you are building, found before any data is loaded.
 import type { Catalog } from "../model/catalog";
+import { hybridFindings, withHybrids } from "./hybrid";
 import { PROPORTION } from "../model/catalog";
 import type { Project } from "./project";
 import { effective, type Effective } from "./schema";
@@ -15,6 +16,7 @@ export function uncovered(c: Catalog, tracked: Set<string>, side: string[]): str
 }
 
 export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c)): Finding[] {
+  c = withHybrids(c, p);
   const out: Finding[] = [];
   const adopted = new Set(p.adopted);
 
@@ -35,7 +37,7 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
     const v = p.variants[m.iri];
     if (!v) { out.push({ severity: "Error", where: m.label, message: "no calculation chosen. Two teams can report the same name from different formulas." }); continue; }
     const vv = c.variants.get(v);
-    if (!vv) continue;
+    if (!vv) { out.push({ severity: "Error", where: m.label, message: "the calculation chosen is no longer in the model. Choose another." }); continue; }
     if (tracked.size) {
       const miss = [...uncovered(c, tracked, vv.numerator), ...uncovered(c, tracked, vv.denominator)];
       if (miss.length) out.push({ severity: "Warning", where: m.label, message: `${vv.label} needs ${[...new Set(miss)].map(c.label).join(", ")}, which you do not track.` });
@@ -46,6 +48,9 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
     if (tg && tg.min !== undefined && tg.max !== undefined && tg.min > tg.max)
       out.push({ severity: "Error", where: m.label, message: "the target band's minimum is above its maximum." });
   }
+
+  // Calculations of your own: each must add up, and should differ from every standard one.
+  for (const h of p.hybrids) for (const f of hybridFindings(c, h)) out.push({ ...f, where: h.label });
 
   // Relationships: both ends should be kinds of thing you keep records of.
   const classes = new Set(e.classes.map(k => k.iri));
