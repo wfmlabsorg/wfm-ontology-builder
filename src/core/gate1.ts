@@ -4,6 +4,7 @@ import type { Catalog } from "../model/catalog";
 import { withHybrids } from "./hybrid";
 import { boundsText, PROPORTION, valueBounds } from "../model/catalog";
 import type { Datatype, Project } from "./project";
+import { exactLabels } from "./project";
 import { VOCAB_CLASSES, effective, type EClass, type EProp, type Effective } from "./schema";
 
 const JSON_TYPE: Record<Datatype, object> = {
@@ -18,7 +19,7 @@ function vocabValues(p: Project, c: Catalog, e: Effective, range: string): strin
   const allowed = e.adoptedOfKind(kind);
   const pool = allowed.length ? allowed : [...c.byIri.values()].filter(t => t.kind === kind).map(t => t.iri);
   const ids = pool.map(i => c.byIri.get(i)!.id);
-  const labels = p.labels.filter(l => pool.includes(l.term)).map(l => l.text);
+  const labels = exactLabels(p).filter(l => pool.includes(l.term)).map(l => l.text);
   return [...new Set([...labels, ...ids])];
 }
 

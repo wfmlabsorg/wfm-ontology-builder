@@ -138,3 +138,17 @@ test("a calculation of your own is built from a standard one and becomes the one
   expect(after.hybrids).toEqual([]);
   expect(Object.values(after.variants).some((v: unknown) => String(v).includes("calculation/"))).toBe(false);
 });
+
+test("your words say how firmly they match, and the export step offers to join another model", async () => {
+  await click("Load example");
+  await click("Taxonomy", "nav button");
+  const how = root.querySelector('select[aria-label="How firmly it matches"]');
+  expect([...how!.querySelectorAll("option")].map(o => o.textContent)).toEqual(["means exactly", "is close to", "could mean"]);
+  // Changing a word to "is close to" is saved with the project.
+  const first = [...root.querySelectorAll('select[aria-label^="How firmly "]')][1] as unknown as { value: string; dispatchEvent(e: unknown): void };
+  await act(async () => { first.value = "close"; first.dispatchEvent(new win.Event("change", { bubbles: true })); });
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).labels[0].match).toBe("close");
+  await click("Export", "nav button");
+  expect(text()).toContain("Join someone else's model into yours");
+  expect(root.querySelector('input[aria-label="Join a my-ontology.ttl or project.json into this project"]')).not.toBeNull();
+});

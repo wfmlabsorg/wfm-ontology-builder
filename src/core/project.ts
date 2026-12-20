@@ -3,8 +3,18 @@
 export type Datatype = "string" | "integer" | "decimal" | "boolean" | "date";
 export const DATATYPES: Datatype[] = ["string", "integer", "decimal", "boolean", "date"];
 
-/** A word or code used in your operation, tied to a WFM term or a standard term. */
-export interface LocalLabel { text: string; term: string }
+/** How firmly a word of yours is tied to a term. Only an exact match makes the word stand for the term in data. */
+export type MatchStrength = "exact" | "close" | "related";
+export const MATCHES: { id: MatchStrength; says: string; skos: string; help: string }[] = [
+  { id: "exact", says: "means exactly", skos: "exactMatch", help: "The same thing. Your word may be used wherever the term is expected." },
+  { id: "close", says: "is close to", skos: "closeMatch", help: "Nearly the same, with a known difference. Recorded for readers; not accepted in place of the term." },
+  { id: "related", says: "could mean", skos: "relatedMatch", help: "Not settled yet, or it depends on who says it. Recorded as an open question." },
+];
+/** A word or code used in your operation, tied to a WFM term or a standard term. No match stated means exact. */
+export interface LocalLabel { text: string; term: string; match?: MatchStrength }
+export const strength = (l: LocalLabel): MatchStrength => l.match ?? "exact";
+/** The words that stand for a term in data: exact matches only. */
+export const exactLabels = (p: Pick<Project, "labels">) => p.labels.filter(l => strength(l) === "exact");
 
 /** A calculation of your own for a standard measure: it starts from a standard calculation and changes
  *  which quantities are counted on top and underneath. Kept in your namespace and marked as yours. */
@@ -13,6 +23,7 @@ export interface Hybrid {
   basedOn: string; // the standard calculation it started from; the measure is that calculation's measure
   numerator: string[]; denominator: string[]; // leaf time components, counts or duration totals
   definition?: string;
+  origin?: string; // where it came from, when it was joined in from someone else's model: its address there
 }
 
 /** A class of your own, for something the WFM Ontology does not cover. */

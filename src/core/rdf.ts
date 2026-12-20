@@ -5,7 +5,7 @@ import { hybridIri, withHybrids } from "./hybrid";
 import { WFM } from "../model/model";
 import { cellValues, parseCsv } from "./csv";
 import { resolveTerm } from "./match";
-import { slug, type Datatype, type Project, RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE } from "./project";
+import { slug, type Datatype, type Project, RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE, exactLabels, MATCHES, strength, type LocalLabel } from "./project";
 import { DCT, OWL, RDF, RDFS, SKOS, XSD, effective, resultProps, type Effective } from "./schema";
 import { derived, inverseIri } from "./rules";
 
@@ -74,6 +74,8 @@ export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p
     add(v.iri, SKOS + "definition", en(v.definition));
     add(v.iri, WFM + "variantOf", v.measure);
     add(v.iri, PROV + "wasDerivedFrom", h.basedOn);
+    add(v.iri, SKOS + "closeMatch", h.basedOn);
+    if (h.origin) add(v.iri, DCT + "source", h.origin);
     add(v.iri, RDFS + "isDefinedBy", ont);
     if (v.unit) add(v.iri, WFM + "unit", v.unit);
     for (const q of v.numerator) add(v.iri, WFM + "numeratorIncludes", q);
@@ -84,12 +86,13 @@ export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p
   const scheme = e.term("vocabulary");
   add(scheme, RDF + "type", SKOS + "ConceptScheme");
   add(scheme, SKOS + "prefLabel", en(`${p.name}: vocabulary`));
+  const skosOf = (l: LocalLabel) => SKOS + MATCHES.find(x => x.id === strength(l))!.skos;
   for (const l of p.labels) {
     const s = e.term("label/" + slug(l.text));
     add(s, RDF + "type", SKOS + "Concept");
     add(s, SKOS + "inScheme", scheme);
     add(s, SKOS + "prefLabel", en(l.text));
-    add(s, SKOS + "exactMatch", l.term);
+    add(s, skosOf(l), l.term);
   }
 
   // Model: classes and properties of your own, and a result class per measure you compute.
@@ -173,7 +176,7 @@ export function dataQuads(p: Project, c: Catalog, e: Effective = effective(p, c)
     if (fit.length === 1 || (fit.length && !ranges.length)) return fit[0].iri;
     if (fit.length > 1) { notes.push(`${where}: "${value}" names more than one record; the first is used`); return fit[0].iri; }
     // Not a record: it may be a vocabulary term, by WFM id, by one of your labels or by its own label.
-    const t = resolveTerm(value, terms, p.labels);
+    const t = resolveTerm(value, terms, exactLabels(p));
     if (t) return t;
     notes.push(`${where}: "${value}" matches no record and no term; kept as an unknown link`);
     return p.base + "id/unknown/" + slug(value);

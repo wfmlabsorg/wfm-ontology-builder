@@ -4,7 +4,7 @@
 import { Parser, Store } from "n3";
 import type { Catalog } from "../model/catalog";
 import { WFM } from "../model/model";
-import { camel, emptyProject, type Datatype, DATATYPES, type Project, type Traits } from "./project";
+import { camel, emptyProject, type Datatype, DATATYPES, MATCHES, type Project, type Traits } from "./project";
 import { DCT, OWL, RDF, RDFS, SKOS, XSD, resultProps } from "./schema";
 import { derived } from "./rules";
 import { HYBRID_PATH, withHybrids } from "./hybrid";
@@ -44,19 +44,21 @@ export function importOntology(ttl: string, c: Catalog, current?: Project): Impo
     if (!s.startsWith(t(HYBRID_PATH))) continue;
     const id = s.slice(t(HYBRID_PATH).length), label = one(s, SKOS + "prefLabel") ?? id, definition = one(s, SKOS + "definition"), basedOn = one(s, PROV + "wasDerivedFrom");
     const numerator = objs(s, WFM + "numeratorIncludes").sort(), denominator = objs(s, WFM + "denominatorIncludes").sort();
-    objs(s, WFM + "variantOf"); objs(s, WFM + "unit"); objs(s, RDFS + "isDefinedBy");
+    objs(s, WFM + "variantOf"); objs(s, WFM + "unit"); objs(s, RDFS + "isDefinedBy"); objs(s, SKOS + "closeMatch");
+    const origin = one(s, DCT + "source");
     const missing = [...numerator, ...denominator].filter(q => !known(q));
     if (!basedOn || !c.variants.has(basedOn)) { notes.push(`Your calculation "${label}" starts from a calculation that is not in this builder's copy of the WFM Ontology, and was left out.`); continue; }
     if (missing.length) { notes.push(`Your calculation "${label}" uses ${missing.map(i => i.replace(WFM, "")).join(", ")}, which ${missing.length > 1 ? "are" : "is"} not in this builder's copy of the WFM Ontology, and was left out.`); continue; }
-    p.hybrids.push({ id, label, basedOn, numerator, denominator, ...(definition ? { definition } : {}) });
+    p.hybrids.push({ id, label, basedOn, numerator, denominator, ...(definition ? { definition } : {}), ...(origin ? { origin } : {}) });
   }
   c = withHybrids(c, p);
   for (const v of objs(base, t("computes"))) { const m = c.variants.get(v)?.measure; if (m) p.variants[m] = v; else notes.push(`The calculation ${v.replace(WFM, "").replace(base, "")} is not in this builder's copy of the WFM Ontology and was left out.`); }
 
   for (const s of ofType(SKOS + "Concept")) {
     objs(s, SKOS + "inScheme");
-    const text = one(s, SKOS + "prefLabel"), term = one(s, SKOS + "exactMatch");
-    if (text && term) p.labels.push({ text, term });
+    const text = one(s, SKOS + "prefLabel");
+    // An exact match is stored without a strength, as it always was.
+    if (text) for (const m of MATCHES) for (const term of objs(s, SKOS + m.skos)) p.labels.push(m.id === "exact" ? { text, term } : { text, term, match: m.id });
   }
 
   // Classes and properties of your own are those in your namespace; the result classes and the builder's own terms are written again on export.

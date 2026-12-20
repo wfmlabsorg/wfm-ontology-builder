@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactElement } from "react";
 import { IDEAS, ideaOf, matchAll } from "../core/match";
+import { MATCHES, strength, type MatchStrength } from "../core/project";
 import { Section, TermBadge, TermPicker, KIND_LABEL, toggle, useApp } from "./shared";
 
 export default function Taxonomy() {
@@ -90,27 +91,37 @@ function LocalWords() {
   const { c, p, set } = useApp();
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
+  const [how, setHow] = useState<MatchStrength>("exact");
   const terms = useMemo(() => [...c.byIri.values()].filter(t => t.kind !== "MeasureVariant"), [c]);
   const add = () => {
     if (!text.trim() || !term) return;
-    set(q => ({ ...q, labels: [...q.labels, { text: text.trim(), term }], adopted: q.adopted.includes(term) ? q.adopted : [...q.adopted, term] }));
-    setText(""); setTerm("");
+    set(q => ({ ...q, labels: [...q.labels, how === "exact" ? { text: text.trim(), term } : { text: text.trim(), term, match: how }], adopted: q.adopted.includes(term) ? q.adopted : [...q.adopted, term] }));
+    setText(""); setTerm(""); setHow("exact");
   };
   return (
     <Section title="Your words"
-      hint={<>Tie the words and codes your systems use to the term they mean: “AUX 3” → Training. Each becomes a <span className="mono">skos:Concept</span> with <span className="mono">skos:exactMatch</span>, and an allowed value in your Gate 1 schema.</>}>
-      <div className="grid gap-2 md:grid-cols-[1fr_2fr_auto]">
+      hint={<>Tie the words and codes your systems use to the term they mean: “AUX 3” → Training. Say how firmly: “means exactly” makes your word an allowed value wherever the term is expected; “is close to” and “could mean” record the link for readers without letting the word stand in for the term. Each becomes a <span className="mono">skos:Concept</span> with <span className="mono">skos:exactMatch</span>, <span className="mono">closeMatch</span> or <span className="mono">relatedMatch</span>.</>}>
+      <div className="grid gap-2 md:grid-cols-[1fr_auto_2fr_auto]">
         <input className="input" placeholder="Your word or code, e.g. AUX 3" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} aria-label="Your word" />
-        <TermPicker terms={terms} value={term} onChange={setTerm} placeholder="…means this term" />
+        <select className="input w-auto" value={how} onChange={e => setHow(e.target.value as MatchStrength)} aria-label="How firmly it matches" title={MATCHES.find(m => m.id === how)!.help}>
+          {MATCHES.map(m => <option key={m.id} value={m.id}>{m.says}</option>)}
+        </select>
+        <TermPicker terms={terms} value={term} onChange={setTerm} placeholder="…this term" />
         <button className="btn-primary" onClick={add} disabled={!text.trim() || !term}>Add</button>
       </div>
       {p.labels.length > 0 && (
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-slate-500"><th className="py-1">Your word</th><th>Means</th><th /></tr></thead>
+          <thead><tr className="text-left text-slate-500"><th className="py-1">Your word</th><th>How firmly</th><th>Term</th><th /></tr></thead>
           <tbody>
             {p.labels.map((l, i) => (
               <tr key={i} className="border-t border-slate-100">
                 <td className="py-1 font-medium">{l.text}</td>
+                <td>
+                  <select className="input w-auto py-0 text-xs" value={strength(l)} aria-label={`How firmly ${l.text} matches`} title={MATCHES.find(m => m.id === strength(l))!.help}
+                    onChange={e => set(q => ({ ...q, labels: q.labels.map((x, j) => j !== i ? x : e.target.value === "exact" ? { text: x.text, term: x.term } : { ...x, match: e.target.value as MatchStrength }) }))}>
+                    {MATCHES.map(m => <option key={m.id} value={m.id}>{m.says}</option>)}
+                  </select>
+                </td>
                 <td>{c.label(l.term)} <span className="mono text-slate-400">{c.byIri.get(l.term)?.id}</span></td>
                 <td className="text-right"><button className="text-xs text-danger" onClick={() => set(q => ({ ...q, labels: q.labels.filter((_, j) => j !== i) }))}>remove</button></td>
               </tr>

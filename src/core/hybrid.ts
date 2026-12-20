@@ -16,7 +16,8 @@ export function newHybridId(p: Pick<Project, "hybrids">, label: string): string 
 }
 
 const sorted = (xs: string[]) => [...new Set(xs)].sort();
-const same = (a: string[], b: string[]) => { const x = sorted(a), y = sorted(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
+/** True when two sides count the same quantities, in any order. */
+export const sameQuantities = (a: string[], b: string[]) => { const x = sorted(a), y = sorted(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
 
 /** What a calculation of yours changes from the one it started from. */
 export function hybridDiff(cat: Catalog, h: Pick<Hybrid, "basedOn" | "numerator" | "denominator">) {
@@ -61,7 +62,7 @@ export function hybridFindings(cat: Catalog, h: Hybrid): { severity: "Error" | "
     if (wrong.length) out.push({ severity: "Error", message: `${where} it has ${wrong.map(k => KIND_WORD[k]).join(" and ")}, where ${from.label} has ${[...allowed].map(k => KIND_WORD[k]).join(" and ")}. The result would not be the same kind of number.` });
   }
   if (out.length) return out;
-  const twin = c.measures.find(x => x.iri === from.measure)?.variants.find(v => v.numerator.length > 0 && same(v.numerator, h.numerator) && same(v.denominator, h.denominator));
+  const twin = c.measures.find(x => x.iri === from.measure)?.variants.find(v => v.numerator.length > 0 && sameQuantities(v.numerator, h.numerator) && sameQuantities(v.denominator, h.denominator));
   if (twin) out.push({ severity: "Warning", message: `it counts exactly what ${twin.label} (${twin.id}) counts. Use the standard calculation, so that others can compare with you.` });
   return out;
 }

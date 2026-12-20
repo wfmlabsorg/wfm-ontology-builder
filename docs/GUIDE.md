@@ -37,10 +37,10 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 1. Describe your operation in a few sentences. The builder suggests the WFM and standard terms your words match, each with the reason. Keyword matching only: it finds words, not meaning.
 2. Add documents in your customers' and agents' own words (questions, chat logs, notes). They suggest terms from the bottom up.
 3. Adopt the terms that fit. Tick “Group by idea” to browse them by what they describe.
-4. Under “Your words”, tie each code your systems use to the term it means: AUX 3 → Training.
+4. Under “Your words”, tie each code your systems use to the term it means: AUX 3 → Training. Say how firmly: “means exactly”, “is close to” or “could mean”. Only an exact match lets your word stand in for the term in data.
 5. Tick the parts of paid time you actually track.
 
-**What you get.** A SKOS vocabulary: each of your words linked to a defined term with skos:exactMatch. These become the allowed values in step 4.
+**What you get.** A SKOS vocabulary: each of your words linked to a defined term with skos:exactMatch, closeMatch or relatedMatch. The exact matches become the allowed values in step 4.
 
 **In the example.** Ten agent-state codes such as AUX 3 Training are tied to WFM time components, and a file of customer questions suggests terms such as Queue, Chat and Answered contacts.
 
@@ -107,6 +107,7 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 1. Download the files singly or as one zip.
 2. For Claude Code or the Agent SDK, copy the hooks/ folder and follow its README: the pre- and post-tool-use hooks run Gate 1 and Gate 2.
 3. Keep project.json: load it again here later to carry on.
+4. To combine with a colleague, a partner or another team, join their my-ontology.ttl or project.json into yours. What you lack is added; where you disagree, yours is kept and each difference is listed.
 
 **What you get.** my-ontology.ttl, data.ttl, shapes.ttl, checks.rq, rules.rq, schema.json, models.py, project.json and hooks/.
 

@@ -3,6 +3,7 @@
 // record is loaded; step 3 shows the records.
 import type { Catalog } from "../model/catalog";
 import { withHybrids } from "./hybrid";
+import { MATCHES, strength } from "./project";
 import type { Project } from "./project";
 import { effective, type Effective } from "./schema";
 
@@ -52,7 +53,7 @@ export function modelGraph(p: Project, c: Catalog, e: Effective = effective(p, c
   for (const pr of e.props) for (const d of pr.domain) for (const r of pr.range) if (nodes.has(d) && nodes.has(r)) edge(d, r, pr.label);
   for (const k of e.classes) if (k.parent && nodes.has(k.parent)) edge(k.iri, k.parent, "is a kind of");
   // Your own words, each tied to the term it means.
-  for (const l of p.labels) if (nodes.has(l.term)) { const id = "word:" + l.text; nodes.set(id, { id, label: l.text, group: "word" }); edge(id, l.term, "means"); }
+  for (const l of p.labels) if (nodes.has(l.term)) { const id = "word:" + l.text; nodes.set(id, { id, label: l.text, group: "word" }); edge(id, l.term, strength(l) === "exact" ? "means" : MATCHES.find(x => x.id === strength(l))!.says); }
   return { nodes: [...nodes.values()], edges };
 }
 
