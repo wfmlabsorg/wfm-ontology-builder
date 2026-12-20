@@ -1,8 +1,9 @@
 import ModelGraphView from "./ModelGraph";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/catalog";
 import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
 import { hybridFindings, hybridIri, newHybridId, sideChoices } from "../core/hybrid";
+import { canPropose, proposal } from "../core/propose";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
 export default function ModelStep() {
@@ -13,6 +14,8 @@ function Measures() {
   const { c, p, set } = useApp();
   const adopted = new Set(p.adopted);
   const names = (xs: string[]) => xs.map(c.label).join(" + ") || "—";
+  const [proposing, setProposing] = useState<string | null>(null); // the calculation of yours being proposed to the WFM Ontology
+  const hybridOf = (iri: string) => p.hybrids.find(h => hybridIri(p.base, h.id) === iri);
   const [editing, setEditing] = useState<string | null>(null); // the measure a calculation of your own is being made for
   // Taking one of your calculations away: the measure falls back to a standard one, and nothing is left pointing at it.
   const removeHybrid = (m: Measure, iri: string) => set(q => {
@@ -43,13 +46,14 @@ function Measures() {
               </label>
               {on && (
                 <div className="mt-2 space-y-1 pl-6">
-                  {m.variants.map(v => (
-                    <label key={v.iri} className="flex items-start gap-2 rounded p-1 text-sm hover:bg-white">
+                  {m.variants.map(v => (<Fragment key={v.iri}>
+                    <label className="flex items-start gap-2 rounded p-1 text-sm hover:bg-white">
                       <input type="radio" name={m.iri} className="mt-1" checked={chosen === v.iri} onChange={() => set(q => ({ ...q, variants: { ...q.variants, [m.iri]: v.iri } }))} />
                       <div>
                         <div><span className="font-medium">{v.label.split(":").slice(1).join(":").trim() || v.label}</span> <TermBadge t={v} />
                           {v.recommended && <span className="chip ml-1 bg-green-100 text-green-800">recommended</span>}
                           {v.local && <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>}
+                          {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
                           {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
                           <div className="mono text-slate-500">({names(v.numerator)}) ÷ ({names(v.denominator)})</div>
@@ -58,7 +62,9 @@ function Measures() {
                         {v.recommended && v.recommendedReason && chosen === v.iri && <div className="text-xs text-slate-500">Why: {v.recommendedReason}</div>}
                       </div>
                     </label>
-                  ))}
+                    {/* Outside the label, so that its link and text box are not taken as a click on the choice. */}
+                    {v.local && proposing === v.iri && hybridOf(v.iri) && <Propose h={hybridOf(v.iri)!} />}
+                  </Fragment>))}
                   {chosen && <TargetBand variant={chosen} proportion={c.variants.get(chosen)?.unit === PROPORTION} />}
                   {m.variants.some(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0) && (editing === m.iri
                     ? <HybridEditor measure={m} start={chosen} close={() => setEditing(null)} />
@@ -70,6 +76,23 @@ function Measures() {
         })}
       </div>
     </Section>
+  );
+}
+
+/** The text of a public issue proposing one of your calculations to the WFM Ontology, for you to read and send. */
+function Propose({ h }: { h: Hybrid }) {
+  const { c } = useApp();
+  const pr = proposal(c, h);
+  return (
+    <div className="ml-6 mt-1 space-y-2 rounded-md border border-slate-200 bg-white p-3 text-sm">
+      <p><b>Propose it to the WFM Ontology.</b> If others compute {c.label(c.variants.get(h.basedOn)!.measure)} this way, it can become a standard calculation that everyone can adopt. The builder has written the proposal; you send it, as an issue on GitHub (a free account is needed).</p>
+      <p className="text-amber-700">The issue is public. Read the text first and take out anything that names a client, an employer's system or other confidential detail.</p>
+      <textarea className="input mono h-40 text-xs" readOnly value={pr.body} aria-label="Proposal text" />
+      <div className="flex flex-wrap gap-2">
+        <a className="btn-primary" href={pr.url} target="_blank" rel="noopener noreferrer">Open the proposal on GitHub</a>
+        <button className="btn" onClick={() => navigator.clipboard.writeText(`${pr.title}\n\n${pr.body}`)}>Copy the text</button>
+      </div>
+    </div>
   );
 }
 

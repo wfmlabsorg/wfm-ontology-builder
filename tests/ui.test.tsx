@@ -132,6 +132,12 @@ test("a calculation of your own is built from a standard one and becomes the one
   const saved = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
   expect(saved.hybrids.map((h: { id: string }) => h.id)).toEqual(["our-way"]);
   expect(Object.values(saved.variants)).toContain(saved.base + "calculation/our-way");
+  // It can be proposed to the WFM Ontology: the text is shown, with a warning that the issue is public.
+  await click("propose as a standard");
+  expect(text()).toContain("The issue is public");
+  const link = [...root.querySelectorAll("a")].find(x => x.textContent?.includes("Open the proposal on GitHub"))!;
+  expect(link.getAttribute("href")).toContain("github.com/wfmlabsorg/wfm-ontology/issues/new?title=Proposed%20calculation");
+  await click("propose as a standard");
   // Taking it away puts the measure back on a standard calculation.
   await click("remove");
   const after = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
