@@ -5,10 +5,10 @@ import { Section, useApp } from "./shared";
 
 const COLOUR: Record<NodeGroup, { fill: string; stroke: string }> = {
   kind: { fill: "#dbeafe", stroke: "#3498DB" }, measure: { fill: "#fde2e2", stroke: "#C0392B" }, calculation: { fill: "#dcfce7", stroke: "#27AE60" },
-  time: { fill: "#fef3c7", stroke: "#F39C12" }, count: { fill: "#ede9fe", stroke: "#7C3AED" }, channel: { fill: "#cffafe", stroke: "#0891B2" },
+  time: { fill: "#fef3c7", stroke: "#F39C12" }, count: { fill: "#ede9fe", stroke: "#7C3AED" }, duration: { fill: "#ffe4e6", stroke: "#BE185D" }, channel: { fill: "#cffafe", stroke: "#0891B2" },
   parameter: { fill: "#f1f5f9", stroke: "#64748b" }, word: { fill: "#ffffff", stroke: "#2C3E50" }, other: { fill: "#f1f5f9", stroke: "#94a3b8" },
 };
-const ORDER: NodeGroup[] = ["kind", "measure", "calculation", "time", "count", "channel", "parameter", "word", "other"];
+const ORDER: NodeGroup[] = ["kind", "measure", "calculation", "time", "count", "duration", "channel", "parameter", "word", "other"];
 
 /** A force layout worked out once per graph: nodes push apart, edges pull together, groups start in their own sector. */
 function layout(ids: string[], groups: NodeGroup[], pairs: [number, number][], W: number, H: number, wide: boolean[]) {

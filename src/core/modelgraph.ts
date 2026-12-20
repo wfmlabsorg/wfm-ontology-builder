@@ -5,19 +5,19 @@ import type { Catalog } from "../model/catalog";
 import type { Project } from "./project";
 import { effective, type Effective } from "./schema";
 
-export type NodeGroup = "kind" | "measure" | "calculation" | "time" | "count" | "channel" | "parameter" | "word" | "other";
+export type NodeGroup = "kind" | "measure" | "calculation" | "time" | "count" | "duration" | "channel" | "parameter" | "word" | "other";
 export interface GNode { id: string; label: string; group: NodeGroup; code?: string; definition?: string; /** needed by a calculation but not adopted */ missing?: boolean }
 export interface GEdge { from: string; to: string; label: string }
 export interface ModelGraph { nodes: GNode[]; edges: GEdge[] }
 
 export const GROUP_LABEL: Record<NodeGroup, string> = {
-  kind: "Kinds of thing", measure: "Measures", calculation: "Calculations", time: "Time components", count: "Counts",
+  kind: "Kinds of thing", measure: "Measures", calculation: "Calculations", time: "Time components", count: "Counts", duration: "Duration totals",
   channel: "Channels", parameter: "Parameters", word: "Your words", other: "Other terms",
 };
 
 const GROUP_OF: Record<string, NodeGroup> = {
   EntityType: "kind", Standard: "kind", Measure: "measure", MeasureVariant: "calculation", TimeComponent: "time",
-  Count: "count", Channel: "channel", Parameter: "parameter", PlanningClass: "other",
+  Count: "count", DurationTotal: "duration", Channel: "channel", Parameter: "parameter", PlanningClass: "other",
 };
 
 export function modelGraph(p: Project, c: Catalog, e: Effective = effective(p, c)): ModelGraph {

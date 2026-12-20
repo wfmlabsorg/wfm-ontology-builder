@@ -39,17 +39,18 @@ export function load(...turtle: string[]) {
   const ofType = (t: string) => store.getSubjects(RDF_TYPE, WFM + t, null).map(s => s.value).sort();
   const label = (s: string) => values(s, SKOS + "prefLabel")[0] ?? short(s);
 
-  const components = ofType("TimeComponent"), counts = ofType("Count");
-  const isComponent = new Set(components), isCount = new Set(counts);
-  const quantities = [...components, ...counts];
-  const kind = (q: string) => (isComponent.has(q) ? "time" : isCount.has(q) ? "count" : "none");
+  // A duration total is time added up over contacts or over a second cut of agent time; it is not in the partition of paid time.
+  const components = ofType("TimeComponent"), counts = ofType("Count"), durations = ofType("DurationTotal");
+  const isComponent = new Set(components), isCount = new Set(counts), isDuration = new Set(durations);
+  const quantities = [...components, ...counts, ...durations];
+  const kind = (q: string) => (isComponent.has(q) ? "time" : isCount.has(q) ? "count" : isDuration.has(q) ? "duration" : "none");
   const parent = new Map<string, string>();
   for (const c of quantities) {
     const p = refs(c, WFM + "partOf");
     if (p.length > 1) fail(c, "is part of more than one quantity; a split requires one parent");
     if (p.length === 1) {
       if (kind(p[0]) === "none") fail(c, `is part of ${short(p[0])}, which is not a quantity`);
-      else if (kind(p[0]) !== kind(c)) fail(c, `is part of ${short(p[0])}, but one is time and the other is a count`);
+      else if (kind(p[0]) !== kind(c)) fail(c, `is part of ${short(p[0])}, but they are different kinds of quantity`);
       else parent.set(c, p[0]);
     }
   }
@@ -89,7 +90,7 @@ export function load(...turtle: string[]) {
     for (const n of [c, ...ancestors(c).path]) { const t = refs(n, WFM + "counts"); if (t.length) return t[0]; }
   };
 
-  return { countsWhat, channelOf, direction, store, problems, fail, values, refs, sources, isTrue, isDate, ofType, label, components, counts, quantities, isComponent, isCount, kind, parent, children, ancestors, within, root, leaves, quantity };
+  return { countsWhat, channelOf, direction, store, problems, fail, values, refs, sources, isTrue, isDate, ofType, label, components, counts, durations, quantities, isComponent, isCount, isDuration, kind, parent, children, ancestors, within, root, leaves, quantity };
 }
 export type Model = ReturnType<typeof load>;
 

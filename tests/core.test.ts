@@ -20,8 +20,15 @@ const w = (id: string) => WFM + id;
 
 describe("catalog: parity with the upstream checker", () => {
   test("loads without problems", () => expect(c.model.problems).toEqual([]));
+  test("duration totals are terms, and a calculation built on one names it", () => {
+    expect(c.terms.filter(t => t.kind === "DurationTotal").length).toBe(8);
+    const asa = c.variants.get(w("WFM-0141"))!;
+    expect(asa.numerator).toEqual([w("WFM-0241")]);
+    expect(asa.denominator).toEqual([w("WFM-0056"), w("WFM-0057")]); // answered contacts, as its leaves
+    expect(asa.formula).toEqual([]);
+  });
   test("counts", () => {
-    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(234);
+    expect(c.terms.filter(t => /^WFM-\d{4}$/.test(t.id)).length).toBe(247);
     expect(c.variants.size).toBe(76);
     expect(c.model.components.length).toBe(34);
     expect(c.measures.length).toBe(26);

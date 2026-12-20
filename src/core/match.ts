@@ -81,7 +81,7 @@ export const IDEAS = ["Who", "Where in the organisation", "What work arrives", "
 export type Idea = typeof IDEAS[number];
 export function ideaOf(t: Term): Idea {
   if (t.kind === "TimeComponent") return "When";
-  if (t.kind === "Measure" || t.kind === "MeasureVariant" || t.kind === "Count" || t.kind === "Parameter" || t.kind === "PlanningClass") return "How it is measured";
+  if (t.kind === "Measure" || t.kind === "MeasureVariant" || t.kind === "Count" || t.kind === "DurationTotal" || t.kind === "Parameter" || t.kind === "PlanningClass") return "How it is measured";
   if (t.kind === "Channel") return "What work arrives";
   if (t.kind === "Relationship") return "Rules and records";
   const l = (t.label + " " + t.id).toLowerCase();
