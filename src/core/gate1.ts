@@ -1,6 +1,7 @@
 // Gate 1: "Is the call well-formed?" A JSON Schema and matching Pydantic models, with allowed values
 // read from your taxonomy. Check a tool call's arguments against these before the tool runs.
 import type { Catalog } from "../model/catalog";
+import { withHybrids } from "./hybrid";
 import { boundsText, PROPORTION, valueBounds } from "../model/catalog";
 import type { Datatype, Project } from "./project";
 import { VOCAB_CLASSES, effective, type EClass, type EProp, type Effective } from "./schema";
@@ -51,6 +52,7 @@ function field(p: Project, c: Catalog, e: Effective, pr: EProp): Field {
 }
 
 export function generateGate1(p: Project, c: Catalog, e: Effective = effective(p, c)): { json: string; py: string } {
+  c = withHybrids(c, p);
   const defs: Record<string, unknown> = {};
   const py: string[] = [];
   for (const k of e.classes) {

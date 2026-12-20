@@ -1,6 +1,7 @@
 // Gate 2, part one: SHACL shapes. "Does the data fit the shape?" Generated from your model, written as
 // readable Turtle with a comment on each rule, and run in the browser against your records.
 import type { Catalog } from "../model/catalog";
+import { withHybrids } from "./hybrid";
 import { boundsText, valueBounds } from "../model/catalog";
 import type { Project } from "./project";
 import { slug } from "./project";
@@ -16,6 +17,7 @@ const PROVENANCE = (label: string) => `    sh:property [ sh:path prov:wasDerived
 export interface ShapeRule { shape: string; about: string; rule: string; severity: "Violation" | "Warning" }
 
 export function generateShapes(p: Project, c: Catalog, e: Effective = effective(p, c)): { ttl: string; rules: ShapeRule[] } {
+  c = withHybrids(c, p);
   const rules: ShapeRule[] = [];
   const blocks: string[] = [];
   const shapeIri = (name: string) => iri(p.base + "shape/" + name);

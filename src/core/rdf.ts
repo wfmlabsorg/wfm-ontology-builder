@@ -1,6 +1,7 @@
 // Turns the project into RDF: your vocabulary and model (my-ontology.ttl) and your records (data.ttl).
 import { DataFactory, Writer, type Quad } from "n3";
 import type { Catalog } from "../model/catalog";
+import { hybridIri, withHybrids } from "./hybrid";
 import { WFM } from "../model/model";
 import { cellValues, parseCsv } from "./csv";
 import { resolveTerm } from "./match";
@@ -30,6 +31,7 @@ export function toTurtle(quads: Quad[], base: string, header = ""): Promise<stri
 
 /** Your vocabulary and model, importing the WFM Ontology. */
 export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p, c)): Quad[] {
+  c = withHybrids(c, p);
   const out: Quad[] = [];
   const add = (s: string, pr: string, o: string | ReturnType<typeof L>) => out.push(Q(N(s), N(pr), typeof o === "string" ? N(o) : o));
   const en = (s: string) => L(s, "en");
@@ -62,6 +64,21 @@ export function ontologyQuads(p: Project, c: Catalog, e: Effective = effective(p
     [dv.countsToward, "counts toward", "Derived by a rule: the state is counted as a component that is part of this total."],
   ]) { add(pn, RDF + "type", OWL + "ObjectProperty"); add(pn, RDFS + "label", en(label)); add(pn, RDFS + "comment", en(comment)); }
   for (const [m, v] of Object.entries(p.variants)) if (p.adopted.includes(m)) add(ont, e.term("computes"), v);
+
+  // Calculations of your own, stated the way the WFM Ontology states its own, so any tool that reads one reads the other.
+  for (const h of p.hybrids) {
+    const v = c.variants.get(hybridIri(p.base, h.id));
+    if (!v?.local) continue;
+    add(v.iri, RDF + "type", WFM + "MeasureVariant");
+    add(v.iri, SKOS + "prefLabel", en(v.label));
+    add(v.iri, SKOS + "definition", en(v.definition));
+    add(v.iri, WFM + "variantOf", v.measure);
+    add(v.iri, PROV + "wasDerivedFrom", h.basedOn);
+    add(v.iri, RDFS + "isDefinedBy", ont);
+    if (v.unit) add(v.iri, WFM + "unit", v.unit);
+    for (const q of v.numerator) add(v.iri, WFM + "numeratorIncludes", q);
+    for (const q of v.denominator) add(v.iri, WFM + "denominatorIncludes", q);
+  }
 
   // Taxonomy: your own words, each tied to the term it means.
   const scheme = e.term("vocabulary");

@@ -3,6 +3,7 @@
 // Gate 1 checks a tool call's arguments with the Pydantic models. Gate 2 turns what the tool returned
 // into RDF, adds provenance, and checks it with the SHACL shapes and the SPARQL checks.
 import type { Catalog } from "../model/catalog";
+import { withHybrids } from "./hybrid";
 import { WFM } from "../model/model";
 import { slug, type Project } from "./project";
 import type { Check } from "./queries";
@@ -12,6 +13,7 @@ export interface HookFile { name: string; text: string; what: string }
 
 /** The mapping the Python side needs to turn records into the same RDF the builder makes. */
 export function hookConfig(p: Project, c: Catalog, e: Effective = effective(p, c)) {
+  c = withHybrids(c, p);
   const classSlug = (iri: string) => slug(e.cls(iri)?.label ?? c.label(iri));
   const classes: Record<string, unknown> = {};
   for (const k of e.classes) {
@@ -240,7 +242,8 @@ def to_graph(records: list[dict], tool_name: str, run_id: str, known=None):
             spec, rp = CONFIG["results"][t], CONFIG["result_props"]
             g.add((s, U(RDF_TYPE), U(spec["iri"])))
             variant = r.get("variant")
-            g.add((s, U(rp["variant"]), U(CONFIG["wfm"] + variant) if variant else U(spec["variant"])))
+            own = variant is None or variant == spec.get("variantId")
+            g.add((s, U(rp["variant"]), U(spec["variant"]) if own else U(CONFIG["wfm"] + variant)))
             if r.get("value") is not None:
                 g.add((s, U(rp["value"]), Literal(lex(r["value"]), datatype=XSD.decimal)))
             if r.get("on"):

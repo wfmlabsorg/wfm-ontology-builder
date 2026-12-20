@@ -2,6 +2,7 @@
 // made of, and how your kinds of thing link. This is the ontology seen as nodes and edges, before any
 // record is loaded; step 3 shows the records.
 import type { Catalog } from "../model/catalog";
+import { withHybrids } from "./hybrid";
 import type { Project } from "./project";
 import { effective, type Effective } from "./schema";
 
@@ -21,6 +22,7 @@ const GROUP_OF: Record<string, NodeGroup> = {
 };
 
 export function modelGraph(p: Project, c: Catalog, e: Effective = effective(p, c)): ModelGraph {
+  c = withHybrids(c, p);
   const nodes = new Map<string, GNode>(), edges: GEdge[] = [], seen = new Set<string>();
   const adopted = new Set(p.adopted);
   const node = (iri: string, missing = false) => {

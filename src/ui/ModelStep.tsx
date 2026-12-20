@@ -1,7 +1,8 @@
 import ModelGraphView from "./ModelGraph";
 import { useState } from "react";
-import { DIRECTION_LABEL, PROPORTION, STANDARD } from "../model/catalog";
-import { DATATYPES, pascal, camel, type LocalProperty } from "../core/project";
+import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/catalog";
+import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
+import { hybridFindings, hybridIri, newHybridId, sideChoices } from "../core/hybrid";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
 export default function ModelStep() {
@@ -12,6 +13,16 @@ function Measures() {
   const { c, p, set } = useApp();
   const adopted = new Set(p.adopted);
   const names = (xs: string[]) => xs.map(c.label).join(" + ") || "—";
+  const [editing, setEditing] = useState<string | null>(null); // the measure a calculation of your own is being made for
+  // Taking one of your calculations away: the measure falls back to a standard one, and nothing is left pointing at it.
+  const removeHybrid = (m: Measure, iri: string) => set(q => {
+    const targets = { ...q.targets }; delete targets[iri];
+    const fallback = m.variants.find(v => v.recommended && !v.local)?.iri ?? m.variants.find(v => !v.local)?.iri;
+    const variants = { ...q.variants };
+    if (variants[m.iri] === iri) { if (fallback) variants[m.iri] = fallback; else delete variants[m.iri]; }
+    return { ...q, hybrids: q.hybrids.filter(h => hybridIri(q.base, h.id) !== iri), variants, targets,
+      datasets: q.datasets.map(d => d.variant === iri ? { ...d, variant: undefined } : d) };
+  });
   return (
     <Section title="Measures: which calculation you use"
       hint="Each measure has several published calculations. Pick the one you actually compute. Two teams reporting “occupancy” from different formulas is the commonest source of slop.">
@@ -37,15 +48,21 @@ function Measures() {
                       <input type="radio" name={m.iri} className="mt-1" checked={chosen === v.iri} onChange={() => set(q => ({ ...q, variants: { ...q.variants, [m.iri]: v.iri } }))} />
                       <div>
                         <div><span className="font-medium">{v.label.split(":").slice(1).join(":").trim() || v.label}</span> <TermBadge t={v} />
-                          {v.recommended && <span className="chip ml-1 bg-green-100 text-green-800">recommended</span>}</div>
+                          {v.recommended && <span className="chip ml-1 bg-green-100 text-green-800">recommended</span>}
+                          {v.local && <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>}
+                          {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
                           <div className="mono text-slate-500">({names(v.numerator)}) ÷ ({names(v.denominator)})</div>
                         ) : v.formula.length > 0 ? <div className="mono text-slate-500">{v.formula[0]}</div> : <div className="text-xs text-slate-500">{v.definition}</div>}
+                        {v.local && <div className="text-xs text-slate-500">{v.definition}</div>}
                         {v.recommended && v.recommendedReason && chosen === v.iri && <div className="text-xs text-slate-500">Why: {v.recommendedReason}</div>}
                       </div>
                     </label>
                   ))}
                   {chosen && <TargetBand variant={chosen} proportion={c.variants.get(chosen)?.unit === PROPORTION} />}
+                  {m.variants.some(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0) && (editing === m.iri
+                    ? <HybridEditor measure={m} start={chosen} close={() => setEditing(null)} />
+                    : <button className="text-sm text-brand underline" onClick={() => setEditing(m.iri)}>None of these is how you compute it? Make your own version</button>)}
                 </div>
               )}
             </div>
@@ -53,6 +70,70 @@ function Measures() {
         })}
       </div>
     </Section>
+  );
+}
+
+/** Builds a calculation of your own from a standard one: tick what you count on top and underneath. */
+function HybridEditor({ measure, start, close }: { measure: Measure; start?: string; close: () => void }) {
+  const { c, set } = useApp();
+  const bases = measure.variants.filter(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0);
+  const first = bases.find(v => v.iri === start) ?? bases.find(v => v.recommended) ?? bases[0];
+  const [d, setD] = useState<Hybrid>({ id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator });
+  const rebase = (iri: string) => { const v = c.variants.get(iri)!; setD({ ...d, basedOn: iri, numerator: v.numerator, denominator: v.denominator }); };
+  const findings = hybridFindings(c, d);
+  const blocked = !d.label.trim() || findings.some(f => f.severity === "Error");
+  const save = () => {
+    set(q => {
+      const id = newHybridId(q, d.label);
+      return { ...q, hybrids: [...q.hybrids, { ...d, id, label: d.label.trim() }], variants: { ...q.variants, [measure.iri]: hybridIri(q.base, id) } };
+    });
+    close();
+  };
+  return (
+    <div className="mt-2 space-y-2 rounded-md border border-amber-300 bg-amber-50/50 p-3 text-sm">
+      <div className="font-semibold">Your own version of {measure.label}</div>
+      <p className="muted">Start from the standard calculation nearest to yours, then tick what you really count. It is saved as yours, beside the standard ones, and anyone reading your files can see exactly where it differs.</p>
+      <div className="grid gap-2 md:grid-cols-2">
+        <input className="input" placeholder={`Name, e.g. ${measure.label}, our way`} value={d.label} onChange={ev => setD({ ...d, label: ev.target.value })} aria-label="Name of your calculation" />
+        <select className="input" value={d.basedOn} onChange={ev => rebase(ev.target.value)} aria-label="Start from">
+          {bases.map(v => <option key={v.iri} value={v.iri}>Start from: {v.label} ({v.id})</option>)}
+        </select>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <SidePicker title="On top: what you count" basedOn={d.basedOn} side="numerator" value={d.numerator} onChange={numerator => setD({ ...d, numerator })} />
+        <SidePicker title="Underneath: what you divide by" basedOn={d.basedOn} side="denominator" value={d.denominator} onChange={denominator => setD({ ...d, denominator })} />
+      </div>
+      {findings.map((f, i) => <div key={i} className={f.severity === "Error" ? "text-danger" : "text-amber-700"}>{f.severity === "Error" ? "Cannot save: " : "Note: "}{f.message}</div>)}
+      <div className="flex gap-2">
+        <button className="btn-primary" disabled={blocked} onClick={save}>Save and use this calculation</button>
+        <button className="btn" onClick={close}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function SidePicker({ title, basedOn, side, value, onChange }: { title: string; basedOn: string; side: "numerator" | "denominator"; value: string[]; onChange: (v: string[]) => void }) {
+  const { c } = useApp();
+  const [q, setQ] = useState("");
+  const all = sideChoices(c, basedOn, side);
+  const standard = new Set(c.variants.get(basedOn)?.[side] ?? []);
+  const shown = q ? all.filter(t => (t.label + " " + t.altLabels.join(" ") + " " + t.id).toLowerCase().includes(q.toLowerCase())) : all;
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="font-medium">{title} <span className="text-slate-500">({value.length})</span></span>
+        {all.length > 12 && <input className="input w-32 py-0 text-xs" placeholder="filter" value={q} onChange={ev => setQ(ev.target.value)} aria-label={`Filter: ${title}`} />}
+      </div>
+      <div className="max-h-56 overflow-auto rounded border border-slate-200 bg-white p-2">
+        {shown.map(t => (
+          <label key={t.iri} className="flex items-baseline gap-2" title={t.definition}>
+            <input type="checkbox" checked={value.includes(t.iri)} onChange={ev => onChange(toggle(value, t.iri, ev.target.checked))} />
+            <span>{t.label}</span> <TermBadge t={t} />
+            {standard.has(t.iri) !== value.includes(t.iri) && <span className="chip bg-amber-100 text-amber-800">{value.includes(t.iri) ? "added" : "left out"}</span>}
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }
 

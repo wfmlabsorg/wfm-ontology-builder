@@ -107,3 +107,34 @@ test("a starter pack loads from the Start page and the model is drawn as a graph
   await act(async () => { node!.dispatchEvent(new win.MouseEvent("click", { bubbles: true }) as unknown as Event); });
   expect(text()).toContain("computed as →");
 });
+
+test("a calculation of your own is built from a standard one and becomes the one in use", async () => {
+  await click("Load example");
+  await click("Ontology", "nav button");
+  await click("Make your own version");
+  expect(text()).toContain("Your own version of");
+  const save = () => [...root.querySelectorAll("button")].find(x => x.textContent?.includes("Save and use this calculation")) as unknown as { disabled: boolean };
+  expect(save().disabled).toBe(true); // no name yet
+  const name = root.querySelector('input[aria-label="Name of your calculation"]') as unknown as { value: string; dispatchEvent(e: unknown): void };
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => { setter.call(name, "Our way"); name.dispatchEvent(new win.Event("input", { bubbles: true })); });
+  // Unchanged, it matches the standard calculation: a note, not a refusal.
+  expect(text()).toContain("Use the standard calculation");
+  // Untick the first quantity on top: it is marked as left out, and the note goes.
+  const box = root.querySelector('.max-h-56 input[type="checkbox"]:checked') as unknown as { click(): void };
+  await act(async () => { box.click(); });
+  expect(text()).toContain("left out");
+  expect(text()).not.toContain("Use the standard calculation");
+  expect(save().disabled).toBe(false);
+  await click("Save and use this calculation");
+  expect(text()).toContain("yours");
+  expect(text()).toContain("A local calculation, not part of the WFM Ontology");
+  const saved = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(saved.hybrids.map((h: { id: string }) => h.id)).toEqual(["our-way"]);
+  expect(Object.values(saved.variants)).toContain(saved.base + "calculation/our-way");
+  // Taking it away puts the measure back on a standard calculation.
+  await click("remove");
+  const after = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(after.hybrids).toEqual([]);
+  expect(Object.values(after.variants).some((v: unknown) => String(v).includes("calculation/"))).toBe(false);
+});

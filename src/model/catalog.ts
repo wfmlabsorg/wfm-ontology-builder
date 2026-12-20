@@ -28,6 +28,10 @@ export interface Variant extends Term {
   /** The range the ontology states for a variant given by a formula (wfm:minValue, wfm:maxValue). */
   minValue?: number;
   maxValue?: number;
+  /** True for a calculation of your own, held in your namespace and not part of the WFM Ontology. */
+  local?: boolean;
+  /** The standard calculation a calculation of your own started from. */
+  basedOn?: string;
 }
 
 export interface Measure extends Term {
@@ -54,6 +58,8 @@ export interface Catalog {
   /** The broader kind of thing each WFM kind is declared under (rdfs:subClassOf), e.g. Human agent → Agent. */
   superClass: Map<string, string>;
   label: (iri: string) => string;
+  /** Set on a catalogue that also holds calculations of your own: the WFM Ontology alone. */
+  standard?: Catalog;
 }
 
 // A few general-purpose terms from standard vocabularies, offered alongside the WFM terms when they

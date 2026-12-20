@@ -55,6 +55,7 @@ export function sampleProject(): Project {
       "WFM-0035", "WFM-0050", "WFM-0064",
     ].map(w).concat(["http://www.w3.org/ns/org#OrganizationalUnit"]),
     variants: { [w("WFM-0035")]: w("WFM-0036"), [w("WFM-0050")]: w("WFM-0051"), [w("WFM-0064")]: w("WFM-0067") },
+    hybrids: [],
     targets: { [w("WFM-0036")]: { min: 0.75, max: 0.88 } },
     required: [{ cls: w("WFM-0104"), prop: w("WFM-0118") }, { cls: w("WFM-0108"), prop: w("WFM-0122") }, { cls: w("WFM-0112"), prop: w("WFM-0130") }],
     classes: [
