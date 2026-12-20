@@ -107,7 +107,7 @@ export function importOntology(ttl: string, c: Catalog, current?: Project): Impo
     let cleared = 0;
     p.datasets = current.datasets.filter(d => d.kind === "results" ? !d.variant || c.variants.has(d.variant) : !d.cls || classes.has(d.cls)).map(d => d.kind === "results" ? d : ({ ...d,
       columns: Object.fromEntries(Object.entries(d.columns).map(([col, to]) => props.has(to) ? [col, to] : (cleared++, [col, ""]))) }));
-    p.sources = current.sources; p.rulesOff = current.rulesOff;
+    p.sources = current.sources; p.rulesOff = current.rulesOff; p.columns = current.columns;
     if (p.datasets.length) notes.push(`Your ${p.datasets.length} table${p.datasets.length > 1 ? "s were" : " was"} kept, because the file is the same model coming back.`);
     if (current.datasets.length > p.datasets.length) notes.push(`${current.datasets.length - p.datasets.length} table${current.datasets.length - p.datasets.length > 1 ? "s were" : " was"} dropped: the kind of thing it held is no longer in the model.`);
     if (cleared) notes.push(`${cleared} column${cleared > 1 ? "s" : ""} pointed at a property that is no longer in the model; map ${cleared > 1 ? "them" : "it"} again in step 3.`);
