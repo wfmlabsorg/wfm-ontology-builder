@@ -45,6 +45,9 @@ export interface Dataset {
   importedAt?: string; // ISO time the table was added: provenance for every record it yields
 }
 
+/** Where a quantity lives in your own data: the table and column that hold it. */
+export interface ColumnMap { term: string; table: string; column: string }
+
 /** A document read for terms, bottom up: customer questions, procedures, a glossary. */
 export interface SourceDoc { name: string; text: string }
 
@@ -65,6 +68,7 @@ export interface Project {
   classes: LocalClass[];
   properties: LocalProperty[];
   datasets: Dataset[];
+  columns: ColumnMap[]; // quantity → the table and column that hold it in your data
   sources: SourceDoc[];
   traits: Record<string, Traits>; // relationship IRI → its characteristics
   rulesOff: string[]; // ids of derivation rules switched off
@@ -72,7 +76,7 @@ export interface Project {
 
 export const emptyProject = (): Project => ({
   version: 1, name: "My operation", base: "https://example.org/my-operation/", description: "",
-  labels: [], adopted: [], variants: {}, hybrids: [], targets: {}, required: [], classes: [], properties: [], datasets: [],
+  labels: [], adopted: [], variants: {}, hybrids: [], targets: {}, required: [], classes: [], properties: [], datasets: [], columns: [],
   sources: [], traits: {}, rulesOff: [],
 });
 

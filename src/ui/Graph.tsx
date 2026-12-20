@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TryQuestion, YourTables } from "./DataEnd";
 import { parseCsv } from "../core/csv";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { RESULT_BY, RESULT_ON, RESULT_PERIOD, RESULT_VALUE, type Dataset } from "../core/project";
@@ -56,6 +57,8 @@ export default function Graph() {
         <p className="muted">{built.quads.length} statements from {p.datasets.length} tables, each record traced to its table with PROV-O.</p>
       </Section>
       <Derived />
+      <YourTables />
+      <TryQuestion />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
 import { activeRules, generateRules, rulesFile } from "../core/rules";
 import { generateShapes } from "../core/shapes";
+import { columnComments, overlayJson } from "../core/overlay";
 import ontologyTtl from "../data/wfm-ontology.ttl?raw";
 import { Section, download, useApp } from "./shared";
 
@@ -29,6 +30,11 @@ export default function Export() {
         { name: "rules.rq", what: "Rules that derive facts (SPARQL CONSTRUCT), the ones you switched on.", text: rulesFile(activeRules(p, generateRules(p, c, e)), p.name) },
         { name: "schema.json", what: "Gate 1: JSON Schema for tool calls.", text: gate1.json },
         { name: "models.py", what: "Gate 1: Pydantic models.", text: gate1.py },
+        // The data end, once you have named columns in step 3.
+        ...(p.columns.length ? [
+          { name: "overlay.json", what: "For an AI agent or a data team: the SQL for each measure computed your way, over your own columns.", text: overlayJson(p, c) },
+          { name: "column-comments.sql", what: "A comment for each column you named: its meaning and WFM identifier. Review before running.", text: columnComments(p, c) },
+        ] : []),
         { name: "project.json", what: "This project, to load again later or share.", text: JSON.stringify(p, null, 2) },
       ];
       const by = (n: string) => out.find(f => f.name === n)!.text;
@@ -151,6 +157,8 @@ on top of the WFM Ontology (https://github.com/wfmlabsorg/wfm-ontology, CC BY 4.
 | hooks/ | Both gates as Claude Code hooks (PreToolUse, PostToolUse) with provenance. See hooks/README.md. |
 | schema.json | Gate 1: JSON Schema for tool-call arguments. |
 | models.py | Gate 1: the same as Pydantic models. |
+| overlay.json | Only if you named columns in step 3: the SQL for each measure computed your way, as {term, table, sql, note}. |
+| column-comments.sql | Only if you named columns: a comment per column with its meaning and WFM identifier. Review before running. |
 | project.json | Load this back into the builder to keep editing. |
 
 In an agent loop: validate the call with models.py before the tool runs; validate what the tool returns

@@ -75,6 +75,8 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 2. Map each table to a kind of thing and each column to a property. A link may name a row of another table, a WFM id, or one of your words.
 3. For a table of results, name the calculation, the period, the value and, optionally, who produced it.
 4. Look at the graph, then press “Run rules” to see the facts the rules derive that nobody typed in.
+5. Optional: under “Where it lives in your data”, name the table and column that hold each quantity your calculations use. You type names only; nothing is connected to. Skip it if you do not know them and pass the export to whoever looks after your data.
+6. Read “Ask a question”: each measure worked your way on one invented week, with the SQL in your own column names once you have named them. Where your calculation is your own, the standard one is worked beside it.
 
 **What you get.** Your records as RDF with PROV-O provenance, plus inferred facts shown separately from stated ones.
 
@@ -109,7 +111,7 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
 3. Keep project.json: load it again here later to carry on.
 4. To combine with a colleague, a partner or another team, join their my-ontology.ttl or project.json into yours. What you lack is added; where you disagree, yours is kept and each difference is listed.
 
-**What you get.** my-ontology.ttl, data.ttl, shapes.ttl, checks.rq, rules.rq, schema.json, models.py, project.json and hooks/.
+**What you get.** my-ontology.ttl, data.ttl, shapes.ttl, checks.rq, rules.rq, schema.json, models.py, project.json and hooks/. If you named columns in step 3, also overlay.json (the SQL for each measure, for an AI agent or a data team) and column-comments.sql.
 
 **In the example.** With the example's hooks, an agent whose tool returns an occupancy of 1.4 is stopped: the shapes say occupancy lies between 0 and 1.
 

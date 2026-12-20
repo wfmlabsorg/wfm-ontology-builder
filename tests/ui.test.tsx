@@ -158,3 +158,27 @@ test("your words say how firmly they match, and the export step offers to join a
   expect(text()).toContain("Join someone else's model into yours");
   expect(root.querySelector('input[aria-label="Join a my-ontology.ttl or project.json into this project"]')).not.toBeNull();
 });
+
+test("step 3 asks where quantities live, answers a question on invented numbers, and step 5 adds the overlay", async () => {
+  await click("Load example");
+  await click("Knowledge graph", "nav button");
+  expect(text()).toMatch(/Where it lives in your data \(optional\) \(0 of \d+\)/);
+  expect(text()).toContain("“What was occupancy last week?”");
+  expect(text()).toMatch(/Answer on the invented week: \d\d\.\d%/);
+  expect(text()).toContain("Name a column above for");
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!;
+  const type = async (label: string, v: string) => {
+    const el = root.querySelector(`input[aria-label="${label}"]`) as unknown as { dispatchEvent(e: unknown): void };
+    await act(async () => { setter.call(el, v); el.dispatchEvent(new win.Event("input", { bubbles: true })); });
+  };
+  await type("Table that holds In-work time", "agent_time");
+  await type("Column that holds In-work time", "in_work_seconds");
+  await type("Table that holds Productive time", "agent_time");
+  await type("Column that holds Productive time", "not a name");
+  expect(text()).toContain("Use the plain name as the database has it");
+  await type("Column that holds Productive time", "productive_seconds");
+  expect(text()).toContain("SELECT SUM(in_work_seconds)::numeric / NULLIF(SUM(productive_seconds)::numeric, 0) AS occupancy FROM agent_time");
+  await click("Export", "nav button");
+  await until(() => text().includes("overlay.json"));
+  expect(text()).toContain("column-comments.sql");
+});
