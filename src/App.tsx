@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ontologyTtl from "./data/wfm-ontology.ttl?raw";
+import Path from "./ui/Path";
 import { buildCatalog } from "./model/catalog";
 import { withHybrids } from "./core/hybrid";
 import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
@@ -15,6 +16,7 @@ import { Start, StepIntro } from "./ui/Guide";
 
 const STEPS = [
   { id: "start", n: 0, title: "Start here", sub: "how it works" },
+  { id: "path", n: 0, title: "Guided path", sub: "one measure, end to end" },
   { id: "taxonomy", n: 1, title: "Taxonomy", sub: "your words" },
   { id: "ontology", n: 2, title: "Ontology", sub: "your model" },
   { id: "graph", n: 3, title: "Knowledge graph", sub: "your facts" },
@@ -65,10 +67,11 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {step === "start" && <Start go={setStep} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
+        {step === "start" && <Start go={setStep} follow={() => setStep("path")} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
           startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}
           addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
-        {step !== "start" && <StepIntro key={step} id={step} />}
+        {step === "path" && <Path go={setStep} />}
+        {step !== "start" && step !== "path" && <StepIntro key={step} id={step} />}
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}
         {step === "graph" && <Graph />}

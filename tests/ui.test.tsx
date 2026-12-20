@@ -182,3 +182,41 @@ test("step 3 asks where quantities live, answers a question on invented numbers,
   await until(() => text().includes("overlay.json"));
   expect(text()).toContain("column-comments.sql");
 });
+
+test("the guided path takes one measure from its definition to an answered question", async () => {
+  await click("Start blank");
+  await click("Start here", "nav button");
+  await click("Or follow one measure, end to end");
+  expect(text()).toContain("Follow one measure, end to end");
+  expect(text()).toContain("0 of 5 stages done");
+  for (const t of ["1. Definitions", "2. Taxonomy", "3. Ontology", "4. Knowledge graph", "5. Answer"]) expect(text()).toContain(t);
+  expect(text()).toContain("WFM Labs wiki"); // what a publisher says occupancy means
+  await click("Use Occupancy in my model");
+  expect(text()).toContain("4 of 5 stages done");
+  expect(text()).toContain("✓ tracked");
+  expect(text()).toContain("(In-work time) ÷ (Productive time)");
+  expect(text()).toMatch(/Answer on the invented week: \d\d\.\d%/);
+  // Stage 4, typed a letter at a time: the field must keep its place while the page updates.
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!;
+  const type = async (label: string, v: string) => {
+    for (let i = 1; i <= v.length; i++) {
+      const el = root.querySelector(`input[aria-label="${label}"]`) as unknown as { dispatchEvent(e: unknown): void };
+      await act(async () => { setter.call(el, v.slice(0, i)); el.dispatchEvent(new win.Event("input", { bubbles: true })); });
+    }
+  };
+  const field = root.querySelector('input[aria-label="Table that holds In-work time"]');
+  await type("Table that holds In-work time", "t");
+  expect(root.querySelector('input[aria-label="Table that holds In-work time"]')).toBe(field); // the same field, not a rebuilt one
+  await type("Column that holds In-work time", "in_work");
+  await type("Table that holds Productive time", "t");
+  await type("Column that holds Productive time", "productive");
+  expect(text()).toContain("5 of 5 stages done");
+  expect(text()).toContain("SELECT SUM(in_work)::numeric / NULLIF(SUM(productive)::numeric, 0) AS occupancy FROM t");
+  // Changing the calculation in stage 3 is saved, and the path leads on into the numbered steps.
+  const calc = root.querySelector("#path-calculation") as unknown as { value: string; options: { value: string }[]; dispatchEvent(e: unknown): void };
+  const other = [...calc.options].map(o => o.value).find(x => x && x !== calc.value)!;
+  await act(async () => { calc.value = other; calc.dispatchEvent(new win.Event("change", { bubbles: true })); });
+  expect(Object.values(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).variants)).toContain(other);
+  await click("Take the files with you in step 5");
+  await until(() => text().includes("overlay.json"));
+});
