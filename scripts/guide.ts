@@ -36,6 +36,10 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
   Each step opens with a panel saying what to do and what the example shows there.
 - **Then start blank** and repeat with your own words and tables. Have to hand: a short description of your
   operation, your agent-state or AUX codes, and CSV exports of sites, teams, agents, skills and queues.
+- **Or follow one measure.** The Guided path tab takes a single measure through five stages on one page: what
+  publishers say the word means, where it sits among broader terms, the rule that computes it, the table and column
+  that hold it in your data (optional), and a question answered on an invented week. When one measure works, the rest
+  follow the same way.
 - **Or start from a pack.** The Start page offers two starter packs that adopt WFM Ontology terms in one step, with
   the recommended calculation chosen for each measure: the core contact-centre language (about 70 terms) and the full
   WFM Ontology. Start a new project from a pack, or add a pack to the project you have. Nothing is locked: change any

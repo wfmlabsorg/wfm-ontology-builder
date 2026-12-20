@@ -77,7 +77,7 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
   );
 }
 
-export function Start({ go, loadExample, startBlank, startFromPack, addPack }: { go: (id: StepGuide["id"]) => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
+export function Start({ go, follow, loadExample, startBlank, startFromPack, addPack }: { go: (id: StepGuide["id"]) => void; follow: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
   return (
     <>
       <section className="card space-y-3">
@@ -93,6 +93,7 @@ export function Start({ go, loadExample, startBlank, startFromPack, addPack }: {
         </p>
         <div className="flex flex-wrap gap-2">
           <button className="btn-primary" onClick={() => go("taxonomy")}>Begin step 1 →</button>
+          <button className="btn" onClick={follow} title="The shortest way in: one measure taken from its definition to an answered question.">Or follow one measure, end to end</button>
           <button className="btn" onClick={loadExample}>Reload the example</button>
           <button className="btn" onClick={startBlank}>Start blank</button>
         </div>

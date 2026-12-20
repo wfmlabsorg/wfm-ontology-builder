@@ -4,9 +4,10 @@ import { demoAnswer } from "../core/demo";
 import { Section, TermBadge, useApp } from "./shared";
 
 /** Optional: name the table and column that hold each quantity your calculations need. */
-export function YourTables() {
+export function YourTables({ only }: { only?: string } = {}) {
   const { c, p, set } = useApp();
-  const rows = needs(p, c);
+  // On the guided path only the quantities of one measure are asked for.
+  const rows = needs(p, c).filter(r => !only || r.usedBy.includes(only));
   const at = (term: string) => p.columns.find(x => x.term === term);
   const upd = (term: string, k: "table" | "column", v: string) => set(q => {
     const cur = { term, table: "", column: "", ...q.columns.find(x => x.term === term), [k]: v };
@@ -14,9 +15,7 @@ export function YourTables() {
     return { ...q, columns: cur.table.trim() || cur.column.trim() ? [...rest, cur] : rest };
   });
   const done = rows.filter(r => { const m = at(r.term); return m && TABLE_OK.test(m.table.trim()) && COLUMN_OK.test(m.column.trim()); }).length;
-  return (
-    <Section title={`Where it lives in your data (optional) (${done} of ${rows.length})`}
-      hint="For each quantity your calculations use, name the table and the column that hold it. You only type names: the builder connects to nothing and reads no data. If you do not know them, skip this and hand the export to whoever looks after your data. With names in place, step 5 adds two files an AI agent or a data team can use: the SQL for each measure computed your way, and a comment for each column that says what it means.">
+  const body = (<>
       {rows.length === 0 && <p className="muted">Choose a calculation for a measure in step 2 first. The quantities it is made of will be listed here.</p>}
       {rows.length > 0 && (
         <table className="w-full text-sm">
@@ -38,18 +37,22 @@ export function YourTables() {
           </tbody>
         </table>
       )}
+  </>);
+  if (only) return body;
+  return (
+    <Section title={`Where it lives in your data (optional) (${done} of ${rows.length})`}
+      hint="For each quantity your calculations use, name the table and the column that hold it. You only type names: the builder connects to nothing and reads no data. If you do not know them, skip this and hand the export to whoever looks after your data. With names in place, step 5 adds two files an AI agent or a data team can use: the SQL for each measure computed your way, and a comment for each column that says what it means.">
+      {body}
     </Section>
   );
 }
 
 /** The answer stage, on made-up numbers: each measure worked your way, and the standard way where they differ. */
-export function TryQuestion() {
+export function TryQuestion({ only }: { only?: string } = {}) {
   const { c, p } = useApp();
-  const asked = c.measures.filter(m => p.adopted.includes(m.iri) && c.variants.has(p.variants[m.iri] ?? ""));
+  const asked = c.measures.filter(m => (!only || m.iri === only) && p.adopted.includes(m.iri) && c.variants.has(p.variants[m.iri] ?? ""));
   const names = (xs: string[]) => xs.length;
-  return (
-    <Section title="Ask a question (a worked example)"
-      hint="What an AI agent does with your model: it reads the calculation you chose, writes SQL that follows it, and reports the number. The figures here come from one invented week at an invented contact centre, the same for everyone. They show the arithmetic; they are not a benchmark, and none of your data is used.">
+  const body = (<>
       {asked.length === 0 && <p className="muted">Adopt a measure in step 2 to see it answered.</p>}
       <ul className="divide-y divide-slate-100 text-sm">
         {asked.map(m => {
@@ -70,6 +73,12 @@ export function TryQuestion() {
           );
         })}
       </ul>
+  </>);
+  if (only) return body;
+  return (
+    <Section title="Ask a question (a worked example)"
+      hint="What an AI agent does with your model: it reads the calculation you chose, writes SQL that follows it, and reports the number. The figures here come from one invented week at an invented contact centre, the same for everyone. They show the arithmetic; they are not a benchmark, and none of your data is used.">
+      {body}
     </Section>
   );
 }
