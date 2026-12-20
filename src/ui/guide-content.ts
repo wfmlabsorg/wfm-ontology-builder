@@ -38,7 +38,7 @@ export const GUIDE: StepGuide[] = [
     why: "A vocabulary says what words mean; an ontology says what follows from them. Once a queue “requires skill” and an agent “has skill”, a machine can work out who is eligible for what.",
     todo: [
       "For each measure, pick the calculation you actually compute. The recommended one is marked with the reason; the numerator and denominator are shown.",
-      "If none of the published calculations is how you compute a measure, make your own version: start from the nearest one and tick what you count on top and underneath. It is saved as yours, marked local, and shows where it differs from the standard.",
+      "If none of the published calculations is how you compute a measure, make your own version: start from the nearest one and tick what you count on top and underneath. It is saved as yours, marked local, and shows where it differs from the standard. If others compute it your way too, “propose as a standard” writes the proposal for the WFM Ontology; you read it and send it.",
       "Adopt the kinds of thing (Agent, Queue, Skill…) and the relationships between them that you keep records for.",
       "Give relationships traits where they hold: “only one” (an agent is in one team), “carries through a chain”, or a name read the other way (“handles” for “is handled by”).",
       "Add your own kinds of thing and properties, each with a parent or a range.",
