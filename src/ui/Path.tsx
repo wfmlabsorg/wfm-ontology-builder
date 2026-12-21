@@ -13,9 +13,9 @@ import { TermBadge, plain, useApp } from "./shared";
 function Stage({ id, now, children }: { id: StageId; now: StageState; children: ReactNode }) {
   const s = STAGES.find(x => x.id === id)!;
   return (
-    <section className="card space-y-3" aria-label={`Stage ${s.n}: ${s.title}`}>
+    <section className="card space-y-3" aria-label={`Stage ${s.letter}: ${s.title}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="h2">{s.n}. {s.title}</h2><p className="muted mt-0.5">{s.line}</p></div>
+        <div><h2 className="h2">{s.letter}. {s.title}</h2><p className="muted mt-0.5">{s.line}</p></div>
         <span className={`chip ${now.done ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}`}>{now.done ? "✓ " : ""}{now.state}</span>
       </div>
       {children}
@@ -43,7 +43,7 @@ export default function Path({ go }: { go: Go }) {
     <>
       <section className="card space-y-3">
         <h2 className="h2">Follow one measure, end to end</h2>
-        <p className="text-slate-700">Pick one measure and take it through all five stages: what the word means, where it sits, the rule that computes it, where it lives in your data, and a question answered. When one measure works, the rest follow the same way, and the five numbered steps above hold the full detail for each stage.</p>
+        <p className="text-slate-700">Pick one measure and take it through all five stages: what the word means, where it sits, the rule that computes it, where it lives in your data, and a question answered. When one measure works, the rest follow the same way. The stages here are lettered A to E; the numbered steps 1 to 5 in the bar above are the full workbench, where you do the same for every measure.</p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm font-medium" htmlFor="path-measure">Measure</label>
           <select id="path-measure" className="input w-auto max-w-full" value={me.iri} onChange={ev => setMeasure(ev.target.value)}>
@@ -52,7 +52,7 @@ export default function Path({ go }: { go: Go }) {
           <span className="muted">{done} of 5 stages done</span>
         </div>
         <ol className="flex flex-wrap gap-2 text-sm" aria-label="Progress">
-          {STAGES.map(s => <li key={s.id} className={`chip ${st(s.id).done ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}`}>{st(s.id).done ? "✓ " : ""}{s.n}. {s.title}</li>)}
+          {STAGES.map(s => <li key={s.id} className={`chip ${st(s.id).done ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}`}>{st(s.id).done ? "✓ " : ""}{s.letter}. {s.title}</li>)}
         </ol>
       </section>
 
@@ -79,7 +79,7 @@ export default function Path({ go }: { go: Go }) {
       </Stage>
 
       <Stage id="taxonomy" now={st("taxonomy")}>
-        <p className="text-slate-700">{me.label} has {me.variants.length} {me.variants.length === 1 ? "calculation" : "calculations"} beneath it{me.variants.some(x => x.local) ? ", one or more of them yours" : ""}. {v ? "The one you use is made of the quantities below, each shown under the broader terms it belongs to." : "Use the measure in stage 1 to see what its calculation is made of."}</p>
+        <p className="text-slate-700">{me.label} has {me.variants.length} {me.variants.length === 1 ? "calculation" : "calculations"} beneath it{me.variants.some(x => x.local) ? ", one or more of them yours" : ""}. {v ? "The one you use is made of the quantities below, each shown under the broader terms it belongs to." : "Use the measure in stage A to see what its calculation is made of."}</p>
         {spots.length > 0 && (
           <ul className="space-y-1 text-sm">
             {spots.map(s => (
@@ -100,7 +100,7 @@ export default function Path({ go }: { go: Go }) {
       </Stage>
 
       <Stage id="ontology" now={st("ontology")}>
-        {!adopted && <p className="muted">Use the measure in stage 1 first.</p>}
+        {!adopted && <p className="muted">Use the measure in stage A first.</p>}
         {adopted && (<>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <label className="font-medium" htmlFor="path-calculation">Calculation</label>
@@ -126,13 +126,13 @@ export default function Path({ go }: { go: Go }) {
 
       <Stage id="graph" now={st("graph")}>
         <p className="text-slate-700">Optional. Name the table and column that hold each quantity. You type names only: nothing is connected to and no data is read. If you do not know them, leave this for whoever looks after your data.</p>
-        {v ? <YourTables only={me.label} /> : <p className="muted">Choose a calculation in stage 3 first.</p>}
+        {v ? <YourTables only={me.label} /> : <p className="muted">Choose a calculation in stage C first.</p>}
         <button className="btn" onClick={() => go("graph")}>Load records and see every quantity in step 3</button>
       </Stage>
 
       <Stage id="answer" now={st("answer")}>
         <p className="text-slate-700">What an AI agent does with all of the above: it reads your rule, writes SQL that follows it, and reports the number. The figures come from one invented week, the same for everyone. They show the arithmetic and are not a benchmark.</p>
-        {v ? <TryQuestion only={me.iri} /> : <p className="muted">Choose a calculation in stage 3 first.</p>}
+        {v ? <TryQuestion only={me.iri} /> : <p className="muted">Choose a calculation in stage C first.</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn" onClick={() => go("guardrails")}>Check your facts against the rule in step 4</button>
           <button className="btn-primary" onClick={() => go("export")}>Take the files with you in step 5</button>

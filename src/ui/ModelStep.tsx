@@ -159,9 +159,10 @@ function HybridEditor({ measure, start, edit, close }: { measure: Measure; start
       {twin && <p className="text-amber-700">{sameCount
         ? <>This counts the same things as “{sameCount.label}”, which you already have. Count something different, or cancel.</>
         : <>You already have a calculation called “{twin.label}”. Give this one another name.</>}</p>}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button className="btn-primary" disabled={blocked} onClick={save}>{edit ? "Save the change" : "Save and use this calculation"}</button>
         <button className="btn" onClick={close}>Cancel</button>
+        {!d.label.trim() && <span className="muted self-center">Give it a name to save it.</span>}
       </div>
     </div>
   );

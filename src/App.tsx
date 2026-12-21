@@ -41,7 +41,9 @@ export default function App() {
   // The project that was last replaced, held while this page is open, so that opening something else can be taken back.
   // The untouched example is not held: nothing in it is the person's own.
   const [before, setBefore] = useState<Project | null>(null);
-  const replace = (next: Project) => { setBefore(isExample(p) ? null : p); setP(next); writeJoined(null); };
+  // Said once to someone who has just opened a model from a link or the gallery: what they are looking at and whose it is now.
+  const [opened, setOpened] = useState<string | null>(null);
+  const replace = (next: Project, from: string | null = null) => { setBefore(isExample(p) ? null : p); setP(next); writeJoined(null); setOpened(from); };
   // Effects that run once reach the project as it is now through these.
   const latest = useRef(replace); latest.current = replace;
   const mine = useRef(p); mine.current = p;
@@ -68,7 +70,7 @@ export default function App() {
     if (!slug) return;
     history.replaceState(null, "", location.pathname + location.hash);
     import("./ui/Models").then(async ({ fetchModel, startFrom }) => {
-      try { const m = await fetchModel(slug); if (ask(`Open the gallery model "${m.name}"?`)) { latest.current(startFrom(slug, m)); setStep("ontology"); } }
+      try { const m = await fetchModel(slug); if (ask(`Open the gallery model "${m.name}"?`)) { latest.current(startFrom(slug, m), "the gallery"); setStep("ontology"); } }
       catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     });
   }, []);
@@ -79,7 +81,7 @@ export default function App() {
       try {
         const m = await unpackModel(hash);
         if (!ask(`Open the model "${m.name}" from this link?`)) return;
-        latest.current(cameFrom({ ...m, meta: { ...m.meta, from: [] } }, { title: m.name, how: "started-from" })); setStep("ontology");
+        latest.current(cameFrom({ ...m, meta: { ...m.meta, from: [] } }, { title: m.name, how: "started-from" }), "a link someone sent"); setStep("ontology");
       } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     };
     if (shared.current) { void open(shared.current); shared.current = null; }
@@ -89,9 +91,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", pasted);
   }, []);
 
-  const reset = (next: Project) => {
+  const reset = (next: Project, from: string | null = null) => {
     if (!ask("Replace the current project?")) return false;
-    replace(normalise(next)); return true;
+    replace(normalise(next), from); return true;
   };
 
   return (
@@ -100,7 +102,7 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
             <h1 className="text-xl font-semibold">WFM Ontology Builder</h1>
-            <p className="text-xs text-slate-300">Taxonomy → ontology → knowledge graph → guardrails, on the public WFM Ontology. Nothing leaves your browser.</p>
+            <p className="text-xs text-slate-300">Write down what your measures mean, in files people and AI tools can check against. Built on the public WFM Ontology. Nothing leaves your browser.</p>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <input className="rounded bg-white/10 px-2 py-1 text-white placeholder:text-slate-300" value={p.name} aria-label="Project name"
@@ -119,6 +121,16 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        {opened && (
+          <div className="card flex flex-wrap items-start gap-x-3 gap-y-1 border-l-4 border-l-brand text-sm" role="status">
+            <span className="min-w-0 flex-1 basis-60">
+              <b>You opened “{p.name}” from {opened}.</b> It is now a project in this browser and yours to change; the copy it came from is not affected.
+              This is step 2, where its measures and calculations are listed.{p.hybrids.length > 0 && " Calculations marked “yours” are the ones this model made for itself, beside the standard ones."} It
+              carries a model only: no tables, documents or column names came with it.
+            </span>
+            <button className="text-xs text-slate-500 underline" onClick={() => setOpened(null)}>dismiss</button>
+          </div>
+        )}
         {before && (
           <div className="card flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-l-amber-400 text-sm" role="status">
             <span className="min-w-0 flex-1 basis-60">“{p.name}” took the place of <b>{before.name}</b>. It is held until you close or reload this page.</span>
@@ -130,7 +142,7 @@ export default function App() {
         {step === "start" && <Start go={setStep} example={isExample(p)} name={p.name}
           follow={name => { if (isExample(p)) { setP(ownProject(name)); writeJoined(null); } setStep("path"); }}
           followExample={() => { if (isExample(p) || reset(sampleProject())) setStep("path"); }} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
-          openModel={(m: Project) => { if (reset(m)) setStep("ontology"); }}
+          openModel={(m: Project) => { if (reset(m, "the gallery")) setStep("ontology"); }}
           startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}
           addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
         {step === "path" && <Path go={setStep} />}

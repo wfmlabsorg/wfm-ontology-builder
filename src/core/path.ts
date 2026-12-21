@@ -10,12 +10,13 @@ import type { Project } from "./project";
 
 const DCT_SOURCE = "http://purl.org/dc/terms/source", NOTE = "http://www.w3.org/2004/02/skos/core#note";
 
+/** Stages carry letters, so that "stage B" is never taken for "step 2" of the numbered steps. */
 export const STAGES = [
-  { id: "definitions", n: 1, title: "Definitions", line: "What publishers say the word means, each with its link and the date it was read." },
-  { id: "taxonomy", n: 2, title: "Taxonomy", line: "One place for every term in a tree of broader and narrower terms." },
-  { id: "ontology", n: 3, title: "Ontology", line: "The rule: what the measure divides by what, its unit, how it rolls up." },
-  { id: "graph", n: 4, title: "Knowledge graph", line: "Terms joined to the tables and columns that hold them." },
-  { id: "answer", n: 5, title: "Answer", line: "A plain question answered with SQL that follows the rule." },
+  { id: "definitions", n: 1, letter: "A", title: "Definitions", line: "What publishers say the word means, each with its link and the date it was read." },
+  { id: "taxonomy", n: 2, letter: "B", title: "Taxonomy", line: "One place for every term in a tree of broader and narrower terms." },
+  { id: "ontology", n: 3, letter: "C", title: "Ontology", line: "The rule: what the measure divides by what, its unit, how it rolls up." },
+  { id: "graph", n: 4, letter: "D", title: "Knowledge graph", line: "Terms joined to the tables and columns that hold them." },
+  { id: "answer", n: 5, letter: "E", title: "Answer", line: "A plain question answered with SQL that follows the rule." },
 ] as const;
 export type StageId = (typeof STAGES)[number]["id"];
 
