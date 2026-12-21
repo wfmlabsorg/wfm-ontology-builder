@@ -91,6 +91,12 @@ export const emptyProject = (): Project => ({
   sources: [], traits: {}, rulesOff: [],
 });
 
+/** A project of your own with nothing in it yet, named for your operation. The name also gives your own terms their address. */
+export const ownProject = (name: string): Project => {
+  const n = name.trim() || "My operation";
+  return { ...emptyProject(), name: n, base: `https://example.org/${n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-operation"}/` };
+};
+
 /** Columns that hold links: a result's link to the thing it is about. */
 export const RESULT_ON = "on";
 export const RESULT_VALUE = "value";

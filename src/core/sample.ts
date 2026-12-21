@@ -111,3 +111,8 @@ export function sampleProject(): Project {
     ] as Dataset[]).map(d => ({ ...d, importedAt: IMPORTED })),
   };
 }
+
+const canon = (x: unknown): unknown => Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, canon(v)])) : x;
+let untouched: string | undefined;
+/** True while the project is the example exactly as it loads: nothing in it is the person's own work. */
+export const isExample = (p: Project): boolean => p.name === "Example Contact Centre" && JSON.stringify(canon(p)) === (untouched ??= JSON.stringify(canon(sampleProject())));

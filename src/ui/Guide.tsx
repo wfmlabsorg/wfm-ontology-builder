@@ -79,7 +79,8 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
   );
 }
 
-export function Start({ go, follow, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepGuide["id"]) => void; follow: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
+export function Start({ go, example, name, follow, followExample, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepGuide["id"]) => void; example: boolean; name: string; follow: (name: string) => void; followExample: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
+  const [mine, setMine] = useState("");
   return (
     <>
       <section className="card space-y-3 border-l-4 border-l-navy">
@@ -90,9 +91,16 @@ export function Start({ go, follow, loadExample, startBlank, startFromPack, addP
           check their numbers against.
         </p>
         <p className="text-slate-700">The quickest way to see it is to take one measure, such as occupancy, from its definition to an answered question. It is one page.</p>
-        <div>
-          <button className="btn-primary px-5 py-2.5 text-base" onClick={follow}>Start with one measure →</button>
-        </div>
+        <form className="space-y-2" onSubmit={ev => { ev.preventDefault(); follow(mine); }}>
+          {example ? (
+            <div>
+              <label className="block text-sm font-medium" htmlFor="start-name">What is your operation called?</label>
+              <input id="start-name" className="input mt-1 max-w-sm" value={mine} onChange={ev => setMine(ev.target.value)} placeholder="My operation" maxLength={80} />
+              <p className="mt-1 text-sm text-slate-500">It names your files, so they are yours and not the example's. You can change it at any time in the bar at the top.</p>
+            </div>
+          ) : <p className="text-sm text-slate-700">You are working in <b>{name}</b>. Your work so far is kept.</p>}
+          <button type="submit" className="btn-primary px-5 py-2.5 text-base">Start with one measure →</button>
+        </form>
         <p className="text-sm text-slate-500">Nothing leaves this browser: no account, no server, no AI. Your work is saved here as you go, and you can export it at any time.</p>
       </section>
 
@@ -100,9 +108,10 @@ export function Start({ go, follow, loadExample, startBlank, startFromPack, addP
         <summary className="cursor-pointer font-semibold text-navy">Other ways to start</summary>
         <div className="mt-3 space-y-4">
           <div className="space-y-2">
-            <p className="text-slate-700">Work through all five steps yourself, with the example that is already loaded or with nothing in it. Allow about 30 minutes with the example, or an afternoon with your own data.</p>
+            <p className="text-slate-700">Work through all five steps yourself, with the example or with nothing in it. Allow about 30 minutes with the example, or an afternoon with your own data.</p>
             <div className="flex flex-wrap gap-2">
               <button className="btn" onClick={() => go("taxonomy")}>Begin step 1 →</button>
+              <button className="btn" onClick={followExample}>Follow one measure in the example</button>
               <button className="btn" onClick={loadExample}>Reload the example</button>
               <button className="btn" onClick={startBlank}>Start blank</button>
             </div>
@@ -129,8 +138,9 @@ export function Start({ go, follow, loadExample, startBlank, startFromPack, addP
         <h2 className="h2">Using the example</h2>
         <p className="text-slate-700">
           The example is a small contact centre: two sites, two teams, four agents, three queues, ten agent-state codes, four contacts and a
-          week of occupancy results, one of them reported by an AI agent. Walk it first: each step opens with a panel saying
-          what to do and what the example shows there. Then choose “Start blank” under “Other ways to start” and repeat with your own words and tables.
+          week of occupancy results, one of them reported by an AI agent. It is loaded when you first arrive, and “Reload the example”
+          under “Other ways to start” brings it back. Each step opens with a panel saying what to do and what the example shows there. The main
+          button above leaves the example and starts a project of your own.
         </p>
       </section>
 

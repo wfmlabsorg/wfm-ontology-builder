@@ -204,3 +204,15 @@ describe("a calculation that has gone from the model", () => {
     expect(() => hookConfig(p, c)).not.toThrow();
   });
 });
+
+test("the example is recognised only while untouched, and an own project takes its address from its name", async () => {
+  const { isExample, sampleProject } = await import("../src/core/sample");
+  const { ownProject, parseProject } = await import("../src/core/project");
+  expect(isExample(sampleProject())).toBe(true);
+  expect(isExample(parseProject(JSON.parse(JSON.stringify(sampleProject()))))).toBe(true); // as it comes back from the browser's storage
+  expect(isExample({ ...sampleProject(), description: "ours" })).toBe(false);
+  expect(isExample({ ...sampleProject(), adopted: sampleProject().adopted.slice(1) })).toBe(false);
+  expect(ownProject("  North Desk ")).toMatchObject({ name: "North Desk", base: "https://example.org/north-desk/", adopted: [] });
+  expect(ownProject("")).toMatchObject({ name: "My operation", base: "https://example.org/my-operation/" });
+  expect(ownProject("北")).toMatchObject({ name: "北", base: "https://example.org/my-operation/" });
+});

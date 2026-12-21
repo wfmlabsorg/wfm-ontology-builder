@@ -3,8 +3,8 @@ import ontologyTtl from "./data/wfm-ontology.ttl?raw";
 import Path from "./ui/Path";
 import { buildCatalog } from "./model/catalog";
 import { withHybrids } from "./core/hybrid";
-import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
-import { sampleProject } from "./core/sample";
+import { emptyProject, ownProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
+import { isExample, sampleProject } from "./core/sample";
 import { applyPack, packProject, type Pack } from "./core/packs";
 import { AppCtx, useEffective, writeJoined } from "./ui/shared";
 import Taxonomy from "./ui/Taxonomy";
@@ -110,7 +110,9 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {step === "start" && <Start go={setStep} follow={() => setStep("path")} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
+        {step === "start" && <Start go={setStep} example={isExample(p)} name={p.name}
+          follow={name => { if (isExample(p)) { setP(ownProject(name)); writeJoined(null); } setStep("path"); }}
+          followExample={() => { if (isExample(p) || reset(sampleProject())) setStep("path"); }} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
           openModel={(m: Project) => { if (reset(m)) setStep("ontology"); }}
           startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}
           addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
