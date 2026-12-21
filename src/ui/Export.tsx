@@ -7,7 +7,9 @@ import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
 import { activeRules, generateRules, rulesFile } from "../core/rules";
 import { generateShapes } from "../core/shapes";
-import { columnComments, overlayJson } from "../core/overlay";
+import { columnComments, overlay, overlayJson } from "../core/overlay";
+
+const JOINED = "wfm-ontology-builder:joined";
 import ontologyTtl from "../data/wfm-ontology.ttl?raw";
 import { Section, download, useApp } from "./shared";
 
@@ -55,7 +57,9 @@ export default function Export() {
     download(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-ontology.zip`, await z.generateAsync({ type: "blob" }));
   };
   const [loadNotes, setLoadNotes] = useState<string[]>([]);
-  const [joined, setJoined] = useState<{ name: string; added: string[]; differences: string[]; notes: string[] } | null>(null);
+  // What the last join did stays on the page, across steps and reloads, until it is dismissed: the differences are yours to act on.
+  const [joined, setJoinedNow] = useState<{ name: string; added: string[]; differences: string[]; notes: string[] } | null>(() => { try { return JSON.parse(sessionStorage.getItem(JOINED) ?? "null"); } catch { return null; } });
+  const setJoined = (j: typeof joined) => { setJoinedNow(j); try { if (j) sessionStorage.setItem(JOINED, JSON.stringify(j)); else sessionStorage.removeItem(JOINED); } catch { /* storage blocked */ } };
   const join = async (f: globalThis.File | undefined) => {
     if (!f) return;
     setJoined(null);
@@ -95,6 +99,7 @@ export default function Export() {
     <>
       <Section title="Your files" right={<button className="btn-primary" onClick={zip} disabled={!files.length}>Download all (.zip)</button>}
         hint="Standard formats any RDF, SHACL or Python tool can read. Your project stays in this browser until you download it.">
+        {p.columns.length > 0 && overlay(p, c).skipped.length > 0 && <p className="mb-2 rounded-md bg-amber-50 p-2 text-sm text-amber-800"><b>Not in overlay.json yet.</b> {overlay(p, c).skipped.join(" ")}</p>}
         {provenance(p).length > 0 && <p className="mb-2 rounded-md bg-slate-50 p-2 text-sm text-slate-600">{provenance(p).join(" ")}</p>}
         <ul className="divide-y divide-slate-100">
           {files.map(f => (
@@ -129,6 +134,7 @@ export default function Export() {
         <input type="file" accept=".json,application/json,.ttl,text/turtle" onChange={ev => { join(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Join a my-ontology.ttl or project.json into this project" />
         {joined && (
           <div className="space-y-1 text-sm" role="status">
+            <div className="flex gap-3 float-right"><button className="text-xs text-brand underline" onClick={() => download(`joined-${joined.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`, [`Joined ${joined.name}.`, joined.added.length ? `Added: ${joined.added.join("; ")}.` : "It held nothing you did not already have.", ...joined.differences.map(d => `Difference, yours kept: ${d}`), ...joined.notes].join("\n") + "\n")}>save this list</button><button className="text-xs text-slate-500 underline" onClick={() => setJoined(null)}>dismiss</button></div>
             <p><b>Joined {joined.name}.</b> {joined.added.length ? `Added: ${joined.added.join("; ")}.` : "It held nothing you did not already have."}</p>
             {joined.differences.length > 0 && <><p className="font-medium">{joined.differences.length === 1 ? "One difference" : `${joined.differences.length} differences`}, yours kept:</p>
               <ul className="list-disc space-y-0.5 pl-5 text-slate-700">{joined.differences.map(d => <li key={d}>{d}</li>)}</ul></>}

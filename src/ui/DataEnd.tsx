@@ -1,7 +1,7 @@
 // The data end of the model: where each quantity lives in your own tables, and a question answered.
 import { COLUMN_OK, TABLE_OK, measureSql, needs } from "../core/overlay";
 import { demoAnswer } from "../core/demo";
-import { Section, TermBadge, useApp } from "./shared";
+import { Section, TermBadge, plain, useApp } from "./shared";
 
 /** Optional: name the table and column that hold each quantity your calculations need. */
 export function YourTables({ only }: { only?: string } = {}) {
@@ -63,7 +63,7 @@ export function TryQuestion({ only }: { only?: string } = {}) {
             <li key={m.iri} className="space-y-1 py-2">
               <div className="font-medium">“What was {m.label.toLowerCase()} last week?”</div>
               <div className="text-slate-600">Computed as: {v.label} <TermBadge t={v} />{v.local && <span className="chip ml-1 bg-amber-100 text-amber-800">yours</span>}</div>
-              {a ? <div>Answer on the invented week: <b>{a.text}</b>{unit && !a.text.endsWith("%") && <span className="text-slate-500"> ({unit.toLowerCase()})</span>}
+              {a ? <div>Answer on the invented week: <b>{a.text}</b>{unit && !a.text.endsWith("%") && <span className="text-slate-500"> ({plain(unit)})</span>}
                   <span className="text-slate-500"> = {a.top.toLocaleString("en-US")} ÷ {a.bottom.toLocaleString("en-US")}, from {names(v.numerator)} {names(v.numerator) === 1 ? "quantity" : "quantities"} on top and {names(v.denominator)} underneath</span></div>
                 : <div className="text-slate-500">This calculation is given by a formula, so the worked example does not run it.</div>}
               {a && b && std && <div className="rounded bg-amber-50 p-2 text-amber-900">The standard calculation ({std.id}) gives <b>{b.text}</b> on the same week. The gap of {Math.abs((a.value - b.value) * (a.text.endsWith("%") ? 100 : 1)).toFixed(a.text.endsWith("%") ? 1 : 2)}{a.text.endsWith("%") ? " points" : ""} is the difference in definition, not in performance: say which one a figure uses whenever you share it.</div>}

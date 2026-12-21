@@ -57,3 +57,11 @@ describe("where it lives in your data", () => {
     expect(needs(base, c).map(n => n.term)).not.toContain(asked[0]);
   });
 });
+
+describe("names the ontology writes as one word are shown in plain words", () => {
+  test("a roll-up rule and a unit read as words; ordinary labels are left alone", async () => {
+    const { plain } = await import("../src/ui/shared");
+    expect([plain("RatioOfSums"), plain("TimePerContact"), plain("Proportion"), plain("Average handle time"), plain("WFM-0036")])
+      .toEqual(["ratio of sums", "time per contact", "Proportion", "Average handle time", "WFM-0036"]);
+  });
+});

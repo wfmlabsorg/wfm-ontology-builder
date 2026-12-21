@@ -7,7 +7,7 @@ import { OPEN_OWN } from "./ModelStep";
 import { STAGES, inUse, pathState, places, publishedFor, takeUp, tracked, type StageId, type StageState } from "../core/path";
 import { collapse } from "../core/overlay";
 import { TryQuestion, YourTables } from "./DataEnd";
-import { TermBadge, useApp } from "./shared";
+import { TermBadge, plain, useApp } from "./shared";
 
 /** One stage of the path. Kept outside the page so that typing in a stage does not rebuild it. */
 function Stage({ id, now, children }: { id: StageId; now: StageState; children: ReactNode }) {
@@ -113,8 +113,8 @@ export default function Path({ go }: { go: Go }) {
             <dl className="grid gap-x-4 gap-y-1 text-sm md:grid-cols-[10rem_1fr]">
               <dt className="text-slate-500">The rule</dt>
               <dd className="mono">{v.numerator.length ? `(${names(v.numerator)}) ÷ (${names(v.denominator)})` : v.formula[0] ?? v.definition}</dd>
-              {v.unit && <><dt className="text-slate-500">Unit</dt><dd>{c.label(v.unit)}{boundsText(valueBounds(v)) && `, always${boundsText(valueBounds(v))}`}</dd></>}
-              {roll && <><dt className="text-slate-500">Rolling up</dt><dd>{c.label(roll)}</dd></>}
+              {v.unit && <><dt className="text-slate-500">Unit</dt><dd>{plain(c.label(v.unit))}{boundsText(valueBounds(v)) && `, always${boundsText(valueBounds(v))}`}</dd></>}
+              {roll && <><dt className="text-slate-500">Rolling up</dt><dd>{plain(c.label(roll))}</dd></>}
               {me.direction && <><dt className="text-slate-500">Direction</dt><dd>{DIRECTION_LABEL[me.direction]}</dd></>}
               {v.recommended && v.recommendedReason && <><dt className="text-slate-500">Why recommended</dt><dd>{v.recommendedReason}</dd></>}
               {v.local && <><dt className="text-slate-500">Yours</dt><dd>{v.definition}</dd></>}

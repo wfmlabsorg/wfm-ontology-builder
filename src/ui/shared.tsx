@@ -14,6 +14,9 @@ export const KIND_LABEL: Record<Kind, string> = {
   PlanningClass: "Planning class", Standard: "Standard vocabulary",
 };
 
+/** A name the ontology writes as one word, in plain words: "RatioOfSums" → "ratio of sums". Ordinary labels are left alone. */
+export const plain = (s: string) => /^[A-Z][a-z]+([A-Z][a-z]+)+$/.test(s) ? s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase() : s;
+
 export function toggle(list: string[], v: string, on: boolean) {
   return on ? (list.includes(v) ? list : [...list, v]) : list.filter(x => x !== v);
 }
