@@ -46,7 +46,7 @@ export default function Path({ go }: { go: Go }) {
         <p className="text-slate-700">Pick one measure and take it through all five stages: what the word means, where it sits, the rule that computes it, where it lives in your data, and a question answered. When one measure works, the rest follow the same way, and the five numbered steps above hold the full detail for each stage.</p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm font-medium" htmlFor="path-measure">Measure</label>
-          <select id="path-measure" className="input w-auto" value={me.iri} onChange={ev => setMeasure(ev.target.value)}>
+          <select id="path-measure" className="input w-auto max-w-full" value={me.iri} onChange={ev => setMeasure(ev.target.value)}>
             {c.measures.map(m => <option key={m.iri} value={m.iri}>{m.label}{p.adopted.includes(m.iri) ? " (in use)" : ""}</option>)}
           </select>
           <span className="muted">{done} of 5 stages done</span>

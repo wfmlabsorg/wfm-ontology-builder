@@ -4,7 +4,7 @@ import { buildCatalog, valueBounds } from "../src/model/catalog";
 import { WFM } from "../src/model/model";
 import { sampleProject } from "../src/core/sample";
 import { normalise, type Hybrid, type Project } from "../src/core/project";
-import { describeHybrid, hybridFindings, hybridIri, newHybridId, sideChoices, withHybrids } from "../src/core/hybrid";
+import { changeHybrid, describeHybrid, hybridFindings, hybridIri, newHybridId, sideChoices, withHybrids } from "../src/core/hybrid";
 import { importOntology } from "../src/core/importer";
 import { ontologyQuads, toTurtle } from "../src/core/rdf";
 import { generateShapes } from "../src/core/shapes";
@@ -52,6 +52,20 @@ describe("calculations of your own", () => {
     expect(withHybrids(c, sampleProject())).toBe(c);
   });
 
+  test("changing one of yours keeps it the same calculation: chosen, with its target band, under a new name and count", () => {
+    const iri = hybridIri(withOurs().base, "occupancy-our-way");
+    const before: Project = { ...withOurs(), targets: { ...withOurs().targets, [iri]: { min: 0.7, max: 0.9 } } };
+    const after = changeHybrid(before, "occupancy-our-way", { label: "  Occupancy, strict  ", basedOn: STD, numerator: std.numerator.slice(2), denominator: std.denominator });
+    expect(after.hybrids.map(h => [h.id, h.label])).toEqual([["occupancy-our-way", "Occupancy, strict"]]);
+    expect(after.hybrids[0].numerator).toEqual(std.numerator.slice(2));
+    expect(after.variants[OCC]).toBe(before.variants[OCC]);
+    expect(after.targets[iri]).toEqual({ min: 0.7, max: 0.9 });
+    const v = withHybrids(c, after).variants.get(iri)!;
+    expect(v.label).toContain("Occupancy, strict");
+    expect(v.numerator).toEqual(std.numerator.slice(2));
+    expect(before.hybrids[0].label).toBe("Occupancy, our way"); // the project it was made from is untouched
+    expect(changeHybrid(before, "no-such", { label: "x", basedOn: STD, numerator: [], denominator: [] })).toEqual(before);
+  });
   test("its definition says where it differs from the standard", () => {
     const text = describeHybrid(c, ours());
     expect(text).toContain("not part of the WFM Ontology");

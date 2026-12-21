@@ -93,7 +93,7 @@ export default function Guardrails() {
       </Section>
 
       <Section title="The rules, as files" hint="What you will export. Use them in your own agent loop: Pydantic or JSON Schema before a tool runs, SHACL and SPARQL after.">
-        <div className="flex gap-1 text-sm">
+        <div className="flex flex-wrap gap-1 text-sm">
           {([["shapes", "shapes.ttl (SHACL)"], ["checks", "checks.rq (SPARQL)"], ["json", "schema.json"], ["py", "models.py (Pydantic)"]] as const).map(([k, l]) => (
             <button key={k} className={tab === k ? "btn-primary" : "btn"} onClick={() => setTab(k)}>{l}</button>
           ))}
