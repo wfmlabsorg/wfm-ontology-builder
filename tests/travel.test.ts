@@ -33,9 +33,9 @@ describe("the gallery on disk", () => {
       expect(galleryProblems(slug, file(slug))).toEqual([]);
       expect([p.datasets, p.sources, p.columns]).toEqual([[], [], []]);
       expect(p.meta?.licence).toBe(MODEL_LICENCE);
-      expect(p.base.startsWith("https://example.org/")).toBe(true);
     }
-    for (const m of ours) expect(m.project.meta?.ontology).toBe(ONTOLOGY_COMMIT);
+    // Ours are invented, so they live under example.org. A model brought in from a fork keeps its own address.
+    for (const m of ours) { expect(m.project.meta?.ontology).toBe(ONTOLOGY_COMMIT); expect(m.project.base.startsWith("https://example.org/")).toBe(true); }
   });
   test("every term, word and calculation in our models is one the ontology has", () => {
     for (const { project: p } of ours) {
@@ -73,6 +73,19 @@ describe("what a model carries when it travels", () => {
     const s = stamp(sampleProject());
     expect(s.meta?.ontology).toBe(ONTOLOGY_COMMIT);
     expect(parseProject(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  test("a file whose account of itself is malformed still loads, with only the sound parts kept", () => {
+    const base = { version: 1, name: "x", adopted: [] };
+    const bad: unknown[] = [{ from: {} }, { ontology: 123 }, { from: [null, 7, { title: "T" }, { title: 3, how: "joined" }] }, "words", [1], null, 5];
+    for (const meta of bad) {
+      const p = parseProject({ ...base, meta });
+      expect(() => provenance(p)).not.toThrow();
+      expect(provenance(p)).toEqual([]);
+      expect(() => cameFrom(p, { title: "A", how: "joined" })).not.toThrow();
+    }
+    const kept = parseProject({ ...base, meta: { author: "A", licence: 4, ontology: "abc", from: [null, { title: "V", how: "started-from", id: "v", extra: 1 }, { title: "W", how: "copied" }] } });
+    expect(kept.meta).toEqual({ author: "A", ontology: "abc", from: [{ title: "V", how: "started-from", id: "v" }] });
+    expect("meta" in parseProject(base)).toBe(false);
   });
   test("where it started and what it took in are recorded once each, and read in plain words", () => {
     let p = cameFrom(sampleProject(), { title: "Voice centre", how: "started-from", id: "voice-core" });

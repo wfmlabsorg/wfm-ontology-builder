@@ -18,13 +18,23 @@ if (from > 0) {
   const [repo, branch = "main"] = (process.argv[from + 1] ?? "").split("@");
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error("usage: bun run models --import owner/repo[@branch]");
   const raw = `https://raw.githubusercontent.com/${repo}/${branch}/${DIR}/`;
-  const list = parseGallery(await (await fetch(raw + "index.json")).json());
+  const got = await fetch(raw + "index.json");
+  if (!got.ok) throw new Error(`${repo}@${branch} has no ${DIR}/index.json (${got.status})`);
+  const theirs: unknown = await got.json();
+  if (!Array.isArray((theirs as { models?: unknown } | null)?.models)) throw new Error(`${repo}@${branch}: ${DIR}/index.json is not a gallery list`);
+  const list = parseGallery(theirs);
+  if (!list.length) console.log(`${repo} lists no models`);
+  const same = (a: string, b: string) => { try { return JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b)); } catch { return false; } };
   const owner = repo.split("/")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
   for (const e of list) {
     const slug = `${owner}-${e.slug}`;
     if (!SLUG_OK.test(slug)) { console.log(`skipped ${e.slug}: its name cannot be used`); continue; }
-    if (existsSync(`${DIR}/${e.slug}.json`) || existsSync(`${DIR}/${slug}.json`)) { console.log(`skipped ${e.slug}: a model of that name is already here`); continue; }
-    const text = await (await fetch(raw + e.slug + ".json")).text();
+    if (existsSync(`${DIR}/${slug}.json`)) { console.log(`skipped ${e.slug}: ${slug} is already here`); continue; }
+    const file = await fetch(raw + e.slug + ".json");
+    if (!file.ok) { console.log(`skipped ${e.slug}: the fork lists it but has no such file (${file.status})`); continue; }
+    const text = await file.text();
+    // A fork starts with a copy of this gallery. A model it has not changed is not brought back in under a second name.
+    if (existsSync(`${DIR}/${e.slug}.json`) && same(text, readFileSync(`${DIR}/${e.slug}.json`, "utf8"))) { console.log(`skipped ${e.slug}: the same as the one already here`); continue; }
     const problems = galleryProblems(slug, text);
     if (problems.length) { console.log(`refused ${e.slug}: ${problems.join("; ")}`); continue; }
     write(slug, cameFrom(modelOnly(parseProject(JSON.parse(text))), { title: e.title, how: "started-from", id: e.slug, from: `https://github.com/${repo}` }));
