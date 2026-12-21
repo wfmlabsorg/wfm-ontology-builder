@@ -62,7 +62,7 @@ function Measures() {
                           {v.local && (hybridOf(v.iri)?.origin
                             ? <span className="chip ml-1 bg-sky-100 text-sky-800" title={`Joined from another model (${hybridOf(v.iri)!.origin}). It is kept in your files and is not part of the WFM Ontology.`}>theirs, joined</span>
                             : <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>)}
-                          {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
+                          {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setChanging(null); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
                           {v.local && hybridOf(v.iri) && !hybridOf(v.iri)!.origin && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(null); setChanging(changing === v.iri ? null : v.iri); }}>change</button>}
                           {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); if (confirm(`Remove "${v.label}"? ${chosen === v.iri ? `${m.label} goes back to a standard calculation. ` : ""}This cannot be undone.`)) removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (

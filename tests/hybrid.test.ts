@@ -64,6 +64,12 @@ describe("calculations of your own", () => {
     expect(v.label).toContain("Occupancy, strict");
     expect(v.numerator).toEqual(std.numerator.slice(2));
     expect(before.hybrids[0].label).toBe("Occupancy, our way"); // the project it was made from is untouched
+    // A definition written for the old count goes when the count changes, and stays for a change of name alone.
+    const told: Project = { ...before, hybrids: [{ ...before.hybrids[0], definition: "Written for the old count." }] };
+    expect(changeHybrid(told, "occupancy-our-way", { ...told.hybrids[0], label: "Renamed" }).hybrids[0].definition).toBe("Written for the old count.");
+    const recount = changeHybrid(told, "occupancy-our-way", { ...told.hybrids[0], numerator: std.numerator.slice(2) });
+    expect("definition" in recount.hybrids[0]).toBe(false);
+    expect(withHybrids(c, recount).variants.get(iri)!.definition).not.toContain("old count");
     expect(changeHybrid(before, "no-such", { label: "x", basedOn: STD, numerator: [], denominator: [] })).toEqual(before);
   });
   test("its definition says where it differs from the standard", () => {
