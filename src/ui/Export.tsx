@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { generateGate1 } from "../core/gate1";
 import { parseProject, type Project } from "../core/project";
+import { cameFrom, modelOnly, provenance, stamp as stamped } from "../core/travel";
 import { checksFile, generateChecks } from "../core/queries";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
@@ -35,7 +36,8 @@ export default function Export() {
           { name: "overlay.json", what: "For an AI agent or a data team: the SQL for each measure computed your way, over your own columns.", text: overlayJson(p, c) },
           { name: "column-comments.sql", what: "A comment for each column you named: its meaning and WFM identifier. Review before running.", text: columnComments(p, c) },
         ] : []),
-        { name: "project.json", what: "This project, to load again later or share.", text: JSON.stringify(p, null, 2) },
+        { name: "project.json", what: "This project, to load again later or share.", text: JSON.stringify(stamped(p), null, 2) },
+          { name: "model.json", what: "The model alone, to share: your terms, words and calculations, without your tables, source documents or column names.", text: JSON.stringify(stamped(modelOnly(p)), null, 2) },
       ];
       const by = (n: string) => out.find(f => f.name === n)!.text;
       const h = generateHooks(p, c, generateChecks(p), { models: gate1.py, shapes: by("shapes.ttl"), ontology: by("my-ontology.ttl"), data: by("data.ttl"), wfm: ontologyTtl }, e);
@@ -70,7 +72,7 @@ export default function Export() {
       const what = out.added.length ? `This adds ${out.added.join("; ")}.` : "It holds nothing you do not already have.";
       const diff = out.differences.length ? ` There ${out.differences.length === 1 ? "is one difference" : `are ${out.differences.length} differences`}; yours will be kept and each is listed afterwards.` : "";
       if (!confirm(`Join "${theirs.name}" into "${p.name}"? ${what}${diff}`)) return;
-      set(() => out.project);
+      set(() => cameFrom(out.project, { title: theirs.name, how: "joined" }));
       setJoined({ name: theirs.name, added: out.added, differences: out.differences, notes });
     } catch (x) { alert(/\.ttl$/i.test(f.name) ? (x instanceof Error ? x.message : String(x)) : "That file is not a project.json from this builder."); }
   };
@@ -93,6 +95,7 @@ export default function Export() {
     <>
       <Section title="Your files" right={<button className="btn-primary" onClick={zip} disabled={!files.length}>Download all (.zip)</button>}
         hint="Standard formats any RDF, SHACL or Python tool can read. Your project stays in this browser until you download it.">
+        {provenance(p).length > 0 && <p className="mb-2 rounded-md bg-slate-50 p-2 text-sm text-slate-600">{provenance(p).join(" ")}</p>}
         <ul className="divide-y divide-slate-100">
           {files.map(f => (
             <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
@@ -160,6 +163,7 @@ on top of the WFM Ontology (https://github.com/wfmlabsorg/wfm-ontology, CC BY 4.
 | overlay.json | Only if you named columns in step 3: the SQL for each measure computed your way, as {term, table, sql, note}. A calculation of your own also carries label, measure and basedOn. |
 | column-comments.sql | Only if you named columns: a comment per column with its meaning and WFM identifier. Review before running. |
 | project.json | Load this back into the builder to keep editing. |
+| model.json | The model alone, to share with someone or offer to a gallery: no tables, source documents or column names. Loads and joins like project.json. |
 
 In an agent loop: validate the call with models.py before the tool runs; validate what the tool returns
 with shapes.ttl and checks.rq before the agent may use it.

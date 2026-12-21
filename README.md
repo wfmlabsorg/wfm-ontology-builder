@@ -80,6 +80,41 @@ Examples of generated rules:
 pyshacl -s shapes.ttl -e my-ontology.ttl data.ttl
 ```
 
+## Models and the gallery
+
+The start page shows a gallery of small, invented operations written down the way the builder writes yours. Open one to see what a finished model looks like, or join one into your own. A link such as `https://ontobuilder.wfmlabs.com/?model=voice-core` opens one directly.
+
+A gallery is a folder of files, `public/models/`, served beside the builder. Nothing is fetched from anywhere else.
+
+- The models WFM Labs writes are defined in `src/gallery/authored.ts` and worked out from the ontology, so they stay right when it is synced. `bun run models` writes them and the list, `public/models/index.json`. A test fails if the files on disk are stale.
+- Every exported `project.json` says which commit of the WFM Ontology it was built on, which model it started from and which it took in (`meta`). The export also gives `model.json`: the model alone, without tables, source documents or column names.
+
+### A gallery of your own
+
+Fork this repository to run your own builder, for one company or one community, with your own models in it.
+
+1. Fork and deploy it as a static site (`bun install`, `bun run build`, publish `dist/`).
+2. In the builder, make a model and download `model.json` from step 5.
+3. Save it in `public/models/` under a short name in lower-case letters, digits and hyphens, for example `public/models/northside-voice.json`.
+4. In the file, write a `description`, and set `"meta": { "author": "Your name or team", "licence": "CC BY 4.0" }`.
+5. Run `bun run models`. It refuses a file that carries tables, column names or source documents, and rebuilds the list.
+
+To keep only your own models, empty the list `authored()` returns in `src/gallery/authored.ts`.
+
+A private fork is the right place for models that use an employer's own words. A public gallery is public: put nothing in one that names a client, an internal system or anything confidential.
+
+### Offering a model to this gallery
+
+At launch only WFM Labs adds models here. To offer one, publish it in the gallery of your own public fork and open an issue on this repository naming the fork. A maintainer brings it in for review with:
+
+```sh
+bun run models --import your-org/your-fork        # or your-org/your-fork@branch
+```
+
+That copies each model the fork lists into `public/models/` under the fork owner's name, checks it the same way, and records where it came from. It is read by a person before it is committed.
+
+Gallery models are published under CC BY 4.0, the licence of the WFM Ontology.
+
 ## Develop
 
 ```sh
@@ -89,6 +124,7 @@ bun test             # core generators, the example project end to end, and a UI
 bun run typecheck
 bun run build        # static site in dist/, deployed by Netlify
 bun run sync-ontology ../wfm-ontology origin/main   # refresh the pinned ontology copy
+bun run models       # rewrite the gallery models and their list
 ```
 
 The ontology is pinned in `src/data/wfm-ontology.ttl`; `src/data/SOURCE.md` names the commit.
@@ -113,3 +149,5 @@ instead, and generates and runs the guardrails.
 ## Licence
 
 The code is MIT. The WFM Ontology it ships is CC BY 4.0. The example project is fictional.
+
+The models in `public/models/` are published under CC BY 4.0.

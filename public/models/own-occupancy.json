@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "name": "A centre with its own occupancy",
+  "base": "https://example.org/own-occupancy/",
+  "description": "The voice centre again, but it computes occupancy its own way: after-contact work is left out of the top. The calculation is marked as local and says where it differs from the standard. Open it to see what a calculation of your own looks like before you make one.",
+  "labels": [
+    {
+      "text": "Ready",
+      "term": "https://wfmlabs.org/ontology/WFM-0026"
+    },
+    {
+      "text": "On call",
+      "term": "https://wfmlabs.org/ontology/WFM-0029"
+    },
+    {
+      "text": "Hold",
+      "term": "https://wfmlabs.org/ontology/WFM-0030"
+    },
+    {
+      "text": "Wrap",
+      "term": "https://wfmlabs.org/ontology/WFM-0031"
+    },
+    {
+      "text": "ACW",
+      "term": "https://wfmlabs.org/ontology/WFM-0031"
+    },
+    {
+      "text": "Break",
+      "term": "https://wfmlabs.org/ontology/WFM-0016"
+    },
+    {
+      "text": "Lunch",
+      "term": "https://wfmlabs.org/ontology/WFM-0017"
+    },
+    {
+      "text": "Training",
+      "term": "https://wfmlabs.org/ontology/WFM-0018"
+    },
+    {
+      "text": "Coaching",
+      "term": "https://wfmlabs.org/ontology/WFM-0019"
+    },
+    {
+      "text": "Team meeting",
+      "term": "https://wfmlabs.org/ontology/WFM-0020"
+    }
+  ],
+  "adopted": [
+    "https://wfmlabs.org/ontology/WFM-0016",
+    "https://wfmlabs.org/ontology/WFM-0017",
+    "https://wfmlabs.org/ontology/WFM-0018",
+    "https://wfmlabs.org/ontology/WFM-0019",
+    "https://wfmlabs.org/ontology/WFM-0020",
+    "https://wfmlabs.org/ontology/WFM-0026",
+    "https://wfmlabs.org/ontology/WFM-0029",
+    "https://wfmlabs.org/ontology/WFM-0030",
+    "https://wfmlabs.org/ontology/WFM-0031",
+    "https://wfmlabs.org/ontology/WFM-0032",
+    "https://wfmlabs.org/ontology/WFM-0033",
+    "https://wfmlabs.org/ontology/WFM-0034",
+    "https://wfmlabs.org/ontology/WFM-0035",
+    "https://wfmlabs.org/ontology/WFM-0050",
+    "https://wfmlabs.org/ontology/WFM-0056",
+    "https://wfmlabs.org/ontology/WFM-0057",
+    "https://wfmlabs.org/ontology/WFM-0059",
+    "https://wfmlabs.org/ontology/WFM-0060",
+    "https://wfmlabs.org/ontology/WFM-0061",
+    "https://wfmlabs.org/ontology/WFM-0064",
+    "https://wfmlabs.org/ontology/WFM-0068",
+    "https://wfmlabs.org/ontology/WFM-0099",
+    "https://wfmlabs.org/ontology/WFM-0100",
+    "https://wfmlabs.org/ontology/WFM-0101",
+    "https://wfmlabs.org/ontology/WFM-0102",
+    "https://wfmlabs.org/ontology/WFM-0103",
+    "https://wfmlabs.org/ontology/WFM-0104",
+    "https://wfmlabs.org/ontology/WFM-0105",
+    "https://wfmlabs.org/ontology/WFM-0106",
+    "https://wfmlabs.org/ontology/WFM-0107",
+    "https://wfmlabs.org/ontology/WFM-0108",
+    "https://wfmlabs.org/ontology/WFM-0109",
+    "https://wfmlabs.org/ontology/WFM-0112",
+    "https://wfmlabs.org/ontology/WFM-0118",
+    "https://wfmlabs.org/ontology/WFM-0119",
+    "https://wfmlabs.org/ontology/WFM-0120",
+    "https://wfmlabs.org/ontology/WFM-0121",
+    "https://wfmlabs.org/ontology/WFM-0122",
+    "https://wfmlabs.org/ontology/WFM-0123",
+    "https://wfmlabs.org/ontology/WFM-0124",
+    "https://wfmlabs.org/ontology/WFM-0130",
+    "https://wfmlabs.org/ontology/WFM-0131",
+    "https://wfmlabs.org/ontology/WFM-0140",
+    "https://wfmlabs.org/ontology/WFM-0176",
+    "https://wfmlabs.org/ontology/WFM-0179",
+    "https://wfmlabs.org/ontology/WFM-0241"
+  ],
+  "variants": {
+    "https://wfmlabs.org/ontology/WFM-0064": "https://wfmlabs.org/ontology/WFM-0067",
+    "https://wfmlabs.org/ontology/WFM-0140": "https://wfmlabs.org/ontology/WFM-0141",
+    "https://wfmlabs.org/ontology/WFM-0068": "https://wfmlabs.org/ontology/WFM-0096",
+    "https://wfmlabs.org/ontology/WFM-0050": "https://wfmlabs.org/ontology/WFM-0051",
+    "https://wfmlabs.org/ontology/WFM-0035": "https://example.org/own-occupancy/calculation/occupancy-without-wrap"
+  },
+  "hybrids": [
+    {
+      "id": "occupancy-without-wrap",
+      "label": "Occupancy without wrap",
+      "basedOn": "https://wfmlabs.org/ontology/WFM-0036",
+      "numerator": [
+        "https://wfmlabs.org/ontology/WFM-0029",
+        "https://wfmlabs.org/ontology/WFM-0030",
+        "https://wfmlabs.org/ontology/WFM-0032",
+        "https://wfmlabs.org/ontology/WFM-0033"
+      ],
+      "denominator": [
+        "https://wfmlabs.org/ontology/WFM-0026",
+        "https://wfmlabs.org/ontology/WFM-0029",
+        "https://wfmlabs.org/ontology/WFM-0030",
+        "https://wfmlabs.org/ontology/WFM-0031",
+        "https://wfmlabs.org/ontology/WFM-0032",
+        "https://wfmlabs.org/ontology/WFM-0033"
+      ],
+      "definition": "In-work time without after-contact work, over productive time. An illustration of a local calculation; it reads lower than the standard one on the same data."
+    }
+  ],
+  "targets": {},
+  "required": [],
+  "classes": [],
+  "properties": [],
+  "datasets": [],
+  "columns": [],
+  "sources": [],
+  "traits": {},
+  "rulesOff": [],
+  "meta": {
+    "author": "WFM Labs",
+    "licence": "CC BY 4.0",
+    "ontology": "bb45eba39c2e6aaad2d5407c81f0e3c590c38637"
+  }
+}

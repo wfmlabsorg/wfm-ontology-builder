@@ -72,6 +72,17 @@ export interface Project {
   sources: SourceDoc[];
   traits: Record<string, Traits>; // relationship IRI → its characteristics
   rulesOff: string[]; // ids of derivation rules switched off
+  meta?: Meta; // where this model came from; absent in projects made before it existed
+}
+
+/** A model this one started from or took in. `id` is its name in a gallery, when it came from one. */
+export interface Origin { title: string; how: "started-from" | "joined"; id?: string; from?: string }
+/** Where a model came from and what it was built on, so that it can travel and still be traced. */
+export interface Meta {
+  author?: string;
+  licence?: string;
+  ontology?: string; // the commit of the WFM Ontology the builder carried when the model was last exported
+  from?: Origin[];
 }
 
 export const emptyProject = (): Project => ({

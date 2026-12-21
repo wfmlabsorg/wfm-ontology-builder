@@ -4,6 +4,8 @@ import { GLOSSARY, GUIDE, type StepGuide } from "./guide-content";
 import About from "./About";
 import { packs, packSize, type Pack } from "../core/packs";
 import { useApp } from "./shared";
+import Models from "./Models";
+import type { Project } from "../core/project";
 
 const HIDDEN = "wfm-ontology-builder:guide-hidden";
 const readHidden = (): string[] => { try { return JSON.parse(localStorage.getItem(HIDDEN) ?? "[]"); } catch { return []; } };
@@ -77,7 +79,7 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
   );
 }
 
-export function Start({ go, follow, loadExample, startBlank, startFromPack, addPack }: { go: (id: StepGuide["id"]) => void; follow: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
+export function Start({ go, follow, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepGuide["id"]) => void; follow: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
   return (
     <>
       <section className="card space-y-3">
@@ -98,6 +100,8 @@ export function Start({ go, follow, loadExample, startBlank, startFromPack, addP
           <button className="btn" onClick={startBlank}>Start blank</button>
         </div>
       </section>
+
+      <Models open={openModel} />
 
       <QuickStart startFromPack={startFromPack} addPack={addPack} go={go} />
 
