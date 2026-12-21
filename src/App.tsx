@@ -121,7 +121,7 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {opened && (
+        {opened && step === "ontology" && (
           <div className="card flex flex-wrap items-start gap-x-3 gap-y-1 border-l-4 border-l-brand text-sm" role="status">
             <span className="min-w-0 flex-1 basis-60">
               <b>You opened “{p.name}” from {opened}.</b> It is now a project in this browser and yours to change; the copy it came from is not affected.
@@ -134,7 +134,7 @@ export default function App() {
         {before && (
           <div className="card flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-l-amber-400 text-sm" role="status">
             <span className="min-w-0 flex-1 basis-60">“{p.name}” took the place of <b>{before.name}</b>. It is held until you close or reload this page.</span>
-            <button className="btn" onClick={() => { const back = before; setBefore(p); setP(back); writeJoined(null); }}>Put {before.name} back</button>
+            <button className="btn" onClick={() => { const back = before; setBefore(p); setP(back); writeJoined(null); setOpened(null); }}>Put {before.name} back</button>
             <button className="btn" onClick={() => download("project.json", JSON.stringify(before, null, 2), "application/json")}>Download it</button>
             <button className="text-xs text-slate-500 underline" onClick={() => setBefore(null)}>dismiss</button>
           </div>
