@@ -54,7 +54,7 @@ export default function Models({ open }: { open: (p: Project) => void }) {
             <p className="mt-1 flex-1 text-slate-700">{e.summary}</p>
             <p className="mt-2 text-xs text-slate-500">{e.terms} terms · {e.calculations} measures{e.ownCalculations > 0 && ` · ${e.ownCalculations} of its own`} · {e.words} words{e.author && ` · by ${e.author}`}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button className="btn-primary" onClick={() => run(async () => open(startFrom(e.slug, await fetchModel(e.slug))))}>Open it</button>
+              <button className="btn" onClick={() => run(async () => open(startFrom(e.slug, await fetchModel(e.slug))))}>Open it</button>
               <button className="btn" onClick={() => join(e)}>Join into mine</button>
               <a className="btn" href={at(e.slug + ".json")} download={`${e.slug}.json`}>Download</a>
             </div>

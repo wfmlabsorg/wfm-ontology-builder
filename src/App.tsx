@@ -103,7 +103,7 @@ export default function App() {
         {step === "export" && <Export />}
         <div className="flex justify-between pt-2">
           {STEPS.findIndex(s => s.id === step) > 0 ? <button className="btn" onClick={() => setStep(STEPS[STEPS.findIndex(s => s.id === step) - 1].id)}>← Back</button> : <span />}
-          {STEPS.findIndex(s => s.id === step) < STEPS.length - 1 && <button className="btn-primary" onClick={() => setStep(STEPS[STEPS.findIndex(s => s.id === step) + 1].id)}>Next →</button>}
+          {STEPS.findIndex(s => s.id === step) < STEPS.length - 1 && <button className={step === "start" ? "btn" : "btn-primary"} onClick={() => setStep(STEPS[STEPS.findIndex(s => s.id === step) + 1].id)}>Next →</button>}
         </div>
       </main>
       <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">

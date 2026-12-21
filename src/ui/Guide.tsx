@@ -45,8 +45,8 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
   const all = packs(c);
   const total = c.terms.length;
   return (
-    <section className="card space-y-3 border-l-4 border-l-navy">
-      <h2 className="h2">Quick start: adopt the standard language</h2>
+    <section className="space-y-3">
+      <h2 className="font-semibold text-navy">Quick start: adopt the standard language</h2>
       <p className="text-sm text-slate-700">
         You do not have to pick terms one by one. A starter pack adopts a set of WFM Ontology terms in one step, with the
         recommended calculation chosen for each measure. You land in step 2, where the model is drawn as a graph, and you
@@ -64,7 +64,7 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
                 {k.open.length > 0 && ` ${k.open.length} measures have no recommended calculation, so you choose those in step 2.`}
               </p>
               <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                <button className="btn-primary" onClick={() => startFromPack(k)}>Start a new project with it</button>
+                <button className="btn" onClick={() => startFromPack(k)}>Start a new project with it</button>
                 <button className="btn" disabled={!fresh} onClick={() => addPack(k)}>{fresh ? `Add its ${fresh} new terms to this project` : "Already in this project"}</button>
               </div>
             </div>
@@ -82,28 +82,36 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
 export function Start({ go, follow, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepGuide["id"]) => void; follow: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
   return (
     <>
-      <section className="card space-y-3">
-        <h2 className="h2">Start here</h2>
+      <section className="card space-y-3 border-l-4 border-l-navy">
+        <h2 className="h2">Write down what your numbers mean, once</h2>
         <p className="text-slate-700">
-          This builder helps you turn the way your operation talks about its work into checks that people and AI agents
-          must pass. You climb one ladder in five steps, each building on the one before. Allow about 30 minutes with the
-          example, or an afternoon with your own data.
+          Two teams can report the same measure and mean different things by it. This builder has you pick a measure, see
+          how it is defined, choose the calculation your operation uses, and take away files that people and AI tools can
+          check their numbers against.
         </p>
-        <p className="text-slate-700">
-          Everything stays in this browser: there is no server and no AI. Your project is saved here as you go, and you can
-          export it at any time.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={() => go("taxonomy")}>Begin step 1 →</button>
-          <button className="btn" onClick={follow} title="The shortest way in: one measure taken from its definition to an answered question.">Or follow one measure, end to end</button>
-          <button className="btn" onClick={loadExample}>Reload the example</button>
-          <button className="btn" onClick={startBlank}>Start blank</button>
+        <p className="text-slate-700">The quickest way to see it is to take one measure, such as occupancy, from its definition to an answered question. It is one page.</p>
+        <div>
+          <button className="btn-primary px-5 py-2.5 text-base" onClick={follow}>Start with one measure →</button>
         </div>
+        <p className="text-sm text-slate-500">Nothing leaves this browser: no account, no server, no AI. Your work is saved here as you go, and you can export it at any time.</p>
       </section>
 
-      <Models open={openModel} />
+      <details className="card text-sm">
+        <summary className="cursor-pointer font-semibold text-navy">Other ways to start</summary>
+        <div className="mt-3 space-y-4">
+          <div className="space-y-2">
+            <p className="text-slate-700">Work through all five steps yourself, with the example that is already loaded or with nothing in it. Allow about 30 minutes with the example, or an afternoon with your own data.</p>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn" onClick={() => go("taxonomy")}>Begin step 1 →</button>
+              <button className="btn" onClick={loadExample}>Reload the example</button>
+              <button className="btn" onClick={startBlank}>Start blank</button>
+            </div>
+          </div>
+          <QuickStart startFromPack={startFromPack} addPack={addPack} go={go} />
+        </div>
+      </details>
 
-      <QuickStart startFromPack={startFromPack} addPack={addPack} go={go} />
+      <Models open={openModel} />
 
       <ol className="grid gap-3 md:grid-cols-5" aria-label="The five steps">
         {GUIDE.map(g => (
@@ -122,7 +130,7 @@ export function Start({ go, follow, loadExample, startBlank, startFromPack, addP
         <p className="text-slate-700">
           The example is a small contact centre: two sites, two teams, four agents, three queues, ten agent-state codes, four contacts and a
           week of occupancy results, one of them reported by an AI agent. Walk it first: each step opens with a panel saying
-          what to do and what the example shows there. Then press “Start blank” and repeat with your own words and tables.
+          what to do and what the example shows there. Then choose “Start blank” under “Other ways to start” and repeat with your own words and tables.
         </p>
       </section>
 

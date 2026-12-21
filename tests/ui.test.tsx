@@ -217,7 +217,7 @@ test("step 3 asks where quantities live, answers a question on invented numbers,
 test("the guided path takes one measure from its definition to an answered question", async () => {
   await click("Start blank");
   await click("Start here", "nav button");
-  await click("Or follow one measure, end to end");
+  await click("Start with one measure →");
   expect(text()).toContain("Follow one measure, end to end");
   expect(text()).toContain("0 of 5 stages done");
   for (const t of ["1. Definitions", "2. Taxonomy", "3. Ontology", "4. Knowledge graph", "5. Answer"]) expect(text()).toContain(t);
