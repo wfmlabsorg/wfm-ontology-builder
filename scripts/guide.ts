@@ -36,7 +36,9 @@ and your project is saved locally as you go. Allow about 30 minutes with the exa
   Each step opens with a panel saying what to do and what the example shows there.
 - **Then start blank** (under "Other ways to start" on the start page) and repeat with your own words and tables. Have to hand: a short description of your
   operation, your agent-state or AUX codes, and CSV exports of sites, teams, agents, skills and queues.
-- **Or follow one measure.** This is the start page's main button, "Start with one measure". The Guided path tab takes a single measure through five stages on one page: what
+- **Or follow one measure.** This is the start page's main button, "Start with one measure". On a first visit it asks what your
+  operation is called and starts a project of your own under that name, with nothing in it, so the files you take away are yours and
+  not the example's. Once you have work of your own it carries on in that project. The Guided path tab takes a single measure through five stages on one page: what
   publishers say the word means, where it sits among broader terms, the rule that computes it, the table and column
   that hold it in your data (optional), and a question answered on an invented week. When one measure works, the rest
   follow the same way.

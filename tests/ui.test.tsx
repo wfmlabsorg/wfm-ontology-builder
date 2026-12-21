@@ -251,3 +251,24 @@ test("the guided path takes one measure from its definition to an answered quest
   await click("Take the files with you in step 5");
   await until(() => text().includes("overlay.json"));
 });
+
+test("the main action leaves the example and starts a project under the operation's own name", async () => {
+  await click("Load example");
+  await click("Start here", "nav button");
+  expect(text()).toContain("What is your operation called?");
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!;
+  const el = root.querySelector("#start-name") as unknown as { dispatchEvent(e: unknown): void };
+  await act(async () => { setter.call(el, "North Desk"); el.dispatchEvent(new win.Event("input", { bubbles: true })); });
+  await click("Start with one measure →");
+  expect(text()).toContain("0 of 5 stages done");
+  const saved = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(saved.name).toBe("North Desk");
+  expect(saved.base).toBe("https://example.org/north-desk/");
+  expect(saved.labels).toEqual([]);
+  // With work of their own, the same button carries on and replaces nothing.
+  await click("Use Occupancy in my model");
+  await click("Start here", "nav button");
+  expect(text()).toContain("You are working in North Desk");
+  await click("Start with one measure →");
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).adopted.length).toBeGreaterThan(0);
+});
