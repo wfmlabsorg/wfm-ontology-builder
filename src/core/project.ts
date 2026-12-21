@@ -115,5 +115,11 @@ export function parseProject(x: unknown): Project {
 const KEY = "wfm-ontology-builder:project";
 export function saveLocal(p: Project) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ } }
 export function loadLocal(): Project | null {
-  try { const t = localStorage.getItem(KEY); return t ? parseProject(JSON.parse(t)) : null; } catch { return null; }
+  let t: string | null = null;
+  try { t = localStorage.getItem(KEY); return t ? parseProject(JSON.parse(t)) : null; }
+  catch {
+    // What was stored cannot be read as a project. It is set aside, not lost, before the app starts afresh and saves over it.
+    try { if (t) localStorage.setItem(KEY + ":unreadable", t); } catch { /* storage full or blocked */ }
+    return null;
+  }
 }

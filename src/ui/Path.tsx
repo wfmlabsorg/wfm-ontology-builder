@@ -120,7 +120,7 @@ export default function Path({ go }: { go: Go }) {
               {v.local && <><dt className="text-slate-500">Yours</dt><dd>{v.definition}</dd></>}
             </dl>
           )}
-          <button className="btn" onClick={() => { try { sessionStorage.setItem(OPEN_OWN, me.iri); } catch { /* storage blocked: step 2 opens without the editor */ } go("ontology"); }}>None of these is how you compute it? Make your own version in step 2</button>
+          {me.variants.some(x => !x.local && x.numerator.length > 0 && x.denominator.length > 0) && <button className="btn" onClick={() => { try { sessionStorage.setItem(OPEN_OWN, me.iri); } catch { /* storage blocked: step 2 opens without the editor */ } go("ontology"); }}>None of these is how you compute it? Make your own version in step 2</button>}
         </>)}
       </Stage>
 

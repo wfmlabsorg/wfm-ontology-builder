@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { buildCatalog } from "../src/model/catalog";
 import { WFM } from "../src/model/model";
 import { sampleProject } from "../src/core/sample";
-import { emptyProject, parseProject, type Hybrid, type Project } from "../src/core/project";
+import { emptyProject, loadLocal, parseProject, type Hybrid, type Project } from "../src/core/project";
 import { needs, measureSql } from "../src/core/overlay";
 import { canPropose } from "../src/core/propose";
 import { hookConfig } from "../src/core/hooks";
@@ -28,6 +28,13 @@ describe("only a project.json is taken as a project", () => {
       { ...sampleProject(), classes: {} }, { ...sampleProject(), adopted: "all" }, { ...sampleProject(), version: 2 }];
     for (const x of others) expect(() => parseProject(x)).toThrow("not a project.json");
   });
+});
+
+test("stored state that is not a project is set aside, not lost", () => {
+  const kept = new Map<string, string>([["wfm-ontology-builder:project", '{"version":2,"name":"From a later build"}']]);
+  (globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } };
+  expect(loadLocal()).toBeNull();
+  expect(kept.get("wfm-ontology-builder:project:unreadable")).toContain("From a later build");
 });
 
 describe("a calculation joined from someone else", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ontologyTtl from "./data/wfm-ontology.ttl?raw";
 import Path from "./ui/Path";
 import { buildCatalog } from "./model/catalog";
@@ -36,9 +36,15 @@ export default function App() {
   const e = useEffective(p, c);
   useEffect(() => saveLocal(p), [p]);
   // Each step is an entry in the browser's history, so Back returns to the step before and not to the site before.
-  useEffect(() => { if (location.hash !== "#" + step) history.pushState(null, "", "#" + step); window.scrollTo(0, 0); }, [step]);
+  // The entry the person arrived on is given its step first, so that Back never lands on an address with no step.
+  const arrived = useRef(true);
   useEffect(() => {
-    const back = () => { const h = location.hash.slice(1); if (STEPS.some(s => s.id === h)) setStep(h as StepId); };
+    if (arrived.current) { arrived.current = false; history.replaceState(null, "", "#" + step); }
+    else if (location.hash !== "#" + step) history.pushState(null, "", "#" + step);
+    window.scrollTo(0, 0);
+  }, [step]);
+  useEffect(() => {
+    const back = () => { const h = location.hash.slice(1); setStep(STEPS.some(s => s.id === h) ? (h as StepId) : "start"); };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);
