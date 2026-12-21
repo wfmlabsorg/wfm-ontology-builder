@@ -71,7 +71,9 @@ export function measureSql(cat: Catalog, p: Project, v: Variant): MeasureSql {
   return { tables, missing, sql: `SELECT (${apart(num.parts)})::numeric / NULLIF((${apart(den.parts)})::numeric, 0) AS ${name}` };
 }
 
-export interface OverlayEntry { term: string; table: string; sql: string; note: string }
+/** A calculation of your own also says what it is called, which standard measure it calculates and which standard
+ *  calculation it starts from, since a reader of the file cannot look `local:` terms up in the WFM Ontology. */
+export interface OverlayEntry { term: string; table: string; sql: string; note: string; label?: string; measure?: string; basedOn?: string }
 /** One entry per measure whose calculation can be written over your columns. */
 export function overlay(p: Project, cat: Catalog): { entries: OverlayEntry[]; skipped: string[] } {
   const c = withHybrids(cat, p), entries: OverlayEntry[] = [], skipped: string[] = [];
@@ -88,6 +90,7 @@ export function overlay(p: Project, cat: Catalog): { entries: OverlayEntry[]; sk
         "Sum each side over the rows the question asks for, then divide. Never average the ratio across rows.",
         s.tables.length > 1 ? `The two sides are in different tables (${s.tables.join(", ")}): filter each the same way before dividing.` : "",
         v.local ? `A local calculation, not part of the WFM Ontology${from ? `; it starts from ${from.label} (${from.id})` : ""}. Do not compare it with a figure computed the standard way without saying so.` : ""].filter(Boolean).join(" "),
+      ...(v.local ? { label: v.label, measure: me.id, ...(from ? { basedOn: from.id } : {}) } : {}),
     });
   }
   return { entries, skipped };

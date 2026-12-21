@@ -86,6 +86,9 @@ describe("the overlay an AI agent or a data team reads", () => {
     expect(e.sql).toContain("NULLIF(SUM(productive_seconds)::numeric, 0) AS occupancy FROM t");
     expect(e.note).toContain("A local calculation, not part of the WFM Ontology");
     expect(e.note).toContain("WFM-0036");
+    // A reader cannot look a local term up in the WFM Ontology, so the entry names itself and what it calculates.
+    expect(Object.keys(e)).toEqual(["term", "table", "sql", "note", "label", "measure", "basedOn"]);
+    expect([e.label, e.measure, e.basedOn]).toEqual(["Occupancy, our way", "WFM-0035", "WFM-0036"]);
     expect(needs(p, c).map(n => n.term)).not.toContain(IN_WORK); // the total no longer fits; its parts are asked for
   });
   test("column comments carry the label, the definition and the WFM identifier, safely quoted", () => {

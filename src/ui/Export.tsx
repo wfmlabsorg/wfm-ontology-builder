@@ -157,7 +157,7 @@ on top of the WFM Ontology (https://github.com/wfmlabsorg/wfm-ontology, CC BY 4.
 | hooks/ | Both gates as Claude Code hooks (PreToolUse, PostToolUse) with provenance. See hooks/README.md. |
 | schema.json | Gate 1: JSON Schema for tool-call arguments. |
 | models.py | Gate 1: the same as Pydantic models. |
-| overlay.json | Only if you named columns in step 3: the SQL for each measure computed your way, as {term, table, sql, note}. |
+| overlay.json | Only if you named columns in step 3: the SQL for each measure computed your way, as {term, table, sql, note}. A calculation of your own also carries label, measure and basedOn. |
 | column-comments.sql | Only if you named columns: a comment per column with its meaning and WFM identifier. Review before running. |
 | project.json | Load this back into the builder to keep editing. |
 
