@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ontologyTtl from "./data/wfm-ontology.ttl?raw";
 import Path from "./ui/Path";
 import { buildCatalog } from "./model/catalog";
@@ -35,7 +35,19 @@ export default function App() {
   });
   const e = useEffective(p, c);
   useEffect(() => saveLocal(p), [p]);
-  useEffect(() => { history.replaceState(null, "", "#" + step); window.scrollTo(0, 0); }, [step]);
+  // Each step is an entry in the browser's history, so Back returns to the step before and not to the site before.
+  // The entry the person arrived on is given its step first, so that Back never lands on an address with no step.
+  const arrived = useRef(true);
+  useEffect(() => {
+    if (arrived.current) { arrived.current = false; history.replaceState(null, "", "#" + step); }
+    else if (location.hash !== "#" + step) history.pushState(null, "", "#" + step);
+    window.scrollTo(0, 0);
+  }, [step]);
+  useEffect(() => {
+    const back = () => { const h = location.hash.slice(1); setStep(STEPS.some(s => s.id === h) ? (h as StepId) : "start"); };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
 
   const reset = (next: Project) => {
     if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
@@ -57,11 +69,11 @@ export default function App() {
             <button className="rounded border border-white/30 px-2 py-1 hover:bg-white/10" onClick={() => reset(emptyProject())}>Start blank</button>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4" aria-label="Steps">
+        <nav className="mx-auto flex max-w-6xl flex-wrap gap-x-1 px-4" aria-label="Steps">
           {STEPS.map(s => (
-            <button key={s.id} onClick={() => setStep(s.id)} aria-current={step === s.id ? "step" : undefined}
+            <button key={s.id} onClick={() => setStep(s.id)} aria-current={step === s.id ? "step" : undefined} title={s.sub}
               className={`whitespace-nowrap rounded-t-md px-3 py-2 text-sm ${step === s.id ? "bg-mist text-navy" : "text-slate-200 hover:bg-white/10"}`}>
-              {s.n > 0 && <span className="mr-1 font-semibold">{s.n}.</span>}{s.title} <span className="text-xs opacity-60">{s.sub}</span>
+              {s.n > 0 && <span className="mr-1 font-semibold">{s.n}.</span>}{s.title}{/* The few words under a title are shown for the open step only, so that all seven fit on one row. */}{step === s.id && <span className="ml-1 hidden text-xs opacity-60 sm:inline">{s.sub}</span>}
             </button>
           ))}
         </nav>

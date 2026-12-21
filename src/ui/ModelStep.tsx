@@ -1,5 +1,5 @@
 import ModelGraphView from "./ModelGraph";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/catalog";
 import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
 import { hybridFindings, hybridIri, newHybridId, sideChoices } from "../core/hybrid";
@@ -16,7 +16,13 @@ function Measures() {
   const names = (xs: string[]) => xs.map(c.label).join(" + ") || "—";
   const [proposing, setProposing] = useState<string | null>(null); // the calculation of yours being proposed to the WFM Ontology
   const hybridOf = (iri: string) => p.hybrids.find(h => hybridIri(p.base, h.id) === iri);
-  const [editing, setEditing] = useState<string | null>(null); // the measure a calculation of your own is being made for
+  // The measure a calculation of your own is being made for. The guided path can ask for it to be open on arrival.
+  const [editing, setEditing] = useState<string | null>(() => { try { const m = sessionStorage.getItem(OPEN_OWN); sessionStorage.removeItem(OPEN_OWN); return m; } catch { return null; } });
+  useEffect(() => {
+    if (!editing) return;
+    const t = setTimeout(() => document.getElementById("own-editor")?.scrollIntoView?.({ block: "center" }), 60);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Taking one of your calculations away: the measure falls back to a standard one, and nothing is left pointing at it.
   const removeHybrid = (m: Measure, iri: string) => set(q => {
     const targets = { ...q.targets }; delete targets[iri];
@@ -52,7 +58,9 @@ function Measures() {
                       <div>
                         <div><span className="font-medium">{v.label.split(":").slice(1).join(":").trim() || v.label}</span> <TermBadge t={v} />
                           {v.recommended && <span className="chip ml-1 bg-green-100 text-green-800">recommended</span>}
-                          {v.local && <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>}
+                          {v.local && (hybridOf(v.iri)?.origin
+                            ? <span className="chip ml-1 bg-sky-100 text-sky-800" title={`Joined from another model (${hybridOf(v.iri)!.origin}). It is kept in your files and is not part of the WFM Ontology.`}>theirs, joined</span>
+                            : <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>)}
                           {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
                           {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
@@ -67,7 +75,7 @@ function Measures() {
                   </Fragment>))}
                   {chosen && <TargetBand variant={chosen} proportion={c.variants.get(chosen)?.unit === PROPORTION} />}
                   {m.variants.some(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0) && (editing === m.iri
-                    ? <HybridEditor measure={m} start={chosen} close={() => setEditing(null)} />
+                    ? <div id="own-editor"><HybridEditor measure={m} start={chosen} close={() => setEditing(null)} /></div>
                     : <button className="text-sm text-brand underline" onClick={() => setEditing(m.iri)}>None of these is how you compute it? Make your own version</button>)}
                 </div>
               )}
@@ -80,6 +88,9 @@ function Measures() {
 }
 
 /** The text of a public issue proposing one of your calculations to the WFM Ontology, for you to read and send. */
+/** Where the guided path leaves the measure whose editor step 2 should open with. */
+export const OPEN_OWN = "wfm-ontology-builder:open-own";
+
 function Propose({ h }: { h: Hybrid }) {
   const { c } = useApp();
   const pr = proposal(c, h);

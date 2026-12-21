@@ -11,7 +11,8 @@ export const UPSTREAM_ISSUES = "https://github.com/wfmlabsorg/wfm-ontology/issue
 export interface Proposal { title: string; body: string; url: string }
 
 /** True when a calculation is worth proposing: it is sound, and it is not already a standard one. */
-export const canPropose = (c: Catalog, h: Hybrid) => hybridFindings(c, h).length === 0;
+/** A calculation joined from someone else is theirs to propose, not yours. */
+export const canPropose = (c: Catalog, h: Hybrid) => !h.origin && hybridFindings(c, h).length === 0;
 
 export function proposal(cat: Catalog, h: Hybrid): Proposal {
   const c = cat.standard ?? cat, from = c.variants.get(h.basedOn);

@@ -43,7 +43,9 @@ export function needs(p: Project, cat: Catalog): Need[] {
   for (const me of c.measures) {
     const v = c.variants.get(p.variants[me.iri] ?? "");
     if (!v || !p.adopted.includes(me.iri) || !v.numerator.length) continue;
-    for (const q of [...collapse(c, v.numerator), ...collapse(c, v.denominator)]) by.set(q, [...new Set([...(by.get(q) ?? []), me.label])]);
+    // Once a column covers part of a side, what is left over is asked for too, so every quantity the hint names has a row.
+    const left = [...cover(c, p.columns, v.numerator).missing, ...cover(c, p.columns, v.denominator).missing];
+    for (const q of [...collapse(c, v.numerator), ...collapse(c, v.denominator), ...left]) by.set(q, [...new Set([...(by.get(q) ?? []), me.label])]);
   }
   return [...by].map(([term, usedBy]) => ({ term, usedBy })).sort((a, b) => c.label(a.term).localeCompare(c.label(b.term)));
 }

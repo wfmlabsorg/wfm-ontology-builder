@@ -100,8 +100,26 @@ export const pascal = (s: string) =>
 export const camel = (s: string) => { const p = pascal(s); return p[0].toLowerCase() + p.slice(1); };
 export const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
 
+/** Reads a project from a file or from storage. Anything that is not a project.json from this builder is refused,
+ *  so that another file from the same zip cannot replace the project or leave the app with lists that are not lists. */
+export function parseProject(x: unknown): Project {
+  const no = () => new Error("That file is not a project.json from this builder.");
+  if (!x || typeof x !== "object" || Array.isArray(x)) throw no();
+  const o = x as Record<string, unknown>, e = emptyProject() as unknown as Record<string, unknown>;
+  if (o.version !== 1 || typeof o.name !== "string" || !Array.isArray(o.adopted)) throw no();
+  const kind = (v: unknown) => Array.isArray(v) ? "list" : v === null ? "null" : typeof v;
+  for (const k of Object.keys(e)) if (k in o && kind(o[k]) !== kind(e[k])) throw no();
+  return normalise(o as Partial<Project>);
+}
+
 const KEY = "wfm-ontology-builder:project";
 export function saveLocal(p: Project) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ } }
 export function loadLocal(): Project | null {
-  try { const t = localStorage.getItem(KEY); return t ? normalise(JSON.parse(t)) : null; } catch { return null; }
+  let t: string | null = null;
+  try { t = localStorage.getItem(KEY); return t ? parseProject(JSON.parse(t)) : null; }
+  catch {
+    // What was stored cannot be read as a project. It is set aside, not lost, before the app starts afresh and saves over it.
+    try { if (t) localStorage.setItem(KEY + ":unreadable", t); } catch { /* storage full or blocked */ }
+    return null;
+  }
 }

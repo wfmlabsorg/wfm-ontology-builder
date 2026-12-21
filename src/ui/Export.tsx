@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { generateGate1 } from "../core/gate1";
-import { normalise, type Project } from "../core/project";
+import { parseProject, type Project } from "../core/project";
 import { checksFile, generateChecks } from "../core/queries";
 import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
@@ -64,7 +64,7 @@ export default function Export() {
         const got = importOntology(await f.text(), c);
         // What the file does not carry is said once; the note about tables is about loading, not joining.
         theirs = got.project; notes = got.notes.filter(n => !n.startsWith("Tables and source documents"));
-      } else theirs = normalise(JSON.parse(await f.text()));
+      } else theirs = parseProject(JSON.parse(await f.text()));
       const { joinProjects } = await import("../core/join");
       const out = joinProjects(p, theirs, c);
       const what = out.added.length ? `This adds ${out.added.join("; ")}.` : "It holds nothing you do not already have.";
@@ -85,7 +85,7 @@ export default function Export() {
       } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
       return;
     }
-    try { const next = normalise(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) set(() => next); }
+    try { const next = parseProject(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) set(() => next); }
     catch { alert("That file is not a project.json from this builder."); }
   };
 
