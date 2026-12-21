@@ -89,6 +89,8 @@ A gallery is a folder of files, `public/models/`, served beside the builder. Not
 - The models WFM Labs writes are defined in `src/gallery/authored.ts` and worked out from the ontology, so they stay right when it is synced. `bun run models` writes them and the list, `public/models/index.json`. A test fails if the files on disk are stale.
 - Every exported `project.json` says which commit of the WFM Ontology it was built on, which model it started from and which it took in (`meta`). The export also gives `model.json`: the model alone, without tables, source documents or column names.
 
+A model can also be sent to one person as a link: step 5 has **Make a link to this model**. The link holds the model itself after the `#`, which a browser does not send to any server, and it leaves out tables, source documents and column names. Long links can be cut short by email programs; `model.json` is the fallback.
+
 ### A gallery of your own
 
 Fork this repository to run your own builder, for one company or one community, with your own models in it.

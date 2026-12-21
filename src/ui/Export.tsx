@@ -11,6 +11,7 @@ import { columnComments, overlay, overlayJson } from "../core/overlay";
 
 import ontologyTtl from "../data/wfm-ontology.ttl?raw";
 import { Section, download, useApp, useJoined } from "./shared";
+import Share from "./Share";
 
 interface File { name: string; text: string; what: string }
 
@@ -101,8 +102,8 @@ export default function Export() {
         <ul className="divide-y divide-slate-100">
           {files.map(f => (
             <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
-              <span className="mono w-36 font-medium">{f.name}</span>
-              <span className="flex-1 text-slate-600">{f.what}</span>
+              <span className="mono w-36 shrink-0 break-all font-medium max-sm:w-24">{f.name}</span>
+              <span className="min-w-0 flex-1 break-words text-slate-600">{f.what}</span>
               <span className="muted">{(f.text.length / 1024).toFixed(1)} KB</span>
               <button className="btn" onClick={() => navigator.clipboard.writeText(f.text)}>Copy</button>
               <button className="btn" onClick={() => download(f.name, f.text)}>Download</button>
@@ -119,13 +120,14 @@ export default function Export() {
         <ul className="divide-y divide-slate-100">
           {hooks.slice(0, 7).map(f => (
             <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
-              <span className="mono w-44 font-medium">{f.name}</span>
-              <span className="flex-1 text-slate-600">{f.what}</span>
+              <span className="mono w-44 shrink-0 break-all font-medium max-sm:w-24">{f.name}</span>
+              <span className="min-w-0 flex-1 break-words text-slate-600">{f.what}</span>
               <button className="btn" onClick={() => download(f.name, f.text)}>Download</button>
             </li>
           ))}
         </ul>
       </Section>
+      <Share />
       <Section title="Join someone else's model into yours"
         hint="Choose a my-ontology.ttl or project.json from a colleague, a partner or another team. What they have and you lack is added. Wherever the two disagree, yours is kept and the difference is listed here, so you decide each one. Their own calculations come in marked as theirs.">
         <input type="file" accept=".json,application/json,.ttl,text/turtle" onChange={ev => { join(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Join a my-ontology.ttl or project.json into this project" />
