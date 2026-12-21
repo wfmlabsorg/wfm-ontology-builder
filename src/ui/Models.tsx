@@ -35,10 +35,11 @@ export default function Models({ open }: { open: (p: Project) => void }) {
   if (!list.length) return null;
   const run = async (f: () => Promise<void>) => { setSaid(null); try { await f(); } catch (x) { setSaid(x instanceof Error ? x.message : String(x)); } };
   const join = (e: GalleryEntry) => run(async () => {
-    const out = joinProjects(p, await fetchModel(e.slug), c);
+    const m = await fetchModel(e.slug), out = joinProjects(p, m, c);
     const what = out.added.length ? `This adds ${out.added.join("; ")}.` : "It holds nothing you do not already have.";
     if (!confirm(`Join "${e.title}" into "${p.name}"? ${what} Where the two disagree, yours is kept.`)) return;
-    set(() => cameFrom(out.project, { title: e.title, how: "joined", id: e.slug }));
+    // Joined into the project as it is now, not as it was when the button was pressed, so two joins in a row both land.
+    set(now => cameFrom(joinProjects(now, m, c).project, { title: e.title, how: "joined", id: e.slug }));
     setSaid(`Joined ${e.title}. ${out.added.length ? `Added: ${out.added.join("; ")}.` : "It held nothing you did not already have."}${out.differences.length ? ` ${out.differences.length === 1 ? "One difference" : `${out.differences.length} differences`}, yours kept: ${out.differences.join(" ")}` : ""}`);
   });
   return (

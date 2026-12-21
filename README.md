@@ -99,7 +99,9 @@ Fork this repository to run your own builder, for one company or one community, 
 4. In the file, write a `description`, and set `"meta": { "author": "Your name or team", "licence": "CC BY 4.0" }`.
 5. Run `bun run models`. It refuses a file that carries tables, column names or source documents, and rebuilds the list.
 
-To keep only your own models, empty the list `authored()` returns in `src/gallery/authored.ts`.
+To keep only your own models, empty the list `authored()` returns in `src/gallery/authored.ts`, delete the four launch files from `public/models/`, and run `bun run models` again. The generator lists every model file in that folder and never deletes one.
+
+A model keeps its own web address (`base`). Only the models WFM Labs writes are held to `https://example.org/`.
 
 A private fork is the right place for models that use an employer's own words. A public gallery is public: put nothing in one that names a client, an internal system or anything confidential.
 

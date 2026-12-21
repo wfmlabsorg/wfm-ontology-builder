@@ -120,7 +120,26 @@ export function parseProject(x: unknown): Project {
   if (o.version !== 1 || typeof o.name !== "string" || !Array.isArray(o.adopted)) throw no();
   const kind = (v: unknown) => Array.isArray(v) ? "list" : v === null ? "null" : typeof v;
   for (const k of Object.keys(e)) if (k in o && kind(o[k]) !== kind(e[k])) throw no();
-  return normalise(o as Partial<Project>);
+  const out = normalise(o as Partial<Project>);
+  if ("meta" in o) { const m = readMeta(o.meta); if (m) out.meta = m; else delete out.meta; }
+  return out;
+}
+
+/** Where a file says it came from, keeping only the parts that are what they should be. A file's word about itself is never trusted to be well formed. */
+function readMeta(x: unknown): Meta | undefined {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
+  const o = x as Record<string, unknown>, m: Meta = {};
+  const text = (v: unknown): v is string => typeof v === "string";
+  if (text(o.author)) m.author = o.author;
+  if (text(o.licence)) m.licence = o.licence;
+  if (text(o.ontology)) m.ontology = o.ontology;
+  if (Array.isArray(o.from)) m.from = o.from.flatMap((f): Origin[] => {
+    if (!f || typeof f !== "object") return [];
+    const g = f as Record<string, unknown>;
+    if (!text(g.title) || (g.how !== "started-from" && g.how !== "joined")) return [];
+    return [{ title: g.title, how: g.how, ...(text(g.id) ? { id: g.id } : {}), ...(text(g.from) ? { from: g.from } : {}) }];
+  });
+  return m;
 }
 
 const KEY = "wfm-ontology-builder:project";
