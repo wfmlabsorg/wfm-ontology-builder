@@ -43,10 +43,10 @@ export default function App() {
   const [before, setBefore] = useState<Project | null>(null);
   // Said once to someone who has just opened a model from a link or the gallery: what they are looking at and whose it is now.
   const [opened, setOpened] = useState<string | null>(null);
-  const replace = (next: Project, from: string | null = null) => { setBefore(isExample(p) ? null : p); setP(next); writeJoined(null); setOpened(from); };
-  // Effects that run once reach the project as it is now through these.
-  const latest = useRef(replace); latest.current = replace;
+  // The project as it is now, for anything that finishes later than the render it started in: a fetch, a confirm, an effect that runs once.
   const mine = useRef(p); mine.current = p;
+  const replace = (next: Project, from: string | null = null) => { setBefore(isExample(mine.current) ? null : mine.current); setP(next); writeJoined(null); setOpened(from); };
+  const latest = useRef(replace); latest.current = replace;
   /** Asks before the person's own work is replaced. The untouched example is replaced without asking. */
   const ask = (what: string) => isExample(mine.current) || confirm(`${what} It takes the place of “${mine.current.name}”, which is only saved in this browser. You can put it back afterwards, until you close or reload this page.`);
   useEffect(() => saveLocal(p), [p]);

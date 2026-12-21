@@ -80,8 +80,11 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
     if (d.kind === "results" && !e.results.some(r => r.variant === d.variant)) {
       // Say which calculation the figures were computed with and which one is in use now, so the reader can act on it.
       const was = c.variants.get(d.variant ?? ""), measure = was && c.byIri.get(was.measure), now = was && c.variants.get(p.variants[was.measure] ?? "");
-      out.push({ severity: "Error", where: d.name, message: !was ? "no measure chosen for this table of results. Choose one in step 3."
-        : now && p.adopted.includes(was.measure) ? `these results were computed as “${was.label}”, but you now compute ${measure?.label ?? "the measure"} as “${now.label}”. In step 3, set the table's measure to “${now.label}” if the figures were computed that way, or remove the table.`
+      const chosen = !!was && p.adopted.includes(was.measure);
+      out.push({ severity: "Error", where: d.name, message: !d.variant ? "no measure chosen for this table of results. Choose one in step 3."
+        : !was ? "these results were computed with a calculation that is no longer in your model. In step 3, choose the table's measure again, or remove the table."
+        : chosen && now ? `these results were computed as “${was.label}”, but you now compute ${measure?.label ?? "the measure"} as “${now.label}”. In step 3, set the table's measure to “${now.label}” if the figures were computed that way, or remove the table.`
+        : chosen ? `these results are for ${measure?.label ?? "a measure"}, which has no calculation chosen. Choose one in step 2.`
         : `these results are for ${measure?.label ?? "a measure"}, which is not in your model. Adopt it in step 2, or remove the table in step 3.` });
     }
   }

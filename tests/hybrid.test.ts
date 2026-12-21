@@ -230,3 +230,14 @@ test("results computed with a calculation no longer in use say which one, and wh
   expect(said.message).toContain("In step 3");
   expect(checkModel(p, withHybrids(c, p)).some(f => f.where === table.name)).toBe(false);
 });
+
+test("a results table says the right thing when its calculation is gone or its measure has none chosen", () => {
+  const s = sampleProject(), table = s.datasets.find(d => d.kind === "results")!;
+  const say = (p: Project) => checkModel(p, withHybrids(c, p)).find(f => f.where === table.name)?.message ?? "";
+  const withTable = (variant?: string) => ({ ...s, datasets: s.datasets.map(d => d === table ? { ...d, variant } : d) });
+  expect(say(withTable(undefined))).toContain("no measure chosen");
+  expect(say(withTable(s.base + "calculation/gone"))).toContain("no longer in your model");
+  const none = { ...s, variants: Object.fromEntries(Object.entries(s.variants).filter(([k]) => k !== OCC)) };
+  expect(say(none)).toContain("has no calculation chosen");
+  expect(say({ ...s, adopted: s.adopted.filter(x => x !== OCC) })).toContain("not in your model");
+});
