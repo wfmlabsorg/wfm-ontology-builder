@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Catalog, Kind, Term } from "../model/catalog";
 import type { Project } from "../core/project";
 import { effective, type Effective } from "../core/schema";
@@ -13,6 +13,9 @@ export const KIND_LABEL: Record<Kind, string> = {
   EntityType: "Kind of thing", Relationship: "Relationship", Channel: "Channel", Parameter: "Parameter",
   PlanningClass: "Planning class", Standard: "Standard vocabulary",
 };
+
+/** A name the ontology writes as one word, in plain words: "RatioOfSums" → "ratio of sums". Ordinary labels are left alone. */
+export const plain = (s: string) => /^[A-Z][a-z]+([A-Z][a-z]+)+$/.test(s) ? s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase() : s;
 
 export function toggle(list: string[], v: string, on: boolean) {
   return on ? (list.includes(v) ? list : [...list, v]) : list.filter(x => x !== v);
@@ -61,4 +64,26 @@ export function download(name: string, text: string | Blob, type = "text/plain")
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** What the last join did: kept for this browser tab until it is dismissed or the project is replaced, so the list of differences is not lost on the way to another step. */
+export interface Joined { name: string; added: string[]; differences: string[]; notes: string[] }
+const JOINED = "wfm-ontology-builder:joined";
+// Held here as well as in the tab's storage, so it still works where storage is blocked.
+let held: Joined | null | undefined;
+export function readJoined(): Joined | null {
+  if (held === undefined) { try { held = JSON.parse(sessionStorage.getItem(JOINED) ?? "null"); } catch { held = null; } }
+  return held ?? null;
+}
+export function writeJoined(j: Joined | null) {
+  held = j;
+  try { if (j) sessionStorage.setItem(JOINED, JSON.stringify(j)); else sessionStorage.removeItem(JOINED); } catch { /* storage blocked */ }
+  // Tells any open view that the account changed. The event is made by the window it is sent to.
+  try { window.dispatchEvent(new window.Event(JOINED)); } catch { /* no window to tell */ }
+}
+/** The last join's account, kept in step with whoever writes it: a join here, a join from the gallery, or a project being replaced. */
+export function useJoined(): [Joined | null, (j: Joined | null) => void] {
+  const [j, setJ] = useState<Joined | null>(readJoined);
+  useEffect(() => { const f = () => setJ(readJoined()); window.addEventListener(JOINED, f); return () => window.removeEventListener(JOINED, f); }, []);
+  return [j, x => { setJ(x); writeJoined(x); }];
 }

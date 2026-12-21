@@ -95,6 +95,7 @@ function LocalWords() {
   const terms = useMemo(() => [...c.byIri.values()].filter(t => t.kind !== "MeasureVariant"), [c]);
   const add = () => {
     if (!text.trim() || !term) return;
+    if (p.labels.some(l => l.term === term && l.text.trim().toLowerCase() === text.trim().toLowerCase())) { alert(`"${text.trim()}" is already tied to ${c.label(term)}.`); return; }
     set(q => ({ ...q, labels: [...q.labels, how === "exact" ? { text: text.trim(), term } : { text: text.trim(), term, match: how }], adopted: q.adopted.includes(term) ? q.adopted : [...q.adopted, term] }));
     setText(""); setTerm(""); setHow("exact");
   };

@@ -2,7 +2,7 @@ import ModelGraphView from "./ModelGraph";
 import { Fragment, useEffect, useState } from "react";
 import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/catalog";
 import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
-import { hybridFindings, hybridIri, newHybridId, sideChoices } from "../core/hybrid";
+import { hybridFindings, hybridIri, newHybridId, sameQuantities, sideChoices } from "../core/hybrid";
 import { canPropose, proposal } from "../core/propose";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
@@ -62,7 +62,7 @@ function Measures() {
                             ? <span className="chip ml-1 bg-sky-100 text-sky-800" title={`Joined from another model (${hybridOf(v.iri)!.origin}). It is kept in your files and is not part of the WFM Ontology.`}>theirs, joined</span>
                             : <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>)}
                           {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
-                          {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); removeHybrid(m, v.iri); }}>remove</button>}</div>
+                          {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); if (confirm(`Remove "${v.label}"? ${chosen === v.iri ? `${m.label} goes back to a standard calculation. ` : ""}This cannot be undone.`)) removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
                           <div className="mono text-slate-500">({names(v.numerator)}) ÷ ({names(v.denominator)})</div>
                         ) : v.formula.length > 0 ? <div className="mono text-slate-500">{v.formula[0]}</div> : <div className="text-xs text-slate-500">{v.definition}</div>}
@@ -116,13 +116,18 @@ function Propose({ h }: { h: Hybrid }) {
 
 /** Builds a calculation of your own from a standard one: tick what you count on top and underneath. */
 function HybridEditor({ measure, start, close }: { measure: Measure; start?: string; close: () => void }) {
-  const { c, set } = useApp();
+  const { c, p, set } = useApp();
   const bases = measure.variants.filter(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0);
   const first = bases.find(v => v.iri === start) ?? bases.find(v => v.recommended) ?? bases[0];
   const [d, setD] = useState<Hybrid>({ id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator });
   const rebase = (iri: string) => { const v = c.variants.get(iri)!; setD({ ...d, basedOn: iri, numerator: v.numerator, denominator: v.denominator }); };
   const findings = hybridFindings(c, d);
-  const blocked = !d.label.trim() || findings.some(f => f.severity === "Error");
+  // One of yours for this measure that this draft would repeat: the same name, or the same things counted.
+  const mine = p.hybrids.filter(h => c.variants.get(h.basedOn)?.measure === measure.iri);
+  const sameName = mine.find(h => h.label.trim().toLowerCase() === d.label.trim().toLowerCase());
+  const sameCount = mine.find(h => sameQuantities(h.numerator, d.numerator) && sameQuantities(h.denominator, d.denominator));
+  const twin = sameCount ?? sameName;
+  const blocked = !d.label.trim() || !!twin || findings.some(f => f.severity === "Error");
   const save = () => {
     set(q => {
       const id = newHybridId(q, d.label);
@@ -145,6 +150,9 @@ function HybridEditor({ measure, start, close }: { measure: Measure; start?: str
         <SidePicker title="Underneath: what you divide by" basedOn={d.basedOn} side="denominator" value={d.denominator} onChange={denominator => setD({ ...d, denominator })} />
       </div>
       {findings.map((f, i) => <div key={i} className={f.severity === "Error" ? "text-danger" : "text-amber-700"}>{f.severity === "Error" ? "Cannot save: " : "Note: "}{f.message}</div>)}
+      {twin && <p className="text-amber-700">{sameCount
+        ? <>This counts the same things as “{sameCount.label}”, which you already have. Count something different, or cancel.</>
+        : <>You already have a calculation called “{twin.label}”. Give this one another name.</>}</p>}
       <div className="flex gap-2">
         <button className="btn-primary" disabled={blocked} onClick={save}>Save and use this calculation</button>
         <button className="btn" onClick={close}>Cancel</button>

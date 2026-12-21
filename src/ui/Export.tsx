@@ -7,9 +7,10 @@ import { dataQuads, ontologyQuads, toTurtle } from "../core/rdf";
 import { generateHooks, type HookFile } from "../core/hooks";
 import { activeRules, generateRules, rulesFile } from "../core/rules";
 import { generateShapes } from "../core/shapes";
-import { columnComments, overlayJson } from "../core/overlay";
+import { columnComments, overlay, overlayJson } from "../core/overlay";
+
 import ontologyTtl from "../data/wfm-ontology.ttl?raw";
-import { Section, download, useApp } from "./shared";
+import { Section, download, useApp, useJoined } from "./shared";
 
 interface File { name: string; text: string; what: string }
 
@@ -55,10 +56,10 @@ export default function Export() {
     download(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-ontology.zip`, await z.generateAsync({ type: "blob" }));
   };
   const [loadNotes, setLoadNotes] = useState<string[]>([]);
-  const [joined, setJoined] = useState<{ name: string; added: string[]; differences: string[]; notes: string[] } | null>(null);
+  // What the last join did stays on the page, across steps and reloads, until it is dismissed: the differences are yours to act on.
+  const [joined, setJoined] = useJoined();
   const join = async (f: globalThis.File | undefined) => {
     if (!f) return;
-    setJoined(null);
     try {
       let theirs: Project, notes: string[] = [];
       if (/\.ttl$/i.test(f.name)) {
@@ -87,7 +88,7 @@ export default function Export() {
       } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
       return;
     }
-    try { const next = parseProject(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) set(() => next); }
+    try { const next = parseProject(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) { set(() => next); setJoined(null); } }
     catch { alert("That file is not a project.json from this builder."); }
   };
 
@@ -95,6 +96,7 @@ export default function Export() {
     <>
       <Section title="Your files" right={<button className="btn-primary" onClick={zip} disabled={!files.length}>Download all (.zip)</button>}
         hint="Standard formats any RDF, SHACL or Python tool can read. Your project stays in this browser until you download it.">
+        {p.columns.length > 0 && overlay(p, c).skipped.length > 0 && <p className="mb-2 rounded-md bg-amber-50 p-2 text-sm text-amber-800"><b>Not in overlay.json yet.</b> {overlay(p, c).skipped.join(" ")}</p>}
         {provenance(p).length > 0 && <p className="mb-2 rounded-md bg-slate-50 p-2 text-sm text-slate-600">{provenance(p).join(" ")}</p>}
         <ul className="divide-y divide-slate-100">
           {files.map(f => (
@@ -129,6 +131,7 @@ export default function Export() {
         <input type="file" accept=".json,application/json,.ttl,text/turtle" onChange={ev => { join(ev.target.files?.[0]); ev.target.value = ""; }} aria-label="Join a my-ontology.ttl or project.json into this project" />
         {joined && (
           <div className="space-y-1 text-sm" role="status">
+            <div className="flex gap-3 float-right"><button className="text-xs text-brand underline" onClick={() => download(`joined-${joined.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`, [`Joined ${joined.name}.`, joined.added.length ? `Added: ${joined.added.join("; ")}.` : "It held nothing you did not already have.", ...joined.differences.map(d => `Difference, yours kept: ${d}`), ...joined.notes].join("\n") + "\n")}>save this list</button><button className="text-xs text-slate-500 underline" onClick={() => setJoined(null)}>dismiss</button></div>
             <p><b>Joined {joined.name}.</b> {joined.added.length ? `Added: ${joined.added.join("; ")}.` : "It held nothing you did not already have."}</p>
             {joined.differences.length > 0 && <><p className="font-medium">{joined.differences.length === 1 ? "One difference" : `${joined.differences.length} differences`}, yours kept:</p>
               <ul className="list-disc space-y-0.5 pl-5 text-slate-700">{joined.differences.map(d => <li key={d}>{d}</li>)}</ul></>}

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { parseProject, type Project } from "../core/project";
 import { cameFrom, parseGallery, SLUG_OK, type GalleryEntry } from "../core/travel";
 import { joinProjects } from "../core/join";
-import { useApp } from "./shared";
+import { useApp, writeJoined } from "./shared";
 
 const at = (file: string) => `${import.meta.env?.BASE_URL ?? "/"}models/${file}`;
 
@@ -40,7 +40,8 @@ export default function Models({ open }: { open: (p: Project) => void }) {
     if (!confirm(`Join "${e.title}" into "${p.name}"? ${what} Where the two disagree, yours is kept.`)) return;
     // Joined into the project as it is now, not as it was when the button was pressed, so two joins in a row both land.
     set(now => cameFrom(joinProjects(now, m, c).project, { title: e.title, how: "joined", id: e.slug }));
-    setSaid(`Joined ${e.title}. ${out.added.length ? `Added: ${out.added.join("; ")}.` : "It held nothing you did not already have."}${out.differences.length ? ` ${out.differences.length === 1 ? "One difference" : `${out.differences.length} differences`}, yours kept: ${out.differences.join(" ")}` : ""}`);
+    writeJoined({ name: e.title, added: out.added, differences: out.differences, notes: [] });
+    setSaid(`Joined ${e.title}. ${out.added.length ? `Added: ${out.added.join("; ")}.` : "It held nothing you did not already have."}${out.differences.length ? ` ${out.differences.length === 1 ? "One difference" : `${out.differences.length} differences`}, yours kept: ${out.differences.join(" ")} The list is kept on step 5 until you dismiss it.` : ""}`);
   });
   return (
     <section className="card space-y-3" aria-label="Models to start from">
