@@ -84,6 +84,12 @@ export function writeJoined(j: Joined | null) {
 /** The last join's account, kept in step with whoever writes it: a join here, a join from the gallery, or a project being replaced. */
 export function useJoined(): [Joined | null, (j: Joined | null) => void] {
   const [j, setJ] = useState<Joined | null>(readJoined);
-  useEffect(() => { const f = () => setJ(readJoined()); window.addEventListener(JOINED, f); return () => window.removeEventListener(JOINED, f); }, []);
+  useEffect(() => {
+    const f = () => setJ(readJoined());
+    // Another tab of this browser changed or dismissed the account: what is stored replaces what is held here.
+    const other = (ev: StorageEvent) => { if (ev.key !== JOINED && ev.key !== null) return; held = undefined; f(); };
+    window.addEventListener(JOINED, f); window.addEventListener("storage", other);
+    return () => { window.removeEventListener(JOINED, f); window.removeEventListener("storage", other); };
+  }, []);
   return [j, x => { setJ(x); writeJoined(x); }];
 }
