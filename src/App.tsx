@@ -13,6 +13,8 @@ import Graph from "./ui/Graph";
 import Guardrails from "./ui/Guardrails";
 import Export from "./ui/Export";
 import { Start, StepIntro } from "./ui/Guide";
+import { isShare, unpackModel } from "./core/share";
+import { cameFrom } from "./core/travel";
 
 const STEPS = [
   { id: "start", n: 0, title: "Start here", sub: "how it works" },
@@ -33,6 +35,8 @@ export default function App() {
     const h = location.hash.slice(1);
     return STEPS.some(s => s.id === h) ? (h as StepId) : "start";
   });
+  // A link that carries a model is noted before the address is given its step.
+  const shared = useRef(isShare(location.hash) ? location.hash : null);
   const e = useEffective(p, c);
   useEffect(() => saveLocal(p), [p]);
   // Each step is an entry in the browser's history, so Back returns to the step before and not to the site before.
@@ -58,6 +62,22 @@ export default function App() {
       try { const m = await fetchModel(slug); if (confirm(`Open the gallery model "${m.name}"? It replaces the current project, which is only saved in this browser.`)) { setP(startFrom(slug, m)); writeJoined(null); setStep("ontology"); } }
       catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     });
+  }, []);
+
+  // A link that carries a model opens it, once asked. The model is read from the address in this browser and sent nowhere.
+  useEffect(() => {
+    const open = async (hash: string) => {
+      try {
+        const m = await unpackModel(hash);
+        if (!confirm(`Open the model "${m.name}" from this link? It replaces the current project, which is only saved in this browser.`)) return;
+        setP(cameFrom({ ...m, meta: { ...m.meta, from: [] } }, { title: m.name, how: "started-from" })); writeJoined(null); setStep("ontology");
+      } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
+    };
+    if (shared.current) { void open(shared.current); shared.current = null; }
+    // The same when a link is pasted into the address of a builder that is already open.
+    const pasted = () => { if (!isShare(location.hash)) return; const h = location.hash; history.replaceState(null, "", "#start"); void open(h); };
+    window.addEventListener("hashchange", pasted);
+    return () => window.removeEventListener("hashchange", pasted);
   }, []);
 
   const reset = (next: Project) => {
