@@ -101,9 +101,9 @@ export default function Export() {
         {provenance(p).length > 0 && <p className="mb-2 rounded-md bg-slate-50 p-2 text-sm text-slate-600">{provenance(p).join(" ")}</p>}
         <ul className="divide-y divide-slate-100">
           {files.map(f => (
-            <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
-              <span className="mono w-36 shrink-0 break-all font-medium max-sm:w-24">{f.name}</span>
-              <span className="min-w-0 flex-1 break-words text-slate-600">{f.what}</span>
+            <li key={f.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+              <span className="mono w-36 shrink-0 break-all font-medium max-sm:w-full">{f.name}</span>
+              <span className="min-w-0 flex-1 break-words text-slate-600 max-sm:basis-full">{f.what}</span>
               <span className="muted">{(f.text.length / 1024).toFixed(1)} KB</span>
               <button className="btn" onClick={() => navigator.clipboard.writeText(f.text)}>Copy</button>
               <button className="btn" onClick={() => download(f.name, f.text)}>Download</button>
@@ -119,9 +119,9 @@ export default function Export() {
         hint="Both gates wired into an agent loop: a PreToolUse hook checks each tool call against your models, a PostToolUse hook checks what came back against your shapes and checks, with provenance. For Claude Code or the Agent SDK. In the full zip under hooks/.">
         <ul className="divide-y divide-slate-100">
           {hooks.slice(0, 7).map(f => (
-            <li key={f.name} className="flex items-center gap-3 py-2 text-sm">
-              <span className="mono w-44 shrink-0 break-all font-medium max-sm:w-24">{f.name}</span>
-              <span className="min-w-0 flex-1 break-words text-slate-600">{f.what}</span>
+            <li key={f.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+              <span className="mono w-44 shrink-0 break-all font-medium max-sm:w-full">{f.name}</span>
+              <span className="min-w-0 flex-1 break-words text-slate-600 max-sm:basis-full">{f.what}</span>
               <button className="btn" onClick={() => download(f.name, f.text)}>Download</button>
             </li>
           ))}
