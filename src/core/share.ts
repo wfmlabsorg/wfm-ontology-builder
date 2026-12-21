@@ -39,7 +39,10 @@ export async function packModel(p: Project): Promise<string> {
   const m = stamp(modelOnly(p)) as unknown as Record<string, unknown>, e = emptyProject() as unknown as Record<string, unknown>;
   // What is as it would be in an empty project is left out; reading puts it back.
   const lean = Object.fromEntries(Object.entries(m).filter(([k, v]) => k === "version" || k === "name" || k === "adopted" || JSON.stringify(v) !== JSON.stringify(e[k])));
-  const packed = await through(new TextEncoder().encode(JSON.stringify(lean)), new CompressionStream("deflate-raw") as never, MODEL_MAX_BYTES);
+  const bytes = new TextEncoder().encode(JSON.stringify(lean));
+  // The same limit as on reading, applied to the same thing, so a link that is made can always be opened.
+  if (bytes.length > MODEL_MAX_BYTES) throw new Error("This model is too large to put in a link. Send model.json instead.");
+  const packed = await through(bytes, new CompressionStream("deflate-raw") as never, MODEL_MAX_BYTES);
   return SHARE_MARK + b64url(packed);
 }
 

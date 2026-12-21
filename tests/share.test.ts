@@ -48,6 +48,10 @@ describe("a model in a link", () => {
     let t = ""; for (const x of packed) t += String.fromCharCode(x);
     await expect(unpackModel(SHARE_MARK + btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""))).rejects.toThrow("does not hold a model");
   });
+  test("a model too large to be opened again is not made into a link", async () => {
+    const big = { ...sampleProject(), description: "a".repeat(200_001) };
+    await expect(packModel(big)).rejects.toThrow("too large to put in a link");
+  });
   test("an empty project makes a short link", async () => {
     expect((await packModel(emptyProject())).length).toBeLessThan(200);
   });
