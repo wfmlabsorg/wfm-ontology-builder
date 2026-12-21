@@ -77,7 +77,13 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
   }
   for (const d of p.datasets) {
     if (d.kind === "entities" && !d.cls) out.push({ severity: "Error", where: d.name, message: "no class chosen for this table." });
-    if (d.kind === "results" && !e.results.some(r => r.variant === d.variant)) out.push({ severity: "Error", where: d.name, message: "the results are for a measure you have not adopted with this calculation." });
+    if (d.kind === "results" && !e.results.some(r => r.variant === d.variant)) {
+      // Say which calculation the figures were computed with and which one is in use now, so the reader can act on it.
+      const was = c.variants.get(d.variant ?? ""), measure = was && c.byIri.get(was.measure), now = was && c.variants.get(p.variants[was.measure] ?? "");
+      out.push({ severity: "Error", where: d.name, message: !was ? "no measure chosen for this table of results. Choose one in step 3."
+        : now && p.adopted.includes(was.measure) ? `these results were computed as “${was.label}”, but you now compute ${measure?.label ?? "the measure"} as “${now.label}”. In step 3, set the table's measure to “${now.label}” if the figures were computed that way, or remove the table.`
+        : `these results are for ${measure?.label ?? "a measure"}, which is not in your model. Adopt it in step 2, or remove the table in step 3.` });
+    }
   }
   return out;
 }

@@ -6,7 +6,7 @@ import { withHybrids } from "./core/hybrid";
 import { emptyProject, ownProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
 import { isExample, sampleProject } from "./core/sample";
 import { applyPack, packProject, type Pack } from "./core/packs";
-import { AppCtx, useEffective, writeJoined } from "./ui/shared";
+import { AppCtx, download, useEffective, writeJoined } from "./ui/shared";
 import Taxonomy from "./ui/Taxonomy";
 import ModelStep from "./ui/ModelStep";
 import Graph from "./ui/Graph";
@@ -38,6 +38,15 @@ export default function App() {
   // A link that carries a model is noted before the address is given its step.
   const shared = useRef(isShare(location.hash) ? location.hash : null);
   const e = useEffective(p, c);
+  // The project that was last replaced, held while this page is open, so that opening something else can be taken back.
+  // The untouched example is not held: nothing in it is the person's own.
+  const [before, setBefore] = useState<Project | null>(null);
+  const replace = (next: Project) => { setBefore(isExample(p) ? null : p); setP(next); writeJoined(null); };
+  // Effects that run once reach the project as it is now through these.
+  const latest = useRef(replace); latest.current = replace;
+  const mine = useRef(p); mine.current = p;
+  /** Asks before the person's own work is replaced. The untouched example is replaced without asking. */
+  const ask = (what: string) => isExample(mine.current) || confirm(`${what} It takes the place of “${mine.current.name}”, which is only saved in this browser. You can put it back afterwards, until you close or reload this page.`);
   useEffect(() => saveLocal(p), [p]);
   // Each step is an entry in the browser's history, so Back returns to the step before and not to the site before.
   // The entry the person arrived on is given its step first, so that Back never lands on an address with no step.
@@ -59,7 +68,7 @@ export default function App() {
     if (!slug) return;
     history.replaceState(null, "", location.pathname + location.hash);
     import("./ui/Models").then(async ({ fetchModel, startFrom }) => {
-      try { const m = await fetchModel(slug); if (confirm(`Open the gallery model "${m.name}"? It replaces the current project, which is only saved in this browser.`)) { setP(startFrom(slug, m)); writeJoined(null); setStep("ontology"); } }
+      try { const m = await fetchModel(slug); if (ask(`Open the gallery model "${m.name}"?`)) { latest.current(startFrom(slug, m)); setStep("ontology"); } }
       catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     });
   }, []);
@@ -69,8 +78,8 @@ export default function App() {
     const open = async (hash: string) => {
       try {
         const m = await unpackModel(hash);
-        if (!confirm(`Open the model "${m.name}" from this link? It replaces the current project, which is only saved in this browser.`)) return;
-        setP(cameFrom({ ...m, meta: { ...m.meta, from: [] } }, { title: m.name, how: "started-from" })); writeJoined(null); setStep("ontology");
+        if (!ask(`Open the model "${m.name}" from this link?`)) return;
+        latest.current(cameFrom({ ...m, meta: { ...m.meta, from: [] } }, { title: m.name, how: "started-from" })); setStep("ontology");
       } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     };
     if (shared.current) { void open(shared.current); shared.current = null; }
@@ -81,8 +90,8 @@ export default function App() {
   }, []);
 
   const reset = (next: Project) => {
-    if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
-    setP(normalise(next)); writeJoined(null); return true;
+    if (!ask("Replace the current project?")) return false;
+    replace(normalise(next)); return true;
   };
 
   return (
@@ -110,6 +119,14 @@ export default function App() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        {before && (
+          <div className="card flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-l-amber-400 text-sm" role="status">
+            <span className="min-w-0 flex-1 basis-60">“{p.name}” took the place of <b>{before.name}</b>. It is held until you close or reload this page.</span>
+            <button className="btn" onClick={() => { const back = before; setBefore(p); setP(back); writeJoined(null); }}>Put {before.name} back</button>
+            <button className="btn" onClick={() => download("project.json", JSON.stringify(before, null, 2), "application/json")}>Download it</button>
+            <button className="text-xs text-slate-500 underline" onClick={() => setBefore(null)}>dismiss</button>
+          </div>
+        )}
         {step === "start" && <Start go={setStep} example={isExample(p)} name={p.name}
           follow={name => { if (isExample(p)) { setP(ownProject(name)); writeJoined(null); } setStep("path"); }}
           followExample={() => { if (isExample(p) || reset(sampleProject())) setStep("path"); }} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}

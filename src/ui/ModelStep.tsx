@@ -193,20 +193,32 @@ function SidePicker({ title, basedOn, side, value, onChange }: { title: string; 
 }
 
 function TargetBand({ variant, proportion }: { variant: string; proportion: boolean }) {
-  const { p, set } = useApp();
+  const { c, p, set } = useApp();
   const t = p.targets[variant] ?? {};
+  // A band belongs to one calculation. When this one has none and another calculation of the same measure has, offer it.
+  const has = (x?: { min?: number; max?: number }) => !!x && (x.min !== undefined || x.max !== undefined);
+  const other = has(t) ? undefined : c.measures.find(m => m.iri === c.variants.get(variant)?.measure)?.variants.find(x => x.iri !== variant && has(p.targets[x.iri]));
+  const theirs = other ? p.targets[other.iri] : undefined;
   const upd = (k: "min" | "max", v: string) => set(q => {
     const cur = { ...(q.targets[variant] ?? {}) };
     if (v === "") delete cur[k]; else cur[k] = Number(v);
     return { ...q, targets: { ...q.targets, [variant]: cur } };
   });
   return (
-    <div className="flex items-center gap-2 pt-1 text-sm">
+    <>
+    {other && theirs && (
+      <p className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
+        This calculation has no target band yet. A band is kept for each calculation, and the one you set for “{other.label}” ({theirs.min ?? "no minimum"} to {theirs.max ?? "no maximum"}) stays with it.{" "}
+        <button className="underline" onClick={() => set(q => ({ ...q, targets: { ...q.targets, [variant]: { ...theirs } } }))}>Use the same band here</button>
+      </p>
+    )}
+    <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
       <span className="text-slate-500">Target band (a warning, not an error){proportion ? ", as a proportion 0–1" : ""}:</span>
       <input className="input w-20" type="number" step="0.01" placeholder="min" value={t.min ?? ""} onChange={e => upd("min", e.target.value)} aria-label="Target minimum" />
       <span>to</span>
       <input className="input w-20" type="number" step="0.01" placeholder="max" value={t.max ?? ""} onChange={e => upd("max", e.target.value)} aria-label="Target maximum" />
     </div>
+    </>
   );
 }
 

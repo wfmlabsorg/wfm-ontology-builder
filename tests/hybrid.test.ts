@@ -216,3 +216,17 @@ test("the example is recognised only while untouched, and an own project takes i
   expect(ownProject("")).toMatchObject({ name: "My operation", base: "https://example.org/my-operation/" });
   expect(ownProject("北")).toMatchObject({ name: "北", base: "https://example.org/my-operation/" });
 });
+
+test("results computed with a calculation no longer in use say which one, and what to do", () => {
+  const s = sampleProject();
+  const table = s.datasets.find(d => d.kind === "results")!;
+  const p: Project = { ...s, hybrids: [ours()] };
+  const mine = hybridIri(p.base, "occupancy-our-way");
+  const moved = { ...p, variants: { ...p.variants, [OCC]: mine } };
+  const cat = withHybrids(c, moved);
+  const said = checkModel(moved, cat).find(f => f.where === table.name)!;
+  expect(said.message).toContain(`these results were computed as “${c.variants.get(table.variant!)!.label}”`);
+  expect(said.message).toContain("you now compute Occupancy as “Occupancy, our way”");
+  expect(said.message).toContain("In step 3");
+  expect(checkModel(p, withHybrids(c, p)).some(f => f.where === table.name)).toBe(false);
+});
