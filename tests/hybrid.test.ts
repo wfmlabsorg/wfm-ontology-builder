@@ -216,3 +216,29 @@ test("the example is recognised only while untouched, and an own project takes i
   expect(ownProject("")).toMatchObject({ name: "My operation", base: "https://example.org/my-operation/" });
   expect(ownProject("北")).toMatchObject({ name: "北", base: "https://example.org/my-operation/" });
 });
+
+test("results computed with a calculation no longer in use say which one, and what to do", () => {
+  const s = sampleProject();
+  const table = s.datasets.find(d => d.kind === "results")!;
+  const p: Project = { ...s, hybrids: [ours()] };
+  const mine = hybridIri(p.base, "occupancy-our-way");
+  const moved = { ...p, variants: { ...p.variants, [OCC]: mine } };
+  const cat = withHybrids(c, moved);
+  const said = checkModel(moved, cat).find(f => f.where === table.name)!;
+  expect(said.message).toContain(`these results were computed as “${c.variants.get(table.variant!)!.label}”`);
+  expect(said.message).toContain("you now compute Occupancy as “Occupancy, our way”");
+  expect(said.message).toContain("In step 3");
+  expect(checkModel(p, withHybrids(c, p)).some(f => f.where === table.name)).toBe(false);
+});
+
+test("a results table says the right thing when its calculation is gone or its measure has none chosen", () => {
+  const s = sampleProject(), table = s.datasets.find(d => d.kind === "results")!;
+  const say = (p: Project) => checkModel(p, withHybrids(c, p)).find(f => f.where === table.name)?.message ?? "";
+  const withTable = (variant?: string) => ({ ...s, datasets: s.datasets.map(d => d === table ? { ...d, variant } : d) });
+  expect(say(withTable(undefined))).toContain("no measure chosen");
+  expect(say(withTable(s.base + "calculation/gone"))).toContain("no longer in your model");
+  const none = { ...s, variants: Object.fromEntries(Object.entries(s.variants).filter(([k]) => k !== OCC)) };
+  expect(say(none)).toContain("has no calculation chosen");
+  expect(say({ ...s, variants: { ...s.variants, [OCC]: s.base + "calculation/gone" } })).toContain("the calculation chosen for it is no longer in your model");
+  expect(say({ ...s, adopted: s.adopted.filter(x => x !== OCC) })).toContain("not in your model");
+});

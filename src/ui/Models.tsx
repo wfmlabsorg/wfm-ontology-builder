@@ -46,7 +46,7 @@ export default function Models({ open }: { open: (p: Project) => void }) {
   return (
     <section className="card space-y-3" aria-label="Models to start from">
       <h2 className="h2">Models to look at and start from</h2>
-      <p className="text-slate-700">Each is a small, invented operation, written down the way this builder writes yours. Open one to see what a finished model looks like, or join one into your own to borrow its terms and words. They are published under CC BY 4.0.</p>
+      <p className="text-slate-700">Each is a small, invented operation, written down the way this builder writes yours. Open one to see what a finished model looks like: it takes the place of your project, and the builder asks first and lets you put yours back. Or join one into your own to borrow its terms and words, which keeps everything you have. They are published under CC BY 4.0.</p>
       <ul className="grid gap-3 md:grid-cols-2">
         {list.map(e => (
           <li key={e.slug} className="flex flex-col rounded-md border border-slate-200 p-3 text-sm">
