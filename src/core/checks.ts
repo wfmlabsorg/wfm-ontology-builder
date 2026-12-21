@@ -84,6 +84,7 @@ export function checkModel(p: Project, c: Catalog, e: Effective = effective(p, c
       out.push({ severity: "Error", where: d.name, message: !d.variant ? "no measure chosen for this table of results. Choose one in step 3."
         : !was ? "these results were computed with a calculation that is no longer in your model. In step 3, choose the table's measure again, or remove the table."
         : chosen && now ? `these results were computed as “${was.label}”, but you now compute ${measure?.label ?? "the measure"} as “${now.label}”. In step 3, set the table's measure to “${now.label}” if the figures were computed that way, or remove the table.`
+        : chosen && p.variants[was.measure] ? `these results are for ${measure?.label ?? "a measure"}, and the calculation chosen for it is no longer in your model. Choose another in step 2.`
         : chosen ? `these results are for ${measure?.label ?? "a measure"}, which has no calculation chosen. Choose one in step 2.`
         : `these results are for ${measure?.label ?? "a measure"}, which is not in your model. Adopt it in step 2, or remove the table in step 3.` });
     }

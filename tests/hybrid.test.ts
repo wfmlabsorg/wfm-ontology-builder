@@ -239,5 +239,6 @@ test("a results table says the right thing when its calculation is gone or its m
   expect(say(withTable(s.base + "calculation/gone"))).toContain("no longer in your model");
   const none = { ...s, variants: Object.fromEntries(Object.entries(s.variants).filter(([k]) => k !== OCC)) };
   expect(say(none)).toContain("has no calculation chosen");
+  expect(say({ ...s, variants: { ...s.variants, [OCC]: s.base + "calculation/gone" } })).toContain("the calculation chosen for it is no longer in your model");
   expect(say({ ...s, adopted: s.adopted.filter(x => x !== OCC) })).toContain("not in your model");
 });

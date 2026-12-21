@@ -69,15 +69,15 @@ export function download(name: string, text: string | Blob, type = "text/plain")
 /** What the last join did: kept in this browser until it is dismissed or the project is replaced, so the list of differences is not lost on the way to another step. */
 export interface Joined { name: string; added: string[]; differences: string[]; notes: string[] }
 const JOINED = "wfm-ontology-builder:joined";
-// Held here as well as in the browser's storage, so it still works where storage is blocked.
-let held: Joined | null | undefined;
+let held: Joined | null = null, blocked = false;
+/** Read from the browser's storage each time, so a change made in another tab is seen. What is held serves only where storage is blocked. */
 export function readJoined(): Joined | null {
-  if (held === undefined) { try { held = JSON.parse(localStorage.getItem(JOINED) ?? "null"); } catch { held = null; } }
-  return held ?? null;
+  if (!blocked) { try { held = JSON.parse(localStorage.getItem(JOINED) ?? "null"); } catch { blocked = true; } }
+  return held;
 }
 export function writeJoined(j: Joined | null) {
   held = j;
-  try { if (j) localStorage.setItem(JOINED, JSON.stringify(j)); else localStorage.removeItem(JOINED); } catch { /* storage blocked */ }
+  try { if (j) localStorage.setItem(JOINED, JSON.stringify(j)); else localStorage.removeItem(JOINED); } catch { blocked = true; }
   // Tells any open view that the account changed. The event is made by the window it is sent to.
   try { window.dispatchEvent(new window.Event(JOINED)); } catch { /* no window to tell */ }
 }
@@ -87,7 +87,7 @@ export function useJoined(): [Joined | null, (j: Joined | null) => void] {
   useEffect(() => {
     const f = () => setJ(readJoined());
     // Another tab of this browser changed or dismissed the account: what is stored replaces what is held here.
-    const other = (ev: StorageEvent) => { if (ev.key !== JOINED && ev.key !== null) return; held = undefined; f(); };
+    const other = (ev: StorageEvent) => { if (ev.key === JOINED || ev.key === null) f(); };
     window.addEventListener(JOINED, f); window.addEventListener("storage", other);
     return () => { window.removeEventListener(JOINED, f); window.removeEventListener("storage", other); };
   }, []);
