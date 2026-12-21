@@ -17,6 +17,17 @@ export function newHybridId(p: Pick<Project, "hybrids">, label: string): string 
 
 const sorted = (xs: string[]) => [...new Set(xs)].sort();
 /** True when two sides count the same quantities, in any order. */
+/** Changes one of your calculations where it stands. Its identifier is kept, so the measure that uses it, its target band and any table tied to it still point at it. */
+export function changeHybrid<P extends Pick<Project, "hybrids">>(p: P, id: string, d: Pick<Hybrid, "label" | "basedOn" | "numerator" | "denominator">): P {
+  return { ...p, hybrids: p.hybrids.map(h => {
+    if (h.id !== id) return h;
+    const next: Hybrid = { ...h, label: d.label.trim(), basedOn: d.basedOn, numerator: d.numerator, denominator: d.denominator };
+    // A definition written for what it used to count would now describe something else. It is dropped, and the difference from the standard is said afresh.
+    if (h.basedOn !== d.basedOn || !sameQuantities(h.numerator, d.numerator) || !sameQuantities(h.denominator, d.denominator)) delete next.definition;
+    return next;
+  }) };
+}
+
 export const sameQuantities = (a: string[], b: string[]) => { const x = sorted(a), y = sorted(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
 
 /** What a calculation of yours changes from the one it started from. */

@@ -74,23 +74,23 @@ function DatasetCard({ d, i }: { d: Dataset; i: number }) {
       right={<button className="text-xs text-danger" onClick={() => set(q => ({ ...q, datasets: q.datasets.filter((_, j) => j !== i) }))}>remove table</button>}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         Each row is
-        <select className="input w-auto" value={d.kind} onChange={ev => upd({ kind: ev.target.value as Dataset["kind"] })} aria-label="Row kind">
+        <select className="input w-auto max-w-full" value={d.kind} onChange={ev => upd({ kind: ev.target.value as Dataset["kind"] })} aria-label="Row kind">
           <option value="entities">a thing</option><option value="results">a measure result</option>
         </select>
         {d.kind === "entities" ? (
           <>of kind
-            <select className="input w-auto" value={d.cls ?? ""} onChange={ev => upd({ cls: ev.target.value || undefined })} aria-label="Class">
+            <select className="input w-auto max-w-full" value={d.cls ?? ""} onChange={ev => upd({ cls: ev.target.value || undefined })} aria-label="Class">
               <option value="">choose…</option>
               {e.classes.map(k => <option key={k.iri} value={k.iri}>{k.label}</option>)}
             </select>
             identified by
-            <select className="input w-auto" value={d.idColumn} onChange={ev => upd({ idColumn: ev.target.value })} aria-label="Identifier column">
+            <select className="input w-auto max-w-full" value={d.idColumn} onChange={ev => upd({ idColumn: ev.target.value })} aria-label="Identifier column">
               {t.header.map(h => <option key={h}>{h}</option>)}
             </select>
           </>
         ) : (
           <>of
-            <select className="input w-auto" value={d.variant ?? ""} onChange={ev => upd({ variant: ev.target.value || undefined })} aria-label="Measure">
+            <select className="input w-auto max-w-full" value={d.variant ?? ""} onChange={ev => upd({ variant: ev.target.value || undefined })} aria-label="Measure">
               <option value="">choose an adopted measure…</option>
               {variants.map(v => <option key={v.iri} value={v.iri}>{v.label}</option>)}
             </select>

@@ -104,7 +104,7 @@ function LocalWords() {
       hint={<>Tie the words and codes your systems use to the term they mean: “AUX 3” → Training. Say how firmly: “means exactly” makes your word an allowed value wherever the term is expected; “is close to” and “could mean” record the link for readers without letting the word stand in for the term. Each becomes a <span className="mono">skos:Concept</span> with <span className="mono">skos:exactMatch</span>, <span className="mono">closeMatch</span> or <span className="mono">relatedMatch</span>.</>}>
       <div className="grid gap-2 md:grid-cols-[1fr_auto_2fr_auto]">
         <input className="input" placeholder="Your word or code, e.g. AUX 3" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} aria-label="Your word" />
-        <select className="input w-auto" value={how} onChange={e => setHow(e.target.value as MatchStrength)} aria-label="How firmly it matches" title={MATCHES.find(m => m.id === how)!.help}>
+        <select className="input w-auto max-w-full" value={how} onChange={e => setHow(e.target.value as MatchStrength)} aria-label="How firmly it matches" title={MATCHES.find(m => m.id === how)!.help}>
           {MATCHES.map(m => <option key={m.id} value={m.id}>{m.says}</option>)}
         </select>
         <TermPicker terms={terms} value={term} onChange={setTerm} placeholder="…this term" />
@@ -118,7 +118,7 @@ function LocalWords() {
               <tr key={i} className="border-t border-slate-100">
                 <td className="py-1 font-medium">{l.text}</td>
                 <td>
-                  <select className="input w-auto py-0 text-xs" value={strength(l)} aria-label={`How firmly ${l.text} matches`} title={MATCHES.find(m => m.id === strength(l))!.help}
+                  <select className="input w-auto max-w-full py-0 text-xs" value={strength(l)} aria-label={`How firmly ${l.text} matches`} title={MATCHES.find(m => m.id === strength(l))!.help}
                     onChange={e => set(q => ({ ...q, labels: q.labels.map((x, j) => j !== i ? x : e.target.value === "exact" ? { text: x.text, term: x.term } : { ...x, match: e.target.value as MatchStrength }) }))}>
                     {MATCHES.map(m => <option key={m.id} value={m.id}>{m.says}</option>)}
                   </select>

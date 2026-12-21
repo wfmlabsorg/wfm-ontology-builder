@@ -2,7 +2,7 @@ import ModelGraphView from "./ModelGraph";
 import { Fragment, useEffect, useState } from "react";
 import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/catalog";
 import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
-import { hybridFindings, hybridIri, newHybridId, sameQuantities, sideChoices } from "../core/hybrid";
+import { changeHybrid, hybridFindings, hybridIri, newHybridId, sameQuantities, sideChoices } from "../core/hybrid";
 import { canPropose, proposal } from "../core/propose";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
@@ -14,6 +14,7 @@ function Measures() {
   const { c, p, set } = useApp();
   const adopted = new Set(p.adopted);
   const names = (xs: string[]) => xs.map(c.label).join(" + ") || "—";
+  const [changing, setChanging] = useState<string | null>(null); // the calculation of yours being changed where it stands
   const [proposing, setProposing] = useState<string | null>(null); // the calculation of yours being proposed to the WFM Ontology
   const hybridOf = (iri: string) => p.hybrids.find(h => hybridIri(p.base, h.id) === iri);
   // The measure a calculation of your own is being made for. The guided path can ask for it to be open on arrival.
@@ -61,7 +62,8 @@ function Measures() {
                           {v.local && (hybridOf(v.iri)?.origin
                             ? <span className="chip ml-1 bg-sky-100 text-sky-800" title={`Joined from another model (${hybridOf(v.iri)!.origin}). It is kept in your files and is not part of the WFM Ontology.`}>theirs, joined</span>
                             : <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>)}
-                          {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
+                          {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setChanging(null); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
+                          {v.local && hybridOf(v.iri) && !hybridOf(v.iri)!.origin && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(null); setChanging(changing === v.iri ? null : v.iri); }}>change</button>}
                           {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); if (confirm(`Remove "${v.label}"? ${chosen === v.iri ? `${m.label} goes back to a standard calculation. ` : ""}This cannot be undone.`)) removeHybrid(m, v.iri); }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
                           <div className="mono text-slate-500">({names(v.numerator)}) ÷ ({names(v.denominator)})</div>
@@ -71,7 +73,8 @@ function Measures() {
                       </div>
                     </label>
                     {/* Outside the label, so that its link and text box are not taken as a click on the choice. */}
-                    {v.local && proposing === v.iri && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <Propose h={hybridOf(v.iri)!} />}
+                    {v.local && proposing === v.iri && changing !== v.iri && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <Propose h={hybridOf(v.iri)!} />}
+                    {v.local && changing === v.iri && hybridOf(v.iri) && <div className="ml-6"><HybridEditor measure={m} edit={hybridOf(v.iri)!} close={() => setChanging(null)} /></div>}
                   </Fragment>))}
                   {chosen && <TargetBand variant={chosen} proportion={c.variants.get(chosen)?.unit === PROPORTION} />}
                   {m.variants.some(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0) && (editing === m.iri
@@ -115,20 +118,21 @@ function Propose({ h }: { h: Hybrid }) {
 }
 
 /** Builds a calculation of your own from a standard one: tick what you count on top and underneath. */
-function HybridEditor({ measure, start, close }: { measure: Measure; start?: string; close: () => void }) {
+function HybridEditor({ measure, start, edit, close }: { measure: Measure; start?: string; edit?: Hybrid; close: () => void }) {
   const { c, p, set } = useApp();
   const bases = measure.variants.filter(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0);
   const first = bases.find(v => v.iri === start) ?? bases.find(v => v.recommended) ?? bases[0];
-  const [d, setD] = useState<Hybrid>({ id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator });
+  const [d, setD] = useState<Hybrid>(edit ?? { id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator });
   const rebase = (iri: string) => { const v = c.variants.get(iri)!; setD({ ...d, basedOn: iri, numerator: v.numerator, denominator: v.denominator }); };
   const findings = hybridFindings(c, d);
   // One of yours for this measure that this draft would repeat: the same name, or the same things counted.
-  const mine = p.hybrids.filter(h => c.variants.get(h.basedOn)?.measure === measure.iri);
+  const mine = p.hybrids.filter(h => h.id !== edit?.id && c.variants.get(h.basedOn)?.measure === measure.iri);
   const sameName = mine.find(h => h.label.trim().toLowerCase() === d.label.trim().toLowerCase());
   const sameCount = mine.find(h => sameQuantities(h.numerator, d.numerator) && sameQuantities(h.denominator, d.denominator));
   const twin = sameCount ?? sameName;
   const blocked = !d.label.trim() || !!twin || findings.some(f => f.severity === "Error");
   const save = () => {
+    if (edit) { set(q => changeHybrid(q, edit.id, d)); close(); return; }
     set(q => {
       const id = newHybridId(q, d.label);
       return { ...q, hybrids: [...q.hybrids, { ...d, id, label: d.label.trim() }], variants: { ...q.variants, [measure.iri]: hybridIri(q.base, id) } };
@@ -137,8 +141,10 @@ function HybridEditor({ measure, start, close }: { measure: Measure; start?: str
   };
   return (
     <div className="mt-2 space-y-2 rounded-md border border-amber-300 bg-amber-50/50 p-3 text-sm">
-      <div className="font-semibold">Your own version of {measure.label}</div>
-      <p className="muted">Start from the standard calculation nearest to yours, then tick what you really count. It is saved as yours, beside the standard ones, and anyone reading your files can see exactly where it differs.</p>
+      <div className="font-semibold">{edit ? <>Change “{edit.label}”</> : <>Your own version of {measure.label}</>}</div>
+      <p className="muted">{edit
+        ? "Change its name or what it counts. It stays the same calculation in your files: its target band and anything tied to it are kept."
+        : "Start from the standard calculation nearest to yours, then tick what you really count. It is saved as yours, beside the standard ones, and anyone reading your files can see exactly where it differs."}</p>
       <div className="grid gap-2 md:grid-cols-2">
         <input className="input" placeholder={`Name, e.g. ${measure.label}, our way`} value={d.label} onChange={ev => setD({ ...d, label: ev.target.value })} aria-label="Name of your calculation" />
         <select className="input" value={d.basedOn} onChange={ev => rebase(ev.target.value)} aria-label="Start from">
@@ -154,7 +160,7 @@ function HybridEditor({ measure, start, close }: { measure: Measure; start?: str
         ? <>This counts the same things as “{sameCount.label}”, which you already have. Count something different, or cancel.</>
         : <>You already have a calculation called “{twin.label}”. Give this one another name.</>}</p>}
       <div className="flex gap-2">
-        <button className="btn-primary" disabled={blocked} onClick={save}>Save and use this calculation</button>
+        <button className="btn-primary" disabled={blocked} onClick={save}>{edit ? "Save the change" : "Save and use this calculation"}</button>
         <button className="btn" onClick={close}>Cancel</button>
       </div>
     </div>
@@ -293,7 +299,7 @@ function LocalClasses() {
       </div>
       <ul className="text-sm">
         {p.classes.map((k, i) => (
-          <li key={k.id} className="flex items-baseline gap-2 border-t border-slate-100 py-1">
+          <li key={k.id} className="flex flex-wrap items-baseline gap-x-2 border-t border-slate-100 py-1">
             <span className="font-medium">{k.label}</span><span className="mono text-slate-400">ex:{k.id}</span>
             {k.parent && <span className="text-slate-500">is a kind of {c.label(k.parent) || e.cls(k.parent)?.label}</span>}
             <span className="muted flex-1">{k.definition}</span>
@@ -335,7 +341,7 @@ function LocalProperties() {
       </div>
       <ul className="text-sm">
         {p.properties.map((x, i) => (
-          <li key={x.id + i} className="flex items-baseline gap-2 border-t border-slate-100 py-1">
+          <li key={x.id + i} className="flex flex-wrap items-baseline gap-x-2 border-t border-slate-100 py-1">
             <span>{e.cls(x.domain)?.label ?? c.label(x.domain)} <b>{x.label}</b> → {x.range.startsWith("http") ? (e.cls(x.range)?.label ?? c.label(x.range)) : x.range}</span>
             <span className="mono text-slate-400">ex:{x.id}</span>
             {x.required && <span className="chip">required</span>}
