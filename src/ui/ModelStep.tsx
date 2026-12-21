@@ -63,7 +63,7 @@ function Measures() {
                       </div>
                     </label>
                     {/* Outside the label, so that its link and text box are not taken as a click on the choice. */}
-                    {v.local && proposing === v.iri && hybridOf(v.iri) && <Propose h={hybridOf(v.iri)!} />}
+                    {v.local && proposing === v.iri && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <Propose h={hybridOf(v.iri)!} />}
                   </Fragment>))}
                   {chosen && <TargetBand variant={chosen} proportion={c.variants.get(chosen)?.unit === PROPORTION} />}
                   {m.variants.some(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0) && (editing === m.iri
@@ -83,6 +83,11 @@ function Measures() {
 function Propose({ h }: { h: Hybrid }) {
   const { c } = useApp();
   const pr = proposal(c, h);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  const copy = async () => {
+    // The browser can refuse the clipboard (no permission, or a page not served securely); say so, as the text is there to select.
+    try { await navigator.clipboard.writeText(`${pr.title}\n\n${pr.body}`); setCopied("yes"); } catch { setCopied("no"); }
+  };
   return (
     <div className="ml-6 mt-1 space-y-2 rounded-md border border-slate-200 bg-white p-3 text-sm">
       <p><b>Propose it to the WFM Ontology.</b> If others compute {c.label(c.variants.get(h.basedOn)!.measure)} this way, it can become a standard calculation that everyone can adopt. The builder has written the proposal; you send it, as an issue on GitHub (a free account is needed).</p>
@@ -90,8 +95,10 @@ function Propose({ h }: { h: Hybrid }) {
       <textarea className="input mono h-40 text-xs" readOnly value={pr.body} aria-label="Proposal text" />
       <div className="flex flex-wrap gap-2">
         <a className="btn-primary" href={pr.url} target="_blank" rel="noopener noreferrer">Open the proposal on GitHub</a>
-        <button className="btn" onClick={() => navigator.clipboard.writeText(`${pr.title}\n\n${pr.body}`)}>Copy the text</button>
+        <button className="btn" onClick={copy}>Copy the text</button>
       </div>
+      {copied === "yes" && <p className="text-slate-600" role="status">Copied.</p>}
+      {copied === "no" && <p className="text-amber-700" role="status">Your browser did not allow the copy. Select the text in the box above and copy it yourself.</p>}
     </div>
   );
 }

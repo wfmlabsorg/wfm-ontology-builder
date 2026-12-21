@@ -137,6 +137,15 @@ test("a calculation of your own is built from a standard one and becomes the one
   expect(text()).toContain("The issue is public");
   const link = [...root.querySelectorAll("a")].find(x => x.textContent?.includes("Open the proposal on GitHub"))!;
   expect(link.getAttribute("href")).toContain("github.com/wfmlabsorg/wfm-ontology/issues/new?title=Proposed%20calculation");
+  // Copying says whether it worked: a browser that refuses the clipboard is told to the person, not swallowed.
+  const clip = (f: () => Promise<void>) => Object.defineProperty(navigator, "clipboard", { value: { writeText: f }, configurable: true });
+  clip(() => Promise.reject(new Error("NotAllowedError")));
+  await click("Copy the text");
+  await until(() => text().includes("Your browser did not allow the copy"));
+  clip(() => Promise.resolve());
+  await click("Copy the text");
+  await until(() => text().includes("Copied."));
+  expect(text()).not.toContain("Your browser did not allow the copy");
   await click("propose as a standard");
   // Taking it away puts the measure back on a standard calculation.
   await click("remove");
@@ -156,7 +165,29 @@ test("your words say how firmly they match, and the export step offers to join a
   expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).labels[0].match).toBe("close");
   await click("Export", "nav button");
   expect(text()).toContain("Join someone else's model into yours");
-  expect(root.querySelector('input[aria-label="Join a my-ontology.ttl or project.json into this project"]')).not.toBeNull();
+  const input = root.querySelector('input[aria-label="Join a my-ontology.ttl or project.json into this project"]');
+  expect(input).not.toBeNull();
+  // Choosing a colleague's project.json joins it: their word is added, and the page says what came in.
+  const mine = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  const theirs = { ...mine, name: "Colleague model", labels: [...mine.labels, { ...mine.labels[0], text: "Zz colleague word", match: "exact" }] };
+  const file = new win.File([JSON.stringify(theirs)], "project.json", { type: "application/json" });
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  await act(async () => { (input as unknown as { dispatchEvent(e: unknown): void }).dispatchEvent(new win.Event("change", { bubbles: true })); });
+  await until(() => text().includes("Joined Colleague model."));
+  const after = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(after.name).toBe(mine.name);
+  const came = after.labels.find((l: { text: string }) => l.text === "Zz colleague word");
+  expect([came.term, came.match]).toEqual([mine.labels[0].term, "exact"]);
+  expect(after.labels.length).toBe(mine.labels.length + 1);
+  // A file that is not a project is refused and nothing changes.
+  const said: string[] = [];
+  (globalThis as unknown as { alert: (m: string) => void }).alert = m => { said.push(m); };
+  Object.defineProperty(input, "files", { value: [new win.File(["not json"], "notes.json")], configurable: true });
+  await act(async () => { (input as unknown as { dispatchEvent(e: unknown): void }).dispatchEvent(new win.Event("change", { bubbles: true })); });
+  await until(() => said.length > 0);
+  expect(said[0]).toContain("not a project.json");
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).labels.length).toBe(mine.labels.length + 1);
+  (globalThis as unknown as { alert: () => void }).alert = () => {};
 });
 
 test("step 3 asks where quantities live, answers a question on invented numbers, and step 5 adds the overlay", async () => {
