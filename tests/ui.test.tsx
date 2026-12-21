@@ -169,14 +169,15 @@ test("your words say how firmly they match, and the export step offers to join a
   expect(input).not.toBeNull();
   // Choosing a colleague's project.json joins it: their word is added, and the page says what came in.
   const mine = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
-  const theirs = { ...mine, name: "Colleague model", labels: [...mine.labels, { ...mine.labels[0], label: "Zz colleague word", match: "exact" }] };
+  const theirs = { ...mine, name: "Colleague model", labels: [...mine.labels, { ...mine.labels[0], text: "Zz colleague word", match: "exact" }] };
   const file = new win.File([JSON.stringify(theirs)], "project.json", { type: "application/json" });
   Object.defineProperty(input, "files", { value: [file], configurable: true });
   await act(async () => { (input as unknown as { dispatchEvent(e: unknown): void }).dispatchEvent(new win.Event("change", { bubbles: true })); });
   await until(() => text().includes("Joined Colleague model."));
   const after = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
   expect(after.name).toBe(mine.name);
-  expect(after.labels.some((l: { label: string }) => l.label === "Zz colleague word")).toBe(true);
+  const came = after.labels.find((l: { text: string }) => l.text === "Zz colleague word");
+  expect([came.term, came.match]).toEqual([mine.labels[0].term, "exact"]);
   expect(after.labels.length).toBe(mine.labels.length + 1);
   // A file that is not a project is refused and nothing changes.
   const said: string[] = [];
