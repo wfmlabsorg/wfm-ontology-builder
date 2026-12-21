@@ -220,7 +220,7 @@ test("the guided path takes one measure from its definition to an answered quest
   await click("Start with one measure →");
   expect(text()).toContain("Follow one measure, end to end");
   expect(text()).toContain("0 of 5 stages done");
-  for (const t of ["1. Definitions", "2. Taxonomy", "3. Ontology", "4. Knowledge graph", "5. Answer"]) expect(text()).toContain(t);
+  for (const t of ["A. Definitions", "B. Taxonomy", "C. Ontology", "D. Knowledge graph", "E. Answer"]) expect(text()).toContain(t);
   expect(text()).toContain("WFM Labs wiki"); // what a publisher says occupancy means
   await click("Use Occupancy in my model");
   expect(text()).toContain("4 of 5 stages done");
