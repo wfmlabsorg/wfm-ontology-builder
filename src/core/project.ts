@@ -72,6 +72,17 @@ export interface Project {
   sources: SourceDoc[];
   traits: Record<string, Traits>; // relationship IRI → its characteristics
   rulesOff: string[]; // ids of derivation rules switched off
+  meta?: Meta; // where this model came from; absent in projects made before it existed
+}
+
+/** A model this one started from or took in. `id` is its name in a gallery, when it came from one. */
+export interface Origin { title: string; how: "started-from" | "joined"; id?: string; from?: string }
+/** Where a model came from and what it was built on, so that it can travel and still be traced. */
+export interface Meta {
+  author?: string;
+  licence?: string;
+  ontology?: string; // the commit of the WFM Ontology the builder carried when the model was last exported
+  from?: Origin[];
 }
 
 export const emptyProject = (): Project => ({
@@ -109,7 +120,26 @@ export function parseProject(x: unknown): Project {
   if (o.version !== 1 || typeof o.name !== "string" || !Array.isArray(o.adopted)) throw no();
   const kind = (v: unknown) => Array.isArray(v) ? "list" : v === null ? "null" : typeof v;
   for (const k of Object.keys(e)) if (k in o && kind(o[k]) !== kind(e[k])) throw no();
-  return normalise(o as Partial<Project>);
+  const out = normalise(o as Partial<Project>);
+  if ("meta" in o) { const m = readMeta(o.meta); if (m) out.meta = m; else delete out.meta; }
+  return out;
+}
+
+/** Where a file says it came from, keeping only the parts that are what they should be. A file's word about itself is never trusted to be well formed. */
+function readMeta(x: unknown): Meta | undefined {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
+  const o = x as Record<string, unknown>, m: Meta = {};
+  const text = (v: unknown): v is string => typeof v === "string";
+  if (text(o.author)) m.author = o.author;
+  if (text(o.licence)) m.licence = o.licence;
+  if (text(o.ontology)) m.ontology = o.ontology;
+  if (Array.isArray(o.from)) m.from = o.from.flatMap((f): Origin[] => {
+    if (!f || typeof f !== "object") return [];
+    const g = f as Record<string, unknown>;
+    if (!text(g.title) || (g.how !== "started-from" && g.how !== "joined")) return [];
+    return [{ title: g.title, how: g.how, ...(text(g.id) ? { id: g.id } : {}), ...(text(g.from) ? { from: g.from } : {}) }];
+  });
+  return m;
 }
 
 const KEY = "wfm-ontology-builder:project";

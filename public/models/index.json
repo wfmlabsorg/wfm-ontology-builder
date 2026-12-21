@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "models": [
+    {
+      "slug": "voice-core",
+      "title": "Voice centre: the core five",
+      "summary": "An invented single-channel voice centre that reports the five measures most centres start with: service level, average speed of answer, abandonment, average handle time and occupancy. Each uses the calculation the WFM Ontology recommends. A good first model to open, and a plain base to join your own words into.",
+      "author": "WFM Labs",
+      "licence": "CC BY 4.0",
+      "ontology": "bb45eba",
+      "terms": 46,
+      "calculations": 5,
+      "ownCalculations": 0,
+      "words": 10
+    },
+    {
+      "slug": "voice-and-chat",
+      "title": "Voice and chat, blended",
+      "summary": "An invented centre that handles calls, chats and cases with the same agents. Its own words for chat and case work are tied to the standard working-time terms, some as close matches and not exact ones, and it reports the ten headline measures. Open it to see how a second channel shows up in the words and in what a measure is made of.",
+      "author": "WFM Labs",
+      "licence": "CC BY 4.0",
+      "ontology": "bb45eba",
+      "terms": 63,
+      "calculations": 10,
+      "ownCalculations": 0,
+      "words": 13
+    },
+    {
+      "slug": "planning-and-scheduling",
+      "title": "Planning and scheduling",
+      "summary": "An invented planning team's view: shrinkage, absenteeism, schedule adherence and conformance, forecast accuracy and occupancy. It has only a few floor words; the weight is in the planning measures. Open it if you forecast and schedule more than you manage the floor.",
+      "author": "WFM Labs",
+      "licence": "CC BY 4.0",
+      "ontology": "bb45eba",
+      "terms": 52,
+      "calculations": 6,
+      "ownCalculations": 0,
+      "words": 5
+    },
+    {
+      "slug": "own-occupancy",
+      "title": "A centre with its own occupancy",
+      "summary": "The voice centre again, but it computes occupancy its own way: after-contact work is left out of the top. The calculation is marked as local and says where it differs from the standard. Open it to see what a calculation of your own looks like before you make one.",
+      "author": "WFM Labs",
+      "licence": "CC BY 4.0",
+      "ontology": "bb45eba",
+      "terms": 46,
+      "calculations": 5,
+      "ownCalculations": 1,
+      "words": 10
+    }
+  ]
+}

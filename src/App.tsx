@@ -49,6 +49,17 @@ export default function App() {
     return () => window.removeEventListener("popstate", back);
   }, []);
 
+  // A link such as ?model=voice-core opens that gallery model. It is asked for once, then taken out of the address.
+  useEffect(() => {
+    const slug = new URLSearchParams(location.search).get("model");
+    if (!slug) return;
+    history.replaceState(null, "", location.pathname + location.hash);
+    import("./ui/Models").then(async ({ fetchModel, startFrom }) => {
+      try { const m = await fetchModel(slug); if (confirm(`Open the gallery model "${m.name}"? It replaces the current project, which is only saved in this browser.`)) { setP(startFrom(slug, m)); setStep("ontology"); } }
+      catch (x) { alert(x instanceof Error ? x.message : String(x)); }
+    });
+  }, []);
+
   const reset = (next: Project) => {
     if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
     setP(normalise(next)); return true;
@@ -80,6 +91,7 @@ export default function App() {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         {step === "start" && <Start go={setStep} follow={() => setStep("path")} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
+          openModel={(m: Project) => { if (reset(m)) setStep("ontology"); }}
           startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}
           addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
         {step === "path" && <Path go={setStep} />}

@@ -32,4 +32,8 @@ await Bun.write("src/data/SOURCE.md", `# Pinned ontology source
 
 Regenerate with \`bun run sync-ontology [path-to-clone] [ref]\`. The builder never fetches the ontology at run time.
 `);
+await Bun.write("src/data/source.ts", `// Written by \`bun run sync-ontology\`. Which copy of the WFM Ontology this builder carries.
+export const ONTOLOGY_REPO = "wfmlabsorg/wfm-ontology";
+export const ONTOLOGY_COMMIT = "${commit}";
+`);
 console.log(`pinned ${quads.length} statements from ${commit.slice(0, 10)} (${files.length} files)`);

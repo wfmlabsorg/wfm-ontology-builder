@@ -38,15 +38,26 @@ function build(c: Catalog, id: Pack["id"], title: string, what: string, measures
   return { id, title, what, adopted: [...adopted].sort(), variants, open };
 }
 
-/** The core pack: the everyday kinds of thing, the relationships among them, the channels, and ten headline measures with their parts. */
-export function corePack(c: Catalog): Pack {
+/** The frame nearly every model stands on: the everyday kinds of thing, the relationships among them, and the channels. */
+export function coreFrame(c: Catalog): string[] {
   const kinds = new Set(CORE_KINDS.map(i => WFM + i).filter(i => c.byIri.has(i)));
   // A relationship belongs when it starts at a core kind and ends at one, or at a vocabulary term such as a channel or a time component.
   const isKind = (i: string) => c.byIri.get(i)?.kind === "EntityType";
   const links = c.relationships.filter(r => r.domain.some(d => kinds.has(d)) && r.range.some(x => kinds.has(x) || !isKind(x))).map(r => r.iri);
+  return [...kinds, ...links, ...ofKinds(c, "Channel")];
+}
+
+/** The measures named, each with its recommended calculation and what that is made of, on the core frame. */
+export function measuresOnFrame(c: Catalog, ids: string[]): { adopted: string[]; variants: Record<string, string> } {
+  const k = build(c, "core", "", "", ids.map(i => WFM + i), coreFrame(c));
+  return { adopted: k.adopted, variants: k.variants };
+}
+
+/** The core pack: the everyday kinds of thing, the relationships among them, the channels, and ten headline measures with their parts. */
+export function corePack(c: Catalog): Pack {
   return build(c, "core", "Core contact-centre language",
     "The everyday kinds of thing and how they link, the channels, and ten headline measures, each with the recommended calculation and the time components and counts it is made of.",
-    HEADLINE.map(i => WFM + i), [...kinds, ...links, ...ofKinds(c, "Channel")]);
+    HEADLINE.map(i => WFM + i), coreFrame(c));
 }
 
 /** The full pack: every term the WFM Ontology publishes, with the recommended calculation wherever one is stated. */
