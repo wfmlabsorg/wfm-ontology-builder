@@ -9,9 +9,8 @@ import { activeRules, generateRules, rulesFile } from "../core/rules";
 import { generateShapes } from "../core/shapes";
 import { columnComments, overlay, overlayJson } from "../core/overlay";
 
-const JOINED = "wfm-ontology-builder:joined";
 import ontologyTtl from "../data/wfm-ontology.ttl?raw";
-import { Section, download, useApp } from "./shared";
+import { Section, download, useApp, useJoined } from "./shared";
 
 interface File { name: string; text: string; what: string }
 
@@ -58,11 +57,9 @@ export default function Export() {
   };
   const [loadNotes, setLoadNotes] = useState<string[]>([]);
   // What the last join did stays on the page, across steps and reloads, until it is dismissed: the differences are yours to act on.
-  const [joined, setJoinedNow] = useState<{ name: string; added: string[]; differences: string[]; notes: string[] } | null>(() => { try { return JSON.parse(sessionStorage.getItem(JOINED) ?? "null"); } catch { return null; } });
-  const setJoined = (j: typeof joined) => { setJoinedNow(j); try { if (j) sessionStorage.setItem(JOINED, JSON.stringify(j)); else sessionStorage.removeItem(JOINED); } catch { /* storage blocked */ } };
+  const [joined, setJoined] = useJoined();
   const join = async (f: globalThis.File | undefined) => {
     if (!f) return;
-    setJoined(null);
     try {
       let theirs: Project, notes: string[] = [];
       if (/\.ttl$/i.test(f.name)) {
@@ -91,7 +88,7 @@ export default function Export() {
       } catch (x) { alert(x instanceof Error ? x.message : String(x)); }
       return;
     }
-    try { const next = parseProject(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) set(() => next); }
+    try { const next = parseProject(JSON.parse(await f.text())); if (confirm(`Load "${next.name}"? This replaces the current project.`)) { set(() => next); setJoined(null); } }
     catch { alert("That file is not a project.json from this builder."); }
   };
 

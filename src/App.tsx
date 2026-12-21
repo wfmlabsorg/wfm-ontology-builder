@@ -6,7 +6,7 @@ import { withHybrids } from "./core/hybrid";
 import { emptyProject, loadLocal, normalise, saveLocal, type Project } from "./core/project";
 import { sampleProject } from "./core/sample";
 import { applyPack, packProject, type Pack } from "./core/packs";
-import { AppCtx, useEffective } from "./ui/shared";
+import { AppCtx, useEffective, writeJoined } from "./ui/shared";
 import Taxonomy from "./ui/Taxonomy";
 import ModelStep from "./ui/ModelStep";
 import Graph from "./ui/Graph";
@@ -55,14 +55,14 @@ export default function App() {
     if (!slug) return;
     history.replaceState(null, "", location.pathname + location.hash);
     import("./ui/Models").then(async ({ fetchModel, startFrom }) => {
-      try { const m = await fetchModel(slug); if (confirm(`Open the gallery model "${m.name}"? It replaces the current project, which is only saved in this browser.`)) { setP(startFrom(slug, m)); setStep("ontology"); } }
+      try { const m = await fetchModel(slug); if (confirm(`Open the gallery model "${m.name}"? It replaces the current project, which is only saved in this browser.`)) { setP(startFrom(slug, m)); writeJoined(null); setStep("ontology"); } }
       catch (x) { alert(x instanceof Error ? x.message : String(x)); }
     });
   }, []);
 
   const reset = (next: Project) => {
     if (!confirm("Replace the current project? It is only saved in this browser.")) return false;
-    setP(normalise(next)); return true;
+    setP(normalise(next)); writeJoined(null); return true;
   };
 
   return (

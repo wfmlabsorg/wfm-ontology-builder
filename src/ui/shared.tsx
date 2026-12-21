@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Catalog, Kind, Term } from "../model/catalog";
 import type { Project } from "../core/project";
 import { effective, type Effective } from "../core/schema";
@@ -64,4 +64,16 @@ export function download(name: string, text: string | Blob, type = "text/plain")
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** What the last join did: kept for this browser tab until it is dismissed or the project is replaced, so the list of differences is not lost on the way to another step. */
+export interface Joined { name: string; added: string[]; differences: string[]; notes: string[] }
+const JOINED = "wfm-ontology-builder:joined";
+export function readJoined(): Joined | null { try { return JSON.parse(sessionStorage.getItem(JOINED) ?? "null"); } catch { return null; } }
+export function writeJoined(j: Joined | null) { try { if (j) sessionStorage.setItem(JOINED, JSON.stringify(j)); else sessionStorage.removeItem(JOINED); } catch { /* storage blocked */ } window.dispatchEvent(new Event(JOINED)); }
+/** The last join's account, kept in step with whoever writes it: a join here, a join from the gallery, or a project being replaced. */
+export function useJoined(): [Joined | null, (j: Joined | null) => void] {
+  const [j, setJ] = useState<Joined | null>(readJoined);
+  useEffect(() => { const f = () => setJ(readJoined()); window.addEventListener(JOINED, f); return () => window.removeEventListener(JOINED, f); }, []);
+  return [j, x => { setJ(x); writeJoined(x); }];
 }

@@ -123,8 +123,10 @@ function HybridEditor({ measure, start, close }: { measure: Measure; start?: str
   const rebase = (iri: string) => { const v = c.variants.get(iri)!; setD({ ...d, basedOn: iri, numerator: v.numerator, denominator: v.denominator }); };
   const findings = hybridFindings(c, d);
   // One of yours for this measure that this draft would repeat: the same name, or the same things counted.
-  const twin = p.hybrids.find(h => c.variants.get(h.basedOn)?.measure === measure.iri &&
-    (h.label.trim().toLowerCase() === d.label.trim().toLowerCase() || (sameQuantities(h.numerator, d.numerator) && sameQuantities(h.denominator, d.denominator))));
+  const mine = p.hybrids.filter(h => c.variants.get(h.basedOn)?.measure === measure.iri);
+  const sameName = mine.find(h => h.label.trim().toLowerCase() === d.label.trim().toLowerCase());
+  const sameCount = mine.find(h => sameQuantities(h.numerator, d.numerator) && sameQuantities(h.denominator, d.denominator));
+  const twin = sameCount ?? sameName;
   const blocked = !d.label.trim() || !!twin || findings.some(f => f.severity === "Error");
   const save = () => {
     set(q => {
@@ -148,7 +150,9 @@ function HybridEditor({ measure, start, close }: { measure: Measure; start?: str
         <SidePicker title="Underneath: what you divide by" basedOn={d.basedOn} side="denominator" value={d.denominator} onChange={denominator => setD({ ...d, denominator })} />
       </div>
       {findings.map((f, i) => <div key={i} className={f.severity === "Error" ? "text-danger" : "text-amber-700"}>{f.severity === "Error" ? "Cannot save: " : "Note: "}{f.message}</div>)}
-      {twin && <p className="text-amber-700">You already have this as “{twin.label}”. Give it another name and count something different, or cancel.</p>}
+      {twin && <p className="text-amber-700">{sameCount
+        ? <>This counts the same things as “{sameCount.label}”, which you already have. Count something different, or cancel.</>
+        : <>You already have a calculation called “{twin.label}”. Give this one another name.</>}</p>}
       <div className="flex gap-2">
         <button className="btn-primary" disabled={blocked} onClick={save}>Save and use this calculation</button>
         <button className="btn" onClick={close}>Cancel</button>
