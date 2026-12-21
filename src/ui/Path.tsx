@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { DIRECTION_LABEL, boundsText, valueBounds } from "../model/catalog";
 import { WFM } from "../model/model";
 import { MATCHES, strength } from "../core/project";
+import { OPEN_OWN } from "./ModelStep";
 import { STAGES, inUse, pathState, places, publishedFor, takeUp, tracked, type StageId, type StageState } from "../core/path";
 import { collapse } from "../core/overlay";
 import { TryQuestion, YourTables } from "./DataEnd";
@@ -59,6 +60,8 @@ export default function Path({ go }: { go: Go }) {
         <p><span className="font-semibold">{me.label}</span> <TermBadge t={me} /> {me.direction && <span className="chip">{DIRECTION_LABEL[me.direction]}</span>}</p>
         <p className="text-slate-700">{me.definition}</p>
         {me.altLabels.length > 0 && <p className="muted">Also called: {me.altLabels.join(", ")}.</p>}
+        {!adopted && <button className="btn-primary" onClick={() => set(q => takeUp(q, c, me.iri))}>Use {me.label} in my model</button>}
+        {published.length > 0 && <p className="muted">How {published.length === 1 ? "one publisher defines" : `${published.length} publishers define`} it, and how each matches the standard term:</p>}
         {published.length > 0 ? (
           <table className="w-full text-sm">
             <thead><tr className="text-left text-slate-500"><th className="py-1">Publisher</th><th>Their words</th><th>Matches</th></tr></thead>
@@ -73,7 +76,6 @@ export default function Path({ go }: { go: Go }) {
             </tbody>
           </table>
         ) : <p className="muted">No published definitions are recorded for this measure yet.</p>}
-        {!adopted && <button className="btn-primary" onClick={() => set(q => takeUp(q, c, me.iri))}>Use {me.label} in my model</button>}
       </Stage>
 
       <Stage id="taxonomy" now={st("taxonomy")}>
@@ -118,7 +120,7 @@ export default function Path({ go }: { go: Go }) {
               {v.local && <><dt className="text-slate-500">Yours</dt><dd>{v.definition}</dd></>}
             </dl>
           )}
-          <button className="btn" onClick={() => go("ontology")}>None of these is how you compute it? Make your own version in step 2</button>
+          <button className="btn" onClick={() => { try { sessionStorage.setItem(OPEN_OWN, me.iri); } catch { /* storage blocked: step 2 opens without the editor */ } go("ontology"); }}>None of these is how you compute it? Make your own version in step 2</button>
         </>)}
       </Stage>
 
