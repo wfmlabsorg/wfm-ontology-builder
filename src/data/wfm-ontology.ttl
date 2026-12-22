@@ -1,5 +1,5 @@
 # Pinned copy of the WFM Ontology (CC BY 4.0), https://github.com/wfmlabsorg/wfm-ontology
-# Commit bb45eba39c2e6aaad2d5407c81f0e3c590c38637. Regenerate with: bun run sync-ontology
+# Commit 8e2400ce3e6f80cb42306b0549b27f95256a2d2c. Regenerate with: bun run sync-ontology
 @prefix wfm: <https://wfmlabs.org/ontology/>.
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
 @prefix dct: <http://purl.org/dc/terms/>.
