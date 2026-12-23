@@ -61,6 +61,8 @@ export function Figure({ id, go, here, open: openFirst = true }: { id: FigureId;
   };
   // Areas that lead to a builder step carry data-go; everything else is an ordinary link that opens in a new tab.
   const click = (ev: MouseEvent) => {
+    // A modified click asks the browser for a new tab or window; the link's own address does that.
+    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     const a = (ev.target as Element).closest?.("a[data-go]");
     const to = a?.getAttribute("data-go");
     if (!to || !STEPS.includes(to)) return;

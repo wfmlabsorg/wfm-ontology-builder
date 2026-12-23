@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="How the pieces fit. A public ontology says what the measures are. The builder is where one operation records which of them it uses. The files it exports are what people and software check against.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="group" aria-label="How the pieces fit. A public ontology says what the measures are. The builder is where one operation records which of them it uses. The files it exports are what people and software check against.">
 <title>How the pieces fit</title><desc>A public ontology says what the measures are. The builder is where one operation records which of them it uses. The files it exports are what people and software check against.</desc>
 <rect width="1200" height="750" fill="#fff"/>
 <text x="40" y="50" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#2C3E50" text-anchor="start"><tspan x="40" dy="0">How the pieces fit</tspan></text>

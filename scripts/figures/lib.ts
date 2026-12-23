@@ -72,7 +72,7 @@ export const line = (x1: number, y1: number, x2: number, y2: number, color = C.l
 
 /** The frame every figure shares: white ground, title, one-line subtitle, and a foot note. */
 export function figure(w: number, h: number, title: string, sub: string, body: string, foot = "", over = ""): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(title)}. ${esc(sub)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="${over ? "group" : "img"}" aria-label="${esc(title)}. ${esc(sub)}">
 <title>${esc(title)}</title><desc>${esc(sub)}</desc>
 <rect width="${w}" height="${h}" fill="#fff"/>
 ${T(40, 50, title, { size: 26, weight: 700 })}

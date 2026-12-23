@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="One measure, followed all the way: occupancy. The builder's guided path takes a single measure through five lettered stages on one screen.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="group" aria-label="One measure, followed all the way: occupancy. The builder's guided path takes a single measure through five lettered stages on one screen.">
 <title>One measure, followed all the way: occupancy</title><desc>The builder's guided path takes a single measure through five lettered stages on one screen.</desc>
 <rect width="1200" height="640" fill="#fff"/>
 <text x="40" y="50" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#2C3E50" text-anchor="start"><tspan x="40" dy="0">One measure, followed all the way: occupancy</tspan></text>
