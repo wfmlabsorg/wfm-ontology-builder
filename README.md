@@ -129,6 +129,7 @@ bun run typecheck
 bun run build        # static site in dist/, deployed by Netlify
 bun run sync-ontology ../wfm-ontology origin/main   # refresh the pinned ontology copy
 bun run models       # rewrite the gallery models and their list
+bun run figures      # redraw the figures in src/figures (scripts/figures); a test fails if they are stale
 ```
 
 The ontology is pinned in `src/data/wfm-ontology.ttl`; `src/data/SOURCE.md` names the commit.

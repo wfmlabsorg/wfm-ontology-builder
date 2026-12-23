@@ -15,6 +15,12 @@ import Export from "./ui/Export";
 import { Start, StepIntro } from "./ui/Guide";
 import { isShare, unpackModel } from "./core/share";
 import { cameFrom } from "./core/travel";
+import { Figure, type FigureId } from "./ui/Figure";
+
+/** The pictures shown under each step's guide. The first is open when you arrive; the rest open when asked for. */
+const STEP_FIGURES: Partial<Record<string, FigureId[]>> = {
+  taxonomy: ["ladder"], ontology: ["four-answers", "own-calculation"], graph: ["one-measure"], guardrails: ["guardrails"], export: ["files", "joining"],
+};
 
 const STEPS = [
   { id: "start", n: 0, title: "Start here", sub: "how it works" },
@@ -147,6 +153,7 @@ export default function App() {
           addPack={(k: Pack) => { setP(prev => applyPack(prev, k)); setStep("ontology"); }} />}
         {step === "path" && <Path go={setStep} />}
         {step !== "start" && step !== "path" && <StepIntro key={step} id={step} />}
+        {(STEP_FIGURES[step] ?? []).map((f, i) => <Figure key={f} id={f} go={setStep} here={step} open={i === 0} />)}
         {step === "taxonomy" && <Taxonomy />}
         {step === "ontology" && <ModelStep />}
         {step === "graph" && <Graph />}

@@ -11,7 +11,8 @@
     "test": "bun test",
     "sync-ontology": "bun scripts/sync-ontology.ts",
     "guide": "bun scripts/guide.ts",
-    "models": "bun scripts/models.ts"
+    "models": "bun scripts/models.ts",
+    "figures": "bun scripts/figures/build.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",
