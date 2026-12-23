@@ -11,4 +11,7 @@
   .h2 { @apply text-lg font-semibold text-navy; }
   .muted { @apply text-sm text-slate-500; }
   .mono { @apply font-mono text-xs; }
+  /* A drawn figure scales with the page; on a narrow screen it keeps a readable width and scrolls sideways. */
+  .figure-art { @apply overflow-x-auto; }
+  .figure-art > svg { @apply block h-auto w-full; min-width: 760px; }
 }

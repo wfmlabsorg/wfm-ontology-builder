@@ -6,6 +6,8 @@ import { packs, packSize, type Pack } from "../core/packs";
 import { useApp } from "./shared";
 import Models from "./Models";
 import type { Project } from "../core/project";
+import { Figure, type StepTarget } from "./Figure";
+import hero from "../figures/hero.jpg";
 
 const HIDDEN = "wfm-ontology-builder:guide-hidden";
 const readHidden = (): string[] => { try { return JSON.parse(localStorage.getItem(HIDDEN) ?? "[]"); } catch { return []; } };
@@ -79,11 +81,12 @@ function QuickStart({ startFromPack, addPack, go }: { startFromPack: (k: Pack) =
   );
 }
 
-export function Start({ go, example, name, follow, followExample, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepGuide["id"]) => void; example: boolean; name: string; follow: (name: string) => void; followExample: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
+export function Start({ go, example, name, follow, followExample, loadExample, startBlank, startFromPack, addPack, openModel }: { openModel: (p: Project) => void; go: (id: StepTarget) => void; example: boolean; name: string; follow: (name: string) => void; followExample: () => void; loadExample: () => void; startBlank: () => void; startFromPack: (k: Pack) => void; addPack: (k: Pack) => void }) {
   const [mine, setMine] = useState("");
   return (
     <>
-      <section className="card space-y-3 border-l-4 border-l-navy">
+      <section className="card border-l-4 border-l-navy md:grid md:grid-cols-5 md:items-center md:gap-6">
+        <div className="space-y-3 md:col-span-3">
         <h2 className="h2">Write down what your numbers mean, once</h2>
         <p className="text-slate-700">
           Two teams can report the same measure and mean different things by it. This builder has you pick a measure, see
@@ -102,7 +105,12 @@ export function Start({ go, example, name, follow, followExample, loadExample, s
           <button type="submit" className="btn-primary px-5 py-2.5 text-base">Start with one measure →</button>
         </form>
         <p className="text-sm text-slate-500">Nothing leaves this browser: no account, no server, no AI. Your work is saved here as you go, and you can export it at any time.</p>
+        </div>
+        <img className="mt-4 w-full rounded-md md:col-span-2 md:mt-0" src={hero} width={1400} height={782} loading="lazy"
+          alt="An illustration: published definitions on the left, a person building a model in four steps in the middle, and the files it produces going to colleagues, a database and an AI agent behind a gate on the right." />
       </section>
+
+      <Figure id="ecosystem" go={go} here="start" />
 
       <details className="card text-sm">
         <summary className="cursor-pointer font-semibold text-navy">Other ways to start</summary>

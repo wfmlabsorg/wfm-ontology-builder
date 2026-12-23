@@ -1,4 +1,5 @@
 // The guided path: follow one measure through five stages, from definition to answer.
+import { Figure, type StepTarget } from "./Figure";
 import { useState, type ReactNode } from "react";
 import { DIRECTION_LABEL, boundsText, valueBounds } from "../model/catalog";
 import { WFM } from "../model/model";
@@ -23,7 +24,7 @@ function Stage({ id, now, children }: { id: StageId; now: StageState; children: 
   );
 }
 
-type Go = (step: "taxonomy" | "ontology" | "graph" | "guardrails" | "export") => void;
+type Go = (step: StepTarget) => void;
 
 export default function Path({ go }: { go: Go }) {
   const { c, p, set } = useApp();
@@ -55,6 +56,8 @@ export default function Path({ go }: { go: Go }) {
           {STAGES.map(s => <li key={s.id} className={`chip ${st(s.id).done ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-600"}`}>{st(s.id).done ? "✓ " : ""}{s.letter}. {s.title}</li>)}
         </ol>
       </section>
+
+      <Figure id="one-measure" go={go} here="path" />
 
       <Stage id="definitions" now={st("definitions")}>
         <p><span className="font-semibold">{me.label}</span> <TermBadge t={me} /> {me.direction && <span className="chip">{DIRECTION_LABEL[me.direction]}</span>}</p>
