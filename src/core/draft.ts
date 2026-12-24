@@ -8,6 +8,8 @@ const KEY = "wfm-ontology-builder:own-drafts";
 type Drafts = Record<string, Hybrid>;
 // What is held serves where the browser's storage is blocked: the draft then lasts until the page is reloaded.
 let held: Drafts = {};
+// Set once a write is refused (full or blocked storage): from then on what is held is the truth, and storage is not read over it.
+let refused = false;
 
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(x => typeof x === "string");
 /** A draft is only used if it is shaped like one: storage can hold anything. */
@@ -23,6 +25,7 @@ export const newKey = (measure: string) => "new:" + measure;
 export const editKey = (id: string) => "edit:" + id;
 
 export function readDrafts(): Drafts {
+  if (refused) return held;
   try {
     const got: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
     if (got && typeof got === "object" && !Array.isArray(got)) held = Object.fromEntries(Object.entries(got).filter(([, d]) => sound(d))) as Drafts;
@@ -36,11 +39,11 @@ export function writeDraft(key: string, d: Hybrid | null) {
   const next = { ...readDrafts() };
   if (d) next[key] = d; else delete next[key];
   held = next;
-  try { if (Object.keys(next).length) sessionStorage.setItem(KEY, JSON.stringify(next)); else sessionStorage.removeItem(KEY); } catch { /* held only */ }
+  try { if (Object.keys(next).length) sessionStorage.setItem(KEY, JSON.stringify(next)); else sessionStorage.removeItem(KEY); refused = false; } catch { refused = true; }
 }
 
 /** Lets every draft go: they belonged to the project that has just been replaced. */
 export function clearDrafts() {
   held = {};
-  try { sessionStorage.removeItem(KEY); } catch { /* held only */ }
+  try { sessionStorage.removeItem(KEY); refused = false; } catch { refused = true; }
 }
