@@ -272,3 +272,60 @@ test("the main action leaves the example and starts a project under the operatio
   await click("Start with one measure →");
   expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).adopted.length).toBeGreaterThan(0);
 });
+
+test("a calculation left half made is still there after leaving step 2, and goes when it is cancelled", async () => {
+  await click("Load example");
+  await click("Ontology", "nav button");
+  await click("Make your own version");
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!;
+  const nameBox = () => root.querySelector('input[aria-label="Name of your calculation"]') as unknown as { value: string; dispatchEvent(e: unknown): void } | null;
+  await act(async () => { setter.call(nameBox(), "Half made"); nameBox()!.dispatchEvent(new win.Event("input", { bubbles: true })); });
+  const box = root.querySelector('.max-h-56 input[type="checkbox"]:checked') as unknown as { click(): void };
+  await act(async () => { box.click(); });
+  expect(text()).toContain("left out");
+  // Back at the foot of the page leaves the step; nothing was saved to the project.
+  await click("← Back");
+  expect(nameBox()).toBeNull();
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).hybrids).toEqual([]);
+  // Coming back, the editor is open with the name and the ticks as they were left.
+  await click("Ontology", "nav button");
+  expect(nameBox()!.value).toBe("Half made");
+  expect(text()).toContain("This is as you left it");
+  expect(text()).toContain("left out");
+  // Cancel lets it go: the next one starts clean.
+  await click("Cancel");
+  await click("Knowledge graph", "nav button");
+  await click("Ontology", "nav button");
+  expect(nameBox()).toBeNull();
+  await click("Make your own version");
+  expect(nameBox()!.value).toBe("");
+  expect(text()).not.toContain("This is as you left it");
+  await click("Cancel");
+}, 30000);
+
+test("loading a file in step 5 holds the project it replaces, so it can be put back", async () => {
+  await click("Load example");
+  // Make the project the person's own, so there is something to lose.
+  await act(async () => {
+    const el = root.querySelector('input[aria-label="Project name"]') as unknown as { dispatchEvent(e: unknown): void };
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value")!.set!.call(el, "My own desk");
+    el.dispatchEvent(new win.Event("input", { bubbles: true }));
+  });
+  const mine = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(mine.name).toBe("My own desk");
+  await click("Export", "nav button");
+  const asked: string[] = [];
+  (globalThis as unknown as { confirm: (m: string) => boolean }).confirm = m => { asked.push(m); return true; };
+  const input = root.querySelector('input[aria-label="Load project.json or my-ontology.ttl"]')!;
+  const file = new win.File([JSON.stringify({ ...mine, name: "Loaded from a file", labels: [] })], "project.json", { type: "application/json" });
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  await act(async () => { (input as unknown as { dispatchEvent(e: unknown): void }).dispatchEvent(new win.Event("change", { bubbles: true })); });
+  await until(() => text().includes("took the place of"));
+  expect(asked[0]).toContain("You can put it back afterwards");
+  expect(JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!).name).toBe("Loaded from a file");
+  await click("Put My own desk back");
+  const back = JSON.parse(localStorage.getItem("wfm-ontology-builder:project")!);
+  expect(back.name).toBe("My own desk");
+  expect(back.labels.length).toBe(mine.labels.length);
+  (globalThis as unknown as { confirm: () => boolean }).confirm = () => true;
+});
