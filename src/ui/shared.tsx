@@ -3,7 +3,11 @@ import type { Catalog, Kind, Term } from "../model/catalog";
 import type { Project } from "../core/project";
 import { effective, type Effective } from "../core/schema";
 
-export interface Ctx { c: Catalog; p: Project; e: Effective; set: (f: (p: Project) => Project) => void }
+export interface Ctx {
+  c: Catalog; p: Project; e: Effective; set: (f: (p: Project) => Project) => void;
+  /** Puts another project in this one's place, after asking with `what`. The one replaced is held, so it can be put back. False if the person said no. */
+  replace: (next: Project, what: string) => boolean;
+}
 export const AppCtx = createContext<Ctx | null>(null);
 export function useApp(): Ctx { const v = useContext(AppCtx); if (!v) throw new Error("no app context"); return v; }
 export function useEffective(p: Project, c: Catalog) { return useMemo(() => effective(p, c), [p, c]); }

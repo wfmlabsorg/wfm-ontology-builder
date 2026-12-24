@@ -15,6 +15,7 @@ import Export from "./ui/Export";
 import { Start, StepIntro } from "./ui/Guide";
 import { isShare, unpackModel } from "./core/share";
 import { cameFrom } from "./core/travel";
+import { clearDrafts } from "./core/draft";
 import { Figure, type FigureId } from "./ui/Figure";
 
 /** The pictures shown under each step's guide. The first is open when you arrive; the rest open when asked for. */
@@ -51,7 +52,7 @@ export default function App() {
   const [opened, setOpened] = useState<string | null>(null);
   // The project as it is now, for anything that finishes later than the render it started in: a fetch, a confirm, an effect that runs once.
   const mine = useRef(p); mine.current = p;
-  const replace = (next: Project, from: string | null = null) => { setBefore(isExample(mine.current) ? null : mine.current); setP(next); writeJoined(null); setOpened(from); };
+  const replace = (next: Project, from: string | null = null) => { setBefore(isExample(mine.current) ? null : mine.current); setP(next); writeJoined(null); clearDrafts(); setOpened(from); };
   const latest = useRef(replace); latest.current = replace;
   /** Asks before the person's own work is replaced. The untouched example is replaced without asking. */
   const ask = (what: string) => isExample(mine.current) || confirm(`${what} It takes the place of “${mine.current.name}”, which is only saved in this browser. You can put it back afterwards, until you close or reload this page.`);
@@ -103,7 +104,7 @@ export default function App() {
   };
 
   return (
-    <AppCtx.Provider value={{ c, p, e, set: f => setP(prev => f(prev)) }}>
+    <AppCtx.Provider value={{ c, p, e, set: f => setP(prev => f(prev)), replace: (next, what) => { if (!ask(what)) return false; replace(next); return true; } }}>
       <header className="bg-navy text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
@@ -140,13 +141,13 @@ export default function App() {
         {before && (
           <div className="card flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-l-amber-400 text-sm" role="status">
             <span className="min-w-0 flex-1 basis-60">“{p.name}” took the place of <b>{before.name}</b>. It is held until you close or reload this page.</span>
-            <button className="btn" onClick={() => { const back = before; setBefore(p); setP(back); writeJoined(null); setOpened(null); }}>Put {before.name} back</button>
+            <button className="btn" onClick={() => { const back = before; setBefore(p); setP(back); writeJoined(null); clearDrafts(); setOpened(null); }}>Put {before.name} back</button>
             <button className="btn" onClick={() => download("project.json", JSON.stringify(before, null, 2), "application/json")}>Download it</button>
             <button className="text-xs text-slate-500 underline" onClick={() => setBefore(null)}>dismiss</button>
           </div>
         )}
         {step === "start" && <Start go={setStep} example={isExample(p)} name={p.name}
-          follow={name => { if (isExample(p)) { setP(ownProject(name)); writeJoined(null); } setStep("path"); }}
+          follow={name => { if (isExample(p)) { setP(ownProject(name)); writeJoined(null); clearDrafts(); } setStep("path"); }}
           followExample={() => { if (isExample(p) || reset(sampleProject())) setStep("path"); }} loadExample={() => reset(sampleProject())} startBlank={() => { if (reset(emptyProject())) setStep("taxonomy"); }}
           openModel={(m: Project) => { if (reset(m, "the gallery")) setStep("ontology"); }}
           startFromPack={(k: Pack) => { if (reset(packProject(k))) setStep("ontology"); }}

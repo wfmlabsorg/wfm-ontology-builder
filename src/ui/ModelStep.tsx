@@ -4,6 +4,7 @@ import { DIRECTION_LABEL, PROPORTION, STANDARD, type Measure } from "../model/ca
 import { DATATYPES, pascal, camel, type Hybrid, type LocalProperty } from "../core/project";
 import { changeHybrid, hybridFindings, hybridIri, newHybridId, sameQuantities, sideChoices } from "../core/hybrid";
 import { canPropose, proposal } from "../core/propose";
+import { editKey, newKey, readDrafts, writeDraft } from "../core/draft";
 import { Section, TermBadge, toggle, useApp } from "./shared";
 
 export default function ModelStep() {
@@ -14,11 +15,17 @@ function Measures() {
   const { c, p, set } = useApp();
   const adopted = new Set(p.adopted);
   const names = (xs: string[]) => xs.map(c.label).join(" + ") || "—";
-  const [changing, setChanging] = useState<string | null>(null); // the calculation of yours being changed where it stands
+  // A calculation left half made, here or on the way to another step, is opened again where it was.
+  const [left] = useState(() => Object.keys(readDrafts()));
+  // The calculation of yours being changed where it stands.
+  const [changing, setChanging] = useState<string | null>(() => {
+    const h = p.hybrids.find(x => !x.origin && left.includes(editKey(x.id)));
+    return h ? hybridIri(p.base, h.id) : null;
+  });
   const [proposing, setProposing] = useState<string | null>(null); // the calculation of yours being proposed to the WFM Ontology
   const hybridOf = (iri: string) => p.hybrids.find(h => hybridIri(p.base, h.id) === iri);
   // The measure a calculation of your own is being made for. The guided path can ask for it to be open on arrival.
-  const [editing, setEditing] = useState<string | null>(() => { try { const m = sessionStorage.getItem(OPEN_OWN); sessionStorage.removeItem(OPEN_OWN); return m; } catch { return null; } });
+  const [editing, setEditing] = useState<string | null>(() => { try { const m = sessionStorage.getItem(OPEN_OWN); sessionStorage.removeItem(OPEN_OWN); if (m) return m; } catch { /* storage blocked */ } return c.measures.find(m => adopted.has(m.iri) && left.includes(newKey(m.iri)))?.iri ?? null; });
   useEffect(() => {
     if (!editing) return;
     const t = setTimeout(() => document.getElementById("own-editor")?.scrollIntoView?.({ block: "center" }), 60);
@@ -64,7 +71,7 @@ function Measures() {
                             : <span className="chip ml-1 bg-amber-100 text-amber-800" title="A calculation of your own. It is kept in your files and is not part of the WFM Ontology.">yours</span>)}
                           {v.local && hybridOf(v.iri) && canPropose(c, hybridOf(v.iri)!) && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setChanging(null); setProposing(proposing === v.iri ? null : v.iri); }}>propose as a standard</button>}
                           {v.local && hybridOf(v.iri) && !hybridOf(v.iri)!.origin && <button className="ml-2 text-xs text-brand underline" onClick={ev => { ev.preventDefault(); setProposing(null); setChanging(changing === v.iri ? null : v.iri); }}>change</button>}
-                          {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); if (confirm(`Remove "${v.label}"? ${chosen === v.iri ? `${m.label} goes back to a standard calculation. ` : ""}This cannot be undone.`)) removeHybrid(m, v.iri); }}>remove</button>}</div>
+                          {v.local && <button className="ml-2 text-xs text-danger" onClick={ev => { ev.preventDefault(); if (confirm(`Remove "${v.label}"? ${chosen === v.iri ? `${m.label} goes back to a standard calculation. ` : ""}This cannot be undone.`)) { const h = hybridOf(v.iri); if (h) writeDraft(editKey(h.id), null); removeHybrid(m, v.iri); } }}>remove</button>}</div>
                         {v.numerator.length > 0 ? (
                           <div className="mono text-slate-500">({names(v.numerator)}) ÷ ({names(v.denominator)})</div>
                         ) : v.formula.length > 0 ? <div className="mono text-slate-500">{v.formula[0]}</div> : <div className="text-xs text-slate-500">{v.definition}</div>}
@@ -122,7 +129,15 @@ function HybridEditor({ measure, start, edit, close }: { measure: Measure; start
   const { c, p, set } = useApp();
   const bases = measure.variants.filter(v => !v.local && v.numerator.length > 0 && v.denominator.length > 0);
   const first = bases.find(v => v.iri === start) ?? bases.find(v => v.recommended) ?? bases[0];
-  const [d, setD] = useState<Hybrid>(edit ?? { id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator });
+  const fresh: Hybrid = edit ?? { id: "", label: "", basedOn: first.iri, numerator: first.numerator, denominator: first.denominator };
+  // What was being made here before the person left the step, if it still fits this measure.
+  const key = edit ? editKey(edit.id) : newKey(measure.iri);
+  const [kept] = useState(() => { const k = readDrafts()[key]; return k && bases.some(v => v.iri === k.basedOn) ? (edit ? { ...k, id: edit.id } : k) : null; });
+  const [d, setDraft] = useState<Hybrid>(kept ?? fresh);
+  const [resumed, setResumed] = useState(!!kept);
+  // Every change is kept as it is made, so that Back, another step or a reload does not drop it.
+  const setD = (next: Hybrid) => { setDraft(next); writeDraft(key, next); };
+  const done = () => { writeDraft(key, null); close(); };
   const rebase = (iri: string) => { const v = c.variants.get(iri)!; setD({ ...d, basedOn: iri, numerator: v.numerator, denominator: v.denominator }); };
   const findings = hybridFindings(c, d);
   // One of yours for this measure that this draft would repeat: the same name, or the same things counted.
@@ -132,12 +147,12 @@ function HybridEditor({ measure, start, edit, close }: { measure: Measure; start
   const twin = sameCount ?? sameName;
   const blocked = !d.label.trim() || !!twin || findings.some(f => f.severity === "Error");
   const save = () => {
-    if (edit) { set(q => changeHybrid(q, edit.id, d)); close(); return; }
+    if (edit) { set(q => changeHybrid(q, edit.id, d)); done(); return; }
     set(q => {
       const id = newHybridId(q, d.label);
       return { ...q, hybrids: [...q.hybrids, { ...d, id, label: d.label.trim() }], variants: { ...q.variants, [measure.iri]: hybridIri(q.base, id) } };
     });
-    close();
+    done();
   };
   return (
     <div className="mt-2 space-y-2 rounded-md border border-amber-300 bg-amber-50/50 p-3 text-sm">
@@ -145,6 +160,8 @@ function HybridEditor({ measure, start, edit, close }: { measure: Measure; start
       <p className="muted">{edit
         ? "Change its name or what it counts. It stays the same calculation in your files: its target band and anything tied to it are kept."
         : "Start from the standard calculation nearest to yours, then tick what you really count. It is saved as yours, beside the standard ones, and anyone reading your files can see exactly where it differs."}</p>
+      {resumed && <p className="rounded-md bg-white p-2 text-slate-700" role="status">This is as you left it. It is kept in this tab until you save or cancel.{" "}
+        <button className="text-brand underline" onClick={() => { setDraft(fresh); writeDraft(key, null); setResumed(false); }}>Start again</button></p>}
       <div className="grid gap-2 md:grid-cols-2">
         <input className="input" placeholder={`Name, e.g. ${measure.label}, our way`} value={d.label} onChange={ev => setD({ ...d, label: ev.target.value })} aria-label="Name of your calculation" />
         <select className="input" value={d.basedOn} onChange={ev => rebase(ev.target.value)} aria-label="Start from">
@@ -161,7 +178,7 @@ function HybridEditor({ measure, start, edit, close }: { measure: Measure; start
         : <>You already have a calculation called “{twin.label}”. Give this one another name.</>}</p>}
       <div className="flex flex-wrap gap-2">
         <button className="btn-primary" disabled={blocked} onClick={save}>{edit ? "Save the change" : "Save and use this calculation"}</button>
-        <button className="btn" onClick={close}>Cancel</button>
+        <button className="btn" onClick={done}>Cancel</button>
         {!d.label.trim() && <span className="muted self-center">Give it a name to save it.</span>}
       </div>
     </div>
